@@ -1698,6 +1698,27 @@
   </div>
 </div>
 
+<!-- 12-HOUR EDIT/DELETE PIN GUARD MODAL -->
+<div class="modal-backdrop" id="guardPinModal" style="z-index:190;">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-head">
+      <h3 class="modal-title" style="font-size:16px;">PIN सुरक्षा जांच</h3>
+      <button class="close-btn" data-close="guardPinModal">&times;</button>
+    </div>
+    <p id="guardPinMsg" style="font-size:13px;color:var(--text-muted);margin:0 0 12px;">यह एंट्री 12 घंटे से पुरानी है। इसे एडिट या डिलीट करने के लिए अपना 4-अंकों का PIN डालें।</p>
+    <form id="guardPinForm">
+      <div class="field">
+        <input type="password" id="guardPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
+      </div>
+      <div id="guardPinErr" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close="guardPinModal">रद्द करें</button>
+        <button type="submit" class="btn-primary">पुष्टि करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -4334,13 +4355,20 @@
     if (editingTxnId) {
       const t = state.txns.find(x => x.id === editingTxnId);
       if (t) {
-        t.amount = Math.round(amount * 100) / 100;
-        t.mode = currentTxnMode;
-        t.note = note;
-        t.date = date;
-        t.photo = currentTxnPhoto || '';
+        const doSaveEdit = () => {
+          t.amount = Math.round(amount * 100) / 100;
+          t.mode = currentTxnMode;
+          t.note = note;
+          t.date = date;
+          t.photo = currentTxnPhoto || '';
+          saveState();
+          closeModal('txnModal');
+          renderDetail();
+          showToast('लेन-देन अपडेट हो गया');
+        };
+        requirePinIfOld(t, 'एडिट करने', doSaveEdit);
+        return;
       }
-      showToast('लेन-देन अपडेट हो गया');
     } else {
       state.txns.push({
         id: uid('t'),
@@ -4350,7 +4378,8 @@
         mode: currentTxnMode,
         note,
         date,
-        photo: currentTxnPhoto || ''
+        photo: currentTxnPhoto || '',
+        createdAt: Date.now()
       });
       showToast(currentTxnType === 'gave' ? 'आपने दिए — सेव हो गया' : 'आपको मिले — सेव हो गया');
     }
@@ -4370,12 +4399,15 @@
   $('btnDeleteTxn').addEventListener('click', () => {
     if (!editingTxnId) return;
     const idToDel = editingTxnId;
-    closeModal('txnModal');
-    openConfirm('लेन-देन हटाएं?', 'क्या आप यह एंट्री हटाना चाहते हैं?', () => {
-      state.txns = state.txns.filter(t => t.id !== idToDel);
-      saveState();
-      renderDetail();
-      showToast('एंट्री हटा दी गई');
+    const tObj = state.txns.find(t => t.id === idToDel);
+    requirePinIfOld(tObj, 'डिलीट करने', () => {
+      closeModal('txnModal');
+      openConfirm('लेन-देन हटाएं?', 'क्या आप यह एंट्री हटाना चाहते हैं?', () => {
+        state.txns = state.txns.filter(t => t.id !== idToDel);
+        saveState();
+        renderDetail();
+        showToast('एंट्री हटा दी गई');
+      });
     });
   });
 
@@ -4834,15 +4866,21 @@
     if (editingRationId) {
       const r = _rList.find(x => x.id === editingRationId);
       if (r) {
-        r.who = currentRationWho;
-        r.item = item;
-        r.qty = Math.round(qty * 100) / 100;
-        r.unit = unit;
-        r.price = Math.round(price * 100) / 100;
-        r.note = note;
-        r.date = date;
+        requirePinIfOld(r, 'एडिट करने', () => {
+          r.who = currentRationWho;
+          r.item = item;
+          r.qty = Math.round(qty * 100) / 100;
+          r.unit = unit;
+          r.price = Math.round(price * 100) / 100;
+          r.note = note;
+          r.date = date;
+          saveState();
+          closeModal('rationModal');
+          renderRation();
+          showToast('राशन एंट्री अपडेट हो गई');
+        });
+        return;
       }
-      showToast('राशन एंट्री अपडेट हो गई');
     } else {
       _rList.push({
         id: uid('rn'),
@@ -4852,7 +4890,8 @@
         unit,
         price: Math.round(price * 100) / 100,
         note,
-        date
+        date,
+        createdAt: Date.now()
       });
       showToast('सामान जुड़ गया और हिसाब अपडेट हो गया');
     }
@@ -4864,12 +4903,15 @@
   $('btnDeleteRation').addEventListener('click', () => {
     if (!editingRationId) return;
     const idDel = editingRationId;
-    closeModal('rationModal');
-    openConfirm('राशन एंट्री हटाएं?', 'क्या आप यह सामान एंट्री हटाना चाहते हैं?', () => {
-      setRationItems(getRationItems().filter(x => x.id !== idDel));
-      saveState();
-      renderRation();
-      showToast('एंट्री हटा दी गई');
+    const rObj = getRationItems().find(x => x.id === idDel);
+    requirePinIfOld(rObj, 'डिलीट करने', () => {
+      closeModal('rationModal');
+      openConfirm('राशन एंट्री हटाएं?', 'क्या आप यह सामान एंट्री हटाना चाहते हैं?', () => {
+        setRationItems(getRationItems().filter(x => x.id !== idDel));
+        saveState();
+        renderRation();
+        showToast('एंट्री हटा दी गई');
+      });
     });
   });
 
@@ -5468,6 +5510,48 @@
 
   $('btnSettings').addEventListener('click', () => {
     updateNotifUI();
+  });
+
+  const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+  let guardPinCallback = null;
+
+  function isOlderThan12Hours(item) {
+    if (!item) return false;
+    let ts = Number(item.createdAt) || 0;
+    if (!ts && item.date) {
+      const parsed = new Date(item.date).getTime();
+      if (!isNaN(parsed)) ts = parsed;
+    }
+    if (!ts) return false;
+    return (Date.now() - ts) > TWELVE_HOURS_MS;
+  }
+
+  function requirePinIfOld(item, actionLabel, onAllowed) {
+    if (!isOlderThan12Hours(item)) {
+      onAllowed();
+      return;
+    }
+    guardPinCallback = onAllowed;
+    $('guardPinMsg').textContent = `यह एंट्री 12 घंटे से पुरानी है। इसे ${actionLabel} के लिए अपना 4-अंकों का PIN डालें।`;
+    $('guardPinInput').value = '';
+    $('guardPinErr').textContent = '';
+    openModal('guardPinModal');
+    setTimeout(() => $('guardPinInput').focus(), 100);
+  }
+
+  $('guardPinForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const entered = $('guardPinInput').value.trim();
+    const me = getActiveUserObj();
+    const expected = String((me && me.pin) || '1234');
+    if (entered !== expected) {
+      $('guardPinErr').textContent = 'गलत PIN! कृपया अपना सही PIN डालें।';
+      return;
+    }
+    const cb = guardPinCallback;
+    guardPinCallback = null;
+    closeModal('guardPinModal');
+    if (cb) cb();
   });
 
   // Initialize
