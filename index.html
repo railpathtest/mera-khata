@@ -1024,6 +1024,20 @@
     .party-card, .detail-head-card, .section-card, .txn-row { box-shadow: none !important; border-color: #ccc !important; }
   }
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.init({
+        appId: "32987d41-ceb0-4485-8c23-a421cffa3d76",
+        serviceWorkerPath: "OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "./" },
+        allowLocalhostAsSecureOrigin: true
+      });
+    } catch (e) {}
+  });
+</script>
 </head>
 <body>
 
@@ -1397,13 +1411,21 @@
         <input type="url" id="syncUrlInput" class="input" placeholder="https://your-app-default-rtdb.firebaseio.com" style="font-size:13px;">
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="syncRoomInput">रूम कोड (दोनों फोन में एक जैसा रखें)</label>
-        <input type="text" id="syncRoomInput" class="input" placeholder="जैसे: room101" style="font-size:13px;">
+        <label for="syncRoomInput">सिंक मोबाइल नंबर (दोनों फोन में एक जैसा डालें)</label>
+        <input type="tel" id="syncRoomInput" class="input" placeholder="10-अंकों का मोबाइल नंबर डालें" maxlength="10" inputmode="numeric" style="font-size:13px;">
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn-primary" id="btnEnableSync" style="flex:1;padding:9px 10px;font-size:13px;">सिंक चालू करें</button>
         <button type="button" class="btn-outline" id="btnDisableSync" style="display:none;padding:9px 10px;font-size:13px;color:var(--gave);">बंद करें</button>
       </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">🔔 नया अपडेट नोटिफिकेशन</div>
+        <div class="setting-desc" id="notifStatusDesc">रूममेट कुछ जोड़े तो तुरंत अलर्ट मिलेगा</div>
+      </div>
+      <button type="button" class="btn-outline" id="btnEnableNotif" style="padding:7px 10px;font-size:12px;">चालू करें</button>
     </div>
 
     <div class="setting-row">
@@ -1615,7 +1637,7 @@
     <form id="mobileLoginForm">
       <div class="field">
         <label for="loginPhoneInput">मोबाइल नंबर (10 अंक)</label>
-        <input type="tel" id="loginPhoneInput" class="input" placeholder="जैसे: 9546192159" maxlength="10" inputmode="numeric" required>
+        <input type="tel" id="loginPhoneInput" class="input" placeholder="अपना मोबाइल नंबर डालें" maxlength="10" inputmode="numeric" required>
       </div>
       <div class="field">
         <label for="loginPinInput">4-अंकों का PIN</label>
@@ -4933,6 +4955,8 @@
 
   // CLOUD SYNC (Firebase Realtime Database REST)
   const SYNC_CFG_KEY = 'mera_khata_sync_cfg_v1';
+  const BUILTIN_FIREBASE_URL = 'https://mera-khata-b2a2d-default-rtdb.firebaseio.com';
+  const BUILTIN_SYNC_KEY = 'app_shared_data_v1';
   let syncCfg = loadSyncCfg();
   let syncTimer = null;
   let isSyncing = false;
@@ -4941,9 +4965,12 @@
   function loadSyncCfg() {
     try {
       const raw = localStorage.getItem(SYNC_CFG_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && p.url && p.room) return p;
+      }
     } catch (e) {}
-    return { url: '', room: '', enabled: false };
+    return { url: BUILTIN_FIREBASE_URL, room: BUILTIN_SYNC_KEY, enabled: true };
   }
 
   function saveSyncCfg() {
@@ -4951,11 +4978,10 @@
   }
 
   function getSyncEndpoint() {
-    if (!syncCfg.enabled || !syncCfg.url || !syncCfg.room) return '';
-    const base = syncCfg.url.trim().replace(/\/+$/, '');
+    const base = ((syncCfg && syncCfg.url) ? syncCfg.url : BUILTIN_FIREBASE_URL).trim().replace(/\/+$/, '');
     if (!base.startsWith('https://')) return '';
-    const room = encodeURIComponent(syncCfg.room.trim().replace(/[^a-zA-Z0-9_-]/g, ''));
-    if (!room) return '';
+    const rawRoom = (syncCfg && syncCfg.room) ? syncCfg.room : BUILTIN_SYNC_KEY;
+    const room = encodeURIComponent(rawRoom.trim().replace(/[^a-zA-Z0-9_-]/g, '') || BUILTIN_SYNC_KEY);
     return `${base}/rooms/${room}.json`;
   }
 
@@ -4971,7 +4997,7 @@
     $('syncRoomInput').value = syncCfg.room || '';
     $('btnDisableSync').style.display = syncCfg.enabled ? 'inline-flex' : 'none';
     if (syncCfg.enabled && getSyncEndpoint()) {
-      setSyncUI(`सिंक चालू • ${syncCfg.room}`, `स्थिति: चालू है (रूम कोड: ${syncCfg.room})`);
+      setSyncUI('ऑटो लाइव सिंक चालू', 'स्थिति: ऑटो लाइव सिंक चालू है');
     } else {
       setSyncUI('ऑफलाइन मोड', 'स्थिति: अभी बंद है (ऑफलाइन मोड)');
     }
@@ -4999,7 +5025,7 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      setSyncUI(`सिंक हो गया • ${syncCfg.room}`, `स्थिति: सिंक हो गया (रूम: ${syncCfg.room})`);
+      setSyncUI('सिंक हो गया ✓', 'स्थिति: डेटा लाइव सिंक हो गया ✓');
     } catch (e) {
       setSyncUI('सिंक में दिक्कत • इंटरनेट जांचें', 'स्थिति: कनेक्ट नहीं हुआ — URL व Rules जांचें');
     }
@@ -5017,6 +5043,9 @@
         const rTime = Number(remote.updatedAt) || 0;
         const lTime = Number(state.updatedAt) || 0;
         if (rTime > lTime) {
+          const _prevTxnIds = new Set((state.txns || []).map(x => x.id));
+          const _prevRationIds = new Set((getRationItems() || []).map(x => x.id));
+          const _hadLocalState = lTime > 0;
           if (remote.shopName) state.shopName = remote.shopName;
           if (remote.roommates) state.roommates = remote.roommates;
           if (Array.isArray(remote.ration)) state.ration = remote.ration;
@@ -5025,6 +5054,9 @@
           if (Array.isArray(remote.txns)) state.txns = remote.txns;
           if (Array.isArray(remote.users)) state.users = remote.users;
           state.updatedAt = rTime;
+          if (_hadLocalState && rTime !== lastLocalUpdatedAt) {
+            checkAndNotifyNewItems(_prevTxnIds, _prevRationIds);
+          }
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           if (activePartyId) renderDetail();
           else renderHome();
@@ -5038,7 +5070,7 @@
         await pushToCloud();
         if (!silent) showToast('पहला डेटा क्लाउड में सेव हो गया');
       }
-      setSyncUI(`सिंक चालू • ${syncCfg.room}`, `स्थिति: जुड़ा हुआ है (रूम: ${syncCfg.room})`);
+      setSyncUI('ऑटो लाइव सिंक चालू', 'स्थिति: डेटाबेस से जुड़ा हुआ है ✓');
     } catch (e) {
       setSyncUI('ऑफलाइन / सिंक में समस्या', 'स्थिति: कनेक्ट नहीं हुआ — URL व Firebase Rules जांचें');
       if (!silent) showToast('सिंक नहीं हो पाया, URL व इंटरनेट जांचें');
@@ -5082,11 +5114,12 @@
       showToast('सही https:// Firebase URL डालें');
       return;
     }
-    if (!room) {
-      showToast('कोई रूम कोड डालें (जैसे: room101)');
+    const cleanRoom = normPhone(room);
+    if (cleanRoom.length !== 10) {
+      showToast('सही 10-अंकों का मोबाइल नंबर डालें');
       return;
     }
-    syncCfg = { url, room, enabled: true };
+    syncCfg = { url, room: cleanRoom, enabled: true };
     saveSyncCfg();
     updateSyncSettingsUI();
     startSyncLoop();
@@ -5171,6 +5204,12 @@
     try {
       localStorage.setItem(USER_KEY, activeUser);
       localStorage.setItem(USER_PHONE_KEY, ph);
+    } catch (e) {}
+    try {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try { if (ph && ph.length === 10) await OneSignal.login(ph); } catch (e) {}
+      });
     } catch (e) {}
     updateActiveUserUI();
     if (activePartyId) {
@@ -5331,6 +5370,105 @@
       if (closeBtn) closeBtn.style.display = 'inline-flex';
     }
   }
+
+  function playNotifChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+  }
+
+  function fireNotification(title, body) {
+    showToast('🔔 ' + body);
+    playNotifChime();
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
+      }
+    } catch (e) {}
+  }
+
+  function checkAndNotifyNewItems(prevTxnIds, prevRationIds) {
+    const rm = getRationNames();
+    const newRation = (getRationItems() || []).filter(r => !prevRationIds.has(r.id));
+    if (newRation.length > 0) {
+      const latest = newRation[newRation.length - 1];
+      const whoName = latest.who === 'r1' ? rm.r1 : rm.r2;
+      fireNotification('रूम राशन अपडेट', `${whoName} ने ${latest.item} (${fmtQty(latest.qty, latest.unit)}, ${fmtMoney(latest.price)}) जोड़ा!`);
+      return;
+    }
+    const visPartyMap = Object.fromEntries(state.parties.filter(p => canCurrentUserSeeParty(p)).map(p => [p.id, p]));
+    const newTxns = (state.txns || []).filter(t => !prevTxnIds.has(t.id) && visPartyMap[t.partyId]);
+    if (newTxns.length > 0) {
+      const latest = newTxns[newTxns.length - 1];
+      const p = visPartyMap[latest.partyId];
+      const pName = isCounterpartyView(p) ? (p.ownerName || p.ownerPhone) : p.name;
+      fireNotification('नया लेन-देन जुड़ा', `${pName}: ${fmtMoney(latest.amount)}${latest.note ? ' (' + latest.note + ')' : ''}`);
+    }
+  }
+
+  function updateNotifUI() {
+    const btn = $('btnEnableNotif');
+    const desc = $('notifStatusDesc');
+    if (!btn || !desc) return;
+    if (!('Notification' in window)) {
+      desc.textContent = 'इन-ऐप अलर्ट व आवाज़ चालू है';
+      btn.textContent = 'चालू है';
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      desc.textContent = 'नोटिफिकेशन चालू है ✓';
+      btn.textContent = 'चालू ✓';
+    } else if (Notification.permission === 'denied') {
+      desc.textContent = 'ब्राउज़र सेटिंग्स में ब्लॉक है (इन-ऐप अलर्ट चालू)';
+      btn.textContent = 'ब्लॉक';
+    } else {
+      desc.textContent = 'रूममेट कुछ जोड़े तो तुरंत अलर्ट मिलेगा';
+      btn.textContent = 'चालू करें';
+    }
+  }
+
+  $('btnEnableNotif').addEventListener('click', () => {
+    try {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          const ph = getActivePhone();
+          if (ph && ph.length === 10) await OneSignal.login(ph);
+        } catch (e) {}
+      });
+    } catch (e) {}
+    if (!('Notification' in window)) {
+      playNotifChime();
+      showToast('🔔 इन-ऐप नोटिफिकेशन अलर्ट चालू है');
+      return;
+    }
+    Notification.requestPermission().then(perm => {
+      updateNotifUI();
+      if (perm === 'granted') {
+        fireNotification('मेरा खाता', 'नोटिफिकेशन सफलतापूर्वक चालू हो गया!');
+      } else {
+        showToast('ब्राउज़र नोटिफिकेशन बंद है, इन-ऐप अलर्ट मिलेगा');
+      }
+    }).catch(() => updateNotifUI());
+  });
+
+  $('btnSettings').addEventListener('click', () => {
+    updateNotifUI();
+  });
 
   // Initialize
   applyTheme();
