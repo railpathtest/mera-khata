@@ -1037,6 +1037,9 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <button class="icon-btn" id="btnSwitchUser" title="यूज़र बदलें (लॉगिन)" aria-label="यूज़र बदलें" style="width:auto;padding:0 10px;font-size:12px;font-weight:700;gap:4px;">
+            <span id="activeUserBadge">Bàlkríshñà</span>
+          </button>
           <button class="icon-btn" id="btnSyncNow" title="अभी सिंक करें" aria-label="सिंक करें">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           </button>
@@ -1346,21 +1349,23 @@
         </div>
       </div>
       <div class="field">
-        <label>पेमेंट माध्यम</label>
-        <div class="mode-pills" id="modePills">
-          <button type="button" class="mode-pill active" data-mode="उधार">उधार</button>
-          <button type="button" class="mode-pill" data-mode="नकद">नकद</button>
-          <button type="button" class="mode-pill" data-mode="UPI">UPI</button>
-          <button type="button" class="mode-pill" data-mode="बैंक">बैंक</button>
-        </div>
-      </div>
-      <div class="field">
         <label for="txnNoteInput">विवरण / नोट</label>
         <input type="text" id="txnNoteInput" class="input" placeholder="जैसे: राशन सामान, नकद जमा, बिल नं. 12">
       </div>
       <div class="field">
         <label for="txnDateInput">तारीख और समय</label>
         <input type="datetime-local" id="txnDateInput" class="input" required>
+      </div>
+      <div class="field">
+        <label>बिल / सामान की फोटो (वैकल्पिक)</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn-outline" id="btnPickTxnPhoto" style="padding:8px 12px;font-size:13px;">📷 फोटो जोड़ें</button>
+          <button type="button" class="btn-outline" id="btnRemoveTxnPhoto" style="display:none;padding:8px 10px;font-size:12px;color:var(--gave);">फोटो हटाएं</button>
+          <input type="file" id="txnPhotoInput" accept="image/*" style="display:none;">
+        </div>
+        <div id="txnPhotoPreviewWrap" style="display:none;margin-top:8px;">
+          <img id="txnPhotoPreview" alt="बिल फोटो" style="max-width:100%;max-height:170px;border-radius:10px;border:1px solid var(--border);cursor:pointer;display:block;">
+        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-danger" id="btnDeleteTxn" style="display:none;">हटाएं</button>
@@ -1406,6 +1411,14 @@
 
     <div class="setting-row">
       <div>
+        <div class="setting-label">लेन-देन के बाद SMS भेजें</div>
+        <div class="setting-desc">नई एंट्री सेव होते ही ग्राहक को मैसेज का विकल्प खुलेगा</div>
+      </div>
+      <input type="checkbox" id="chkAutoSMS" checked style="width:20px;height:20px;accent-color:var(--primary);cursor:pointer;">
+    </div>
+
+    <div class="setting-row">
+      <div>
         <div class="setting-label">4-अंकों का PIN लॉक</div>
         <div class="setting-desc" id="pinStatusText">अभी बंद है</div>
       </div>
@@ -1430,6 +1443,14 @@
       </div>
       <button type="button" class="btn-outline" id="btnImportTrigger">फाइल चुनें</button>
       <input type="file" id="importFileInput" accept=".json" style="display:none;">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">लॉग आउट / खाता बदलें</div>
+        <div class="setting-desc">मोबाइल नंबर और PIN से दूसरा खाता खोलें</div>
+      </div>
+      <button type="button" class="btn-outline" id="btnLogout" style="padding:8px 12px;font-size:12px;">लॉग आउट</button>
     </div>
 
     <div class="setting-row">
@@ -1574,6 +1595,82 @@
   </div>
 </div>
 
+<!-- MOBILE + PIN LOGIN / SIGNUP MODAL -->
+<div class="modal-backdrop" id="userModal" style="z-index:180;">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h3 class="modal-title">अकाउंट लॉगिन / नया खाता</h3>
+      <button class="close-btn" id="btnCloseLoginModal" data-close="userModal">&times;</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <button type="button" class="radio-pill active" id="authTabLogin">लॉगिन करें</button>
+      <button type="button" class="radio-pill" id="authTabSignup">नया खाता बनाएं</button>
+    </div>
+
+    <form id="mobileLoginForm">
+      <div class="field">
+        <label for="loginPhoneInput">मोबाइल नंबर (10 अंक)</label>
+        <input type="tel" id="loginPhoneInput" class="input" placeholder="जैसे: 9546192159" maxlength="10" inputmode="numeric" required>
+      </div>
+      <div class="field">
+        <label for="loginPinInput">4-अंकों का PIN</label>
+        <input type="password" id="loginPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
+      </div>
+      <div id="loginErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:12px;">लॉगिन करें</button>
+    </form>
+
+    <form id="mobileSignupForm" style="display:none;">
+      <div class="field">
+        <label for="signupNameInput">आपका नाम *</label>
+        <input type="text" id="signupNameInput" class="input" placeholder="जैसे: राजू कुमार" required>
+      </div>
+      <div class="field">
+        <label for="signupPhoneInput">मोबाइल नंबर (10 अंक) *</label>
+        <input type="tel" id="signupPhoneInput" class="input" placeholder="जैसे: 9876543210" maxlength="10" inputmode="numeric" required>
+      </div>
+      <div class="field">
+        <label for="signupPinInput">नया 4-अंकों का PIN बनाएं *</label>
+        <input type="password" id="signupPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
+      </div>
+      <div id="signupErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:12px;">नया खाता बनाएं</button>
+    </form>
+
+    <div style="margin-top:14px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--text-muted);line-height:1.5;">
+      <strong>प्राइवेसी सुरक्षित:</strong> जिस मोबाइल नंबर पर आप लेन-देन जोड़ेंगे, वह हिसाब <strong>सिर्फ़ आपको और उसी मोबाइल नंबर वाले व्यक्ति</strong> को ही दिखेगा।<br>
+      पहले से बने खाते: <code>9546192159</code> (Bàlkríshñà) • <code>6204681575</code> (Sadanand) — डिफ़ॉल्ट PIN: <strong>1234</strong>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO VIEWER MODAL -->
+<div class="modal-backdrop" id="photoViewerModal" style="align-items:center;padding:16px;z-index:150;">
+  <div class="modal" style="max-width:520px;text-align:center;padding:14px;">
+    <div class="modal-head" style="margin-bottom:10px;">
+      <h3 class="modal-title" style="font-size:15px;">संलग्न फोटो</h3>
+      <button class="close-btn" data-close="photoViewerModal">&times;</button>
+    </div>
+    <img id="photoViewerImg" alt="फोटो" style="max-width:100%;max-height:72vh;border-radius:10px;object-fit:contain;">
+  </div>
+</div>
+
+<!-- AUTO SMS / WHATSAPP RECEIPT MODAL -->
+<div class="modal-backdrop" id="receiptModal" style="z-index:160;">
+  <div class="modal" style="max-width:400px;text-align:center;">
+    <div class="modal-head">
+      <h3 class="modal-title" style="font-size:16px;">लेन-देन सेव हो गया ✓</h3>
+      <button class="close-btn" data-close="receiptModal">&times;</button>
+    </div>
+    <p id="receiptPreviewText" style="font-size:13px;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0 0 14px;text-align:left;line-height:1.5;white-space:pre-line;"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <a class="btn-primary" id="btnReceiptSMS" href="sms:" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">📩 SMS भेजें</a>
+      <a class="btn-primary" id="btnReceiptWA" href="https://wa.me/" target="_blank" rel="noopener" style="background:#059669;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">WhatsApp भेजें</a>
+    </div>
+    <button type="button" class="btn-outline" data-close="receiptModal" style="width:100%;">अभी नहीं, बंद करें</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1610,6 +1707,8 @@
       "type": "customer",
       "name": "Sadanand Nimare",
       "phone": "6204681575",
+      "ownerPhone": "9546192159",
+      "ownerName": "Bàlkríshñà",
       "address": "OkCredit (23 May 2025 - 23 Dec 2026)"
     }
   ],
@@ -3516,7 +3615,8 @@
   let editingPartyId = null;
   let editingTxnId = null;
   let currentTxnType = 'gave';
-  let currentTxnMode = 'उधार';
+  let currentTxnMode = '';
+  let currentTxnPhoto = '';
   let currentPartyType = 'customer';
   let confirmCallback = null;
 
@@ -3592,7 +3692,9 @@
   }
 
   function renderHome() {
-    $('shopTitle').textContent = state.shopName || 'मेरा खाता';
+    const _curUser = getActiveUserObj();
+    $('shopTitle').textContent = _curUser.name || 'मेरा खाता';
+    updateActiveUserUI();
     $('printReportShop').textContent = state.shopName || 'मेरा खाता';
     $('printPartyShop').textContent = state.shopName || 'मेरा खाता';
     $('printReportDate').textContent = 'रिपोर्ट दिनांक: ' + fmtDate(new Date().toISOString());
@@ -3627,13 +3729,16 @@
     $('btnAddParty').style.display = 'inline-flex';
     $('fabLabel').textContent = 'नया ग्राहक जोड़ें';
 
-    const typeParties = state.parties.filter(p => p.type === currentTab);
+    const typeParties = state.parties.filter(p => p.type === currentTab && canCurrentUserSeeParty(p));
     let totalGet = 0, totalPay = 0;
+    const _rm2 = state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' };
     const enriched = typeParties.map(p => {
       const st = getPartyStats(p.id);
-      if (st.balance > 0) totalGet += st.balance;
-      else if (st.balance < 0) totalPay += Math.abs(st.balance);
-      return { ...p, ...st };
+      const vb = viewBalance(st.balance, p);
+      const displayName = isCounterpartyView(p) ? (p.ownerName || (p.ownerPhone === '9546192159' ? _rm2.r1 : p.ownerPhone)) : p.name;
+      if (vb > 0) totalGet += vb;
+      else if (vb < 0) totalPay += Math.abs(vb);
+      return { ...p, ...st, balance: vb, displayName };
     });
 
     $('sumGet').textContent = fmtMoney(totalGet);
@@ -3691,7 +3796,7 @@
       return `<div class="party-card" data-party-id="${esc(p.id)}">
         <div class="avatar ${p.type === 'supplier' ? 'supplier' : ''}">${esc(initials)}</div>
         <div class="party-info">
-          <div class="party-name">${esc(p.name)}</div>
+          <div class="party-name">${esc(p.displayName || p.name)}</div>
           <div class="party-meta">${esc(meta)}</div>
         </div>
         <div class="party-bal">
@@ -3704,11 +3809,13 @@
 
   function renderReports() {
     let totalGave = 0, totalGot = 0, netGet = 0, netPay = 0;
-    for (const t of state.txns) {
+    const _visIds = new Set(state.parties.filter(p => canCurrentUserSeeParty(p)).map(p => p.id));
+    const _visTxns = state.txns.filter(t => _visIds.has(t.partyId));
+    for (const t of _visTxns) {
       if (t.type === 'gave') totalGave += Number(t.amount) || 0;
       else totalGot += Number(t.amount) || 0;
     }
-    for (const p of state.parties) {
+    for (const p of state.parties.filter(x => canCurrentUserSeeParty(x))) {
       const st = getPartyStats(p.id);
       if (st.balance > 0) netGet += st.balance;
       else if (st.balance < 0) netPay += Math.abs(st.balance);
@@ -3717,12 +3824,12 @@
     $('repTotalGot').textContent = fmtMoney(totalGot);
     $('repNetGet').textContent = fmtMoney(netGet);
     $('repNetPay').textContent = fmtMoney(netPay);
-    $('repCustCount').textContent = state.parties.filter(p => p.type === 'customer').length;
+    $('repCustCount').textContent = state.parties.filter(p => p.type === 'customer' && canCurrentUserSeeParty(p)).length;
 
     const filter = $('repFilter').value;
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    let list = [...state.txns].sort((a, b) => new Date(b.date) - new Date(a.date));
+    let list = [..._visTxns].sort((a, b) => new Date(b.date) - new Date(a.date));
     list = list.filter(t => {
       const ts = new Date(t.date).getTime();
       if (filter === 'today') return ts >= startOfToday;
@@ -3744,7 +3851,7 @@
       return `<div class="recent-item" data-party-id="${esc(t.partyId)}">
         <div class="recent-left">
           <div class="recent-name">${esc(name)}</div>
-          <div class="recent-sub">${esc(fmtDate(t.date))}${t.mode ? ' • ' + esc(t.mode) : ''}${t.note ? ' • ' + esc(t.note) : ''}</div>
+          <div class="recent-sub">${esc(fmtDate(t.date))}${t.note ? ' • ' + esc(t.note) : ''}</div>
         </div>
         <div style="text-align:right;flex-shrink:0;">
           <div style="font-weight:800;color:${isGave ? 'var(--gave)' : 'var(--got)'};">${isGave ? '-' : '+'} ${fmtMoney(t.amount)}</div>
@@ -3776,20 +3883,23 @@
   function renderDetail() {
     const p = state.parties.find(x => x.id === activePartyId);
     if (!p) { closePartyDetail(); return; }
-    $('detName').textContent = p.name;
+    const _rm3 = state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' };
+    const detDisplayName = isCounterpartyView(p) ? (p.ownerName || (p.ownerPhone === '9546192159' ? _rm3.r1 : p.ownerPhone)) : p.name;
+    $('detName').textContent = detDisplayName;
     $('detPhone').textContent = (p.phone || 'नंबर नहीं जुड़ा') + (p.address ? ' • ' + p.address : '');
     $('printPartyShop').textContent = state.shopName || 'मेरा खाता';
 
     const st = getPartyStats(p.id);
+    const vBal = viewBalance(st.balance, p);
     const balVal = $('detBalVal');
     const balLbl = $('detBalLabel');
-    if (st.balance > 0) {
+    if (vBal > 0) {
       balLbl.textContent = 'आपको मिलेंगे';
-      balVal.textContent = fmtMoney(st.balance);
+      balVal.textContent = fmtMoney(vBal);
       balVal.style.color = 'var(--got)';
-    } else if (st.balance < 0) {
+    } else if (vBal < 0) {
       balLbl.textContent = 'आप देंगे';
-      balVal.textContent = fmtMoney(Math.abs(st.balance));
+      balVal.textContent = fmtMoney(Math.abs(vBal));
       balVal.style.color = 'var(--gave)';
     } else {
       balLbl.textContent = 'हिसाब चुकता है';
@@ -3830,15 +3940,17 @@
       return;
     }
     listEl.innerHTML = desc.map(t => {
-      const runLabel = t.running > 0 ? `बाकी (लेंगे): ${fmtMoney(t.running)}` : (t.running < 0 ? `बाकी (देंगे): ${fmtMoney(t.running)}` : 'बैलेंस: ₹0');
+      const effType = effectiveTxnType(t.type, p);
+      const effRun = viewBalance(t.running, p);
+      const runLabel = effRun > 0 ? `बाकी (लेंगे): ${fmtMoney(effRun)}` : (effRun < 0 ? `बाकी (देंगे): ${fmtMoney(Math.abs(effRun))}` : 'बैलेंस: ₹0');
       return `<div class="txn-row" data-txn-id="${esc(t.id)}">
         <div class="txn-info">
           <div class="txn-date">${esc(fmtDate(t.date))}</div>
-          <div class="txn-note">${t.mode ? '[' + esc(t.mode) + '] ' : ''}${esc(t.note || (t.type === 'gave' ? 'आपने दिए' : 'आपको मिले'))}</div>
-          <div class="txn-run">${runLabel}</div>
+          <div class="txn-note">${esc(t.note || (effType === 'gave' ? 'आपने दिए' : 'आपको मिले'))}</div>
+          <div class="txn-run">${runLabel}</div>${t.photo ? ' <span class="txn-run" style="color:var(--primary);background:var(--primary-soft);">📷 फोटो</span>' : ''}
         </div>
-        <div class="txn-col ${t.type === 'gave' ? 'gave' : ''}">${t.type === 'gave' ? fmtMoney(t.amount) : ''}</div>
-        <div class="txn-col ${t.type === 'got' ? 'got' : ''}">${t.type === 'got' ? fmtMoney(t.amount) : ''}</div>
+        <div class="txn-col ${effType === 'gave' ? 'gave' : ''}">${effType === 'gave' ? fmtMoney(t.amount) : ''}</div>
+        <div class="txn-col ${effType === 'got' ? 'got' : ''}">${effType === 'got' ? fmtMoney(t.amount) : ''}</div>
       </div>`;
     }).join('');
   }
@@ -3893,18 +4005,22 @@
       const t = state.txns.find(x => x.id === txnId);
       if (!t) return;
       currentTxnType = t.type;
-      currentTxnMode = t.mode || 'उधार';
+      currentTxnMode = '';
       $('txnAmountInput').value = t.amount;
       $('txnNoteInput').value = t.note || '';
       $('txnDateInput').value = t.date;
+      currentTxnPhoto = t.photo || '';
+      updateTxnPhotoPreview();
       $('btnDeleteTxn').style.display = 'inline-block';
       $('txnModalTitle').textContent = t.type === 'gave' ? 'एंट्री सुधारें (आपने दिए)' : 'एंट्री सुधारें (आपको मिले)';
     } else {
       currentTxnType = type;
-      currentTxnMode = type === 'gave' ? 'उधार' : 'नकद';
+      currentTxnMode = '';
       $('txnAmountInput').value = '';
       $('txnNoteInput').value = '';
       $('txnDateInput').value = toLocalDateTimeInput(new Date());
+      currentTxnPhoto = '';
+      updateTxnPhotoPreview();
       $('btnDeleteTxn').style.display = 'none';
       $('txnModalTitle').textContent = type === 'gave' ? 'आपने दिए ₹' : 'आपको मिले ₹';
     }
@@ -4155,7 +4271,8 @@
       renderDetail();
       showToast('खाता अपडेट हो गया');
     } else {
-      const newP = { id: uid('p'), type: currentPartyType, name, phone, address };
+      const _me = getActiveUserObj();
+      const newP = { id: uid('p'), type: currentPartyType, name, phone: normPhone(phone) || phone, ownerPhone: normPhone(_me.phone), ownerName: _me.name, address };
       state.parties.unshift(newP);
       currentTab = currentPartyType;
       saveState();
@@ -4194,23 +4311,33 @@
         t.mode = currentTxnMode;
         t.note = note;
         t.date = date;
+        t.photo = currentTxnPhoto || '';
       }
       showToast('लेन-देन अपडेट हो गया');
     } else {
       state.txns.push({
         id: uid('t'),
         partyId: activePartyId,
-        type: currentTxnType,
+        type: (function(){ const _pt = state.parties.find(x => x.id === activePartyId); return (_pt && isCounterpartyView(_pt)) ? (currentTxnType === 'gave' ? 'got' : 'gave') : currentTxnType; })(),
         amount: Math.round(amount * 100) / 100,
         mode: currentTxnMode,
         note,
-        date
+        date,
+        photo: currentTxnPhoto || ''
       });
       showToast(currentTxnType === 'gave' ? 'आपने दिए — सेव हो गया' : 'आपको मिले — सेव हो गया');
     }
+    const _wasNew = !editingTxnId;
+    const _savedAmt = Math.round(amount * 100) / 100;
+    const _savedNote = note;
+    const _savedType = currentTxnType;
+    const _targetPartyId = activePartyId;
     saveState();
     closeModal('txnModal');
     renderDetail();
+    if (_wasNew && state.autoSMS !== false) {
+      openReceiptModal(_targetPartyId, _savedType, _savedAmt, _savedNote);
+    }
   });
 
   $('btnDeleteTxn').addEventListener('click', () => {
@@ -4228,6 +4355,90 @@
   // Topbar actions
   $('btnTheme').addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    function switchAuthTab(tab) {
+    const isLogin = tab === 'login';
+    $('authTabLogin').classList.toggle('active', isLogin);
+    $('authTabSignup').classList.toggle('active', !isLogin);
+    $('mobileLoginForm').style.display = isLogin ? 'block' : 'none';
+    $('mobileSignupForm').style.display = isLogin ? 'none' : 'block';
+    $('loginErrMsg').textContent = '';
+    $('signupErrMsg').textContent = '';
+  }
+  $('authTabLogin').addEventListener('click', () => switchAuthTab('login'));
+  $('authTabSignup').addEventListener('click', () => switchAuthTab('signup'));
+
+  $('btnSwitchUser').addEventListener('click', () => {
+    updateActiveUserUI();
+    switchAuthTab('login');
+    $('loginPhoneInput').value = getActivePhone();
+    $('loginPinInput').value = '';
+    openModal('userModal');
+  });
+
+  $('mobileLoginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const phone = normPhone($('loginPhoneInput').value);
+    const pin = $('loginPinInput').value.trim();
+    const errEl = $('loginErrMsg');
+    errEl.textContent = '';
+    if (phone.length !== 10) {
+      errEl.textContent = 'सही 10-अंकों का मोबाइल नंबर डालें।';
+      return;
+    }
+    const users = ensureUsers();
+    const found = users.find(u => normPhone(u.phone) === phone);
+    if (!found) {
+      errEl.textContent = 'यह नंबर रजिस्टर्ड नहीं है — ऊपर "नया खाता बनाएं" चुनें।';
+      return;
+    }
+    if (pin !== String(found.pin || '1234')) {
+      errEl.textContent = 'गलत PIN! फिर से कोशिश करें।';
+      return;
+    }
+    try { localStorage.setItem('mera_khata_logged_in_v1', '1'); } catch (ex) {}
+    setActiveUserByPhone(found.phone);
+    closeModal('userModal');
+    $('loginPinInput').value = '';
+    showToast(`${found.name} सफलतापूर्वक लॉगिन हो गया`);
+  });
+
+  $('mobileSignupForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('signupNameInput').value.trim();
+    const phone = normPhone($('signupPhoneInput').value);
+    const pin = $('signupPinInput').value.trim();
+    const errEl = $('signupErrMsg');
+    errEl.textContent = '';
+    if (!name) { errEl.textContent = 'अपना नाम लिखें।'; return; }
+    if (phone.length !== 10) { errEl.textContent = 'सही 10-अंकों का मोबाइल नंबर डालें।'; return; }
+    if (!/^\d{4}$/.test(pin)) { errEl.textContent = '4 अंकों का PIN डालें (जैसे: 2580)।'; return; }
+
+    const users = ensureUsers();
+    if (users.some(u => normPhone(u.phone) === phone)) {
+      errEl.textContent = 'यह मोबाइल नंबर पहले से जुड़ा है — लॉगिन करें।';
+      return;
+    }
+    users.push({ phone, name, pin });
+    state.users = users;
+    saveState();
+    try { localStorage.setItem('mera_khata_logged_in_v1', '1'); } catch (ex) {}
+    setActiveUserByPhone(phone);
+    closeModal('userModal');
+    $('signupNameInput').value = '';
+    $('signupPhoneInput').value = '';
+    $('signupPinInput').value = '';
+    showToast(`${name} का नया खाता बन गया!`);
+  });
+
+  $('btnLogout').addEventListener('click', () => {
+    try { localStorage.removeItem('mera_khata_logged_in_v1'); } catch (ex) {}
+    closeModal('settingsModal');
+    switchAuthTab('login');
+    $('loginPhoneInput').value = getActivePhone();
+    $('loginPinInput').value = '';
+    openModal('userModal');
+  });
+
     applyTheme();
     saveState();
     showToast(state.theme === 'dark' ? 'डार्क मोड चालू' : 'लाइट मोड चालू');
@@ -4481,7 +4692,7 @@
       $('rationDateInput').value = r.date || toLocalDateTimeInput(new Date());
       $('btnDeleteRation').style.display = 'inline-block';
     } else {
-      currentRationWho = 'r1';
+      currentRationWho = activeUser;
       $('rationModalTitle').textContent = 'राशन / सामान जोड़ें';
       $('rationItemInput').value = '';
       $('rationQtyInput').value = '';
@@ -4698,6 +4909,7 @@
       ration: state.ration,
       parties: state.parties,
       txns: state.txns,
+      users: ensureUsers(),
       updatedAt: state.updatedAt
     };
     try {
@@ -4730,6 +4942,7 @@
           if (Array.isArray(remote.ration)) state.ration = remote.ration;
           if (Array.isArray(remote.parties)) state.parties = remote.parties;
           if (Array.isArray(remote.txns)) state.txns = remote.txns;
+          if (Array.isArray(remote.users)) state.users = remote.users;
           state.updatedAt = rTime;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           if (activePartyId) renderDetail();
@@ -4810,6 +5023,192 @@
   const _origSettingsClick = $('btnSettings').onclick;
   $('btnSettings').addEventListener('click', () => {
     updateSyncSettingsUI();
+  });
+
+  const USER_KEY = 'mera_khata_active_user_v1';
+  const USER_PHONE_KEY = 'mera_khata_active_phone_v1';
+
+  function ensureUsers() {
+    if (!Array.isArray(state.users) || state.users.length === 0) {
+      state.users = [
+        { phone: '9546192159', name: 'Bàlkríshñà', pin: (state.userPins && state.userPins.r1) || '1234' },
+        { phone: '6204681575', name: 'Sadanand Nimare', pin: (state.userPins && state.userPins.r2) || '1234' }
+      ];
+    }
+    return state.users;
+  }
+
+  function normPhone(p) {
+    const d = String(p || '').replace(/\D/g, '');
+    return d.length > 10 ? d.slice(-10) : d;
+  }
+
+  function getActivePhone() {
+    try {
+      const sp = normPhone(localStorage.getItem(USER_PHONE_KEY) || '');
+      if (sp.length === 10) return sp;
+    } catch (e) {}
+    return activeUser === 'r2' ? '6204681575' : '9546192159';
+  }
+
+  function getActiveUserObj() {
+    const ph = getActivePhone();
+    const u = ensureUsers().find(x => normPhone(x.phone) === ph);
+    if (u) return u;
+    return { phone: '9546192159', name: 'Bàlkríshñà', pin: '1234' };
+  }
+
+  function getPartyOwnerPhone(p) {
+    return normPhone(p.ownerPhone || '9546192159');
+  }
+
+  function canCurrentUserSeeParty(p) {
+    const me = getActivePhone();
+    const owner = getPartyOwnerPhone(p);
+    const other = normPhone(p.phone || '');
+    return owner === me || (other.length === 10 && other === me);
+  }
+
+  function isCounterpartyView(p) {
+    const me = getActivePhone();
+    const owner = getPartyOwnerPhone(p);
+    const other = normPhone(p.phone || '');
+    return other.length === 10 && other === me && owner !== me;
+  }
+
+  let activeUser = 'r1';
+  try {
+    const savedU = localStorage.getItem(USER_KEY);
+    if (savedU === 'r1' || savedU === 'r2' || savedU === 'custom') activeUser = savedU;
+  } catch (e) {}
+
+  function setActiveUserByPhone(phone) {
+    const ph = normPhone(phone);
+    if (ph === '9546192159') activeUser = 'r1';
+    else if (ph === '6204681575') activeUser = 'r2';
+    else activeUser = 'custom';
+    try {
+      localStorage.setItem(USER_KEY, activeUser);
+      localStorage.setItem(USER_PHONE_KEY, ph);
+    } catch (e) {}
+    updateActiveUserUI();
+    if (activePartyId) {
+      const p = state.parties.find(x => x.id === activePartyId);
+      if (p && canCurrentUserSeeParty(p)) renderDetail();
+      else closePartyDetail();
+    } else {
+      renderHome();
+    }
+  }
+
+  function updateActiveUserUI() {
+    const u = getActiveUserObj();
+    const badge = $('activeUserBadge');
+    if (badge) badge.textContent = (u.name || '').split(' ')[0] || 'लॉगिन';
+  }
+
+    function viewBalance(rawBalance, partyObj) {
+    const flip = partyObj ? isCounterpartyView(partyObj) : (activeUser === 'r2');
+    return flip ? -rawBalance : rawBalance;
+  }
+
+  function effectiveTxnType(rawType, partyObj) {
+    const flip = partyObj ? isCounterpartyView(partyObj) : (activeUser === 'r2');
+    if (!flip) return rawType;
+    return rawType === 'gave' ? 'got' : 'gave';
+  }
+
+  function updateTxnPhotoPreview() {
+    const wrap = $('txnPhotoPreviewWrap');
+    const img = $('txnPhotoPreview');
+    const rem = $('btnRemoveTxnPhoto');
+    if (currentTxnPhoto) {
+      img.src = currentTxnPhoto;
+      wrap.style.display = 'block';
+      rem.style.display = 'inline-flex';
+    } else {
+      img.src = '';
+      wrap.style.display = 'none';
+      rem.style.display = 'none';
+    }
+  }
+
+  function compressImageFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 800;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.65));
+      };
+      img.onerror = () => showToast('फोटो पढ़ने में दिक्कत आई');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  $('btnPickTxnPhoto').addEventListener('click', () => $('txnPhotoInput').click());
+  $('txnPhotoInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImageFile(file, dataUrl => {
+      currentTxnPhoto = dataUrl;
+      updateTxnPhotoPreview();
+      showToast('फोटो जुड़ गई');
+    });
+    e.target.value = '';
+  });
+  $('btnRemoveTxnPhoto').addEventListener('click', () => {
+    currentTxnPhoto = '';
+    updateTxnPhotoPreview();
+    showToast('फोटो हटा दी गई');
+  });
+  $('txnPhotoPreview').addEventListener('click', () => {
+    if (!currentTxnPhoto) return;
+    $('photoViewerImg').src = currentTxnPhoto;
+    openModal('photoViewerModal');
+  });
+
+  function openReceiptModal(partyId, localType, amt, note) {
+    const p = state.parties.find(x => x.id === partyId);
+    if (!p) return;
+    const phone = (p.phone || '').replace(/\D/g, '');
+    if (!phone) return;
+    const st = getPartyStats(partyId);
+    const vBal = viewBalance(st.balance, p);
+    const me = getActiveUserObj();
+    const otherName = isCounterpartyView(p) ? (p.ownerName || p.ownerPhone) : p.name;
+    const actionTxt = localType === 'gave' ? 'आपने दिए' : 'आपको मिले';
+    const balTxt = vBal > 0 ? `कुल बकाया: ${fmtMoney(vBal)} आपको देने हैं` : (vBal < 0 ? `कुल बकाया: ${fmtMoney(Math.abs(vBal))} आपको मिलेंगे` : 'हिसाब चुकता (₹0)');
+    const msg = `नमस्ते ${otherName} जी,\n${me.name} खाते में नई एंट्री दर्ज हुई:\n${actionTxt}: ${fmtMoney(amt)}${note ? ' (' + note + ')' : ''}\n${balTxt}\nधन्यवाद!`;
+
+    $('receiptPreviewText').textContent = msg;
+    const smsHref = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    const waPhone = phone.length === 10 ? '91' + phone : phone;
+    const waHref = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+    $('btnReceiptSMS').href = smsHref;
+    $('btnReceiptWA').href = waHref;
+    openModal('receiptModal');
+  }
+
+  $('chkAutoSMS').addEventListener('change', e => {
+    state.autoSMS = e.target.checked;
+    saveState();
+    showToast(state.autoSMS ? 'ऑटो SMS विकल्प चालू' : 'ऑटो SMS विकल्प बंद');
+  });
+
+  $('btnSettings').addEventListener('click', () => {
+    $('chkAutoSMS').checked = state.autoSMS !== false;
   });
 
   // Initialize
