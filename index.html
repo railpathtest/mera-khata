@@ -119,6 +119,9 @@
   .brand-sub {
     font-size: 11px;
     opacity: 0.88;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .topbar-actions {
     display: flex;
@@ -149,7 +152,7 @@
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     position: sticky;
-    top: 66px;
+    top: 64px;
     z-index: 35;
   }
   .tab-btn {
@@ -1029,7 +1032,7 @@
   <div id="homeView" class="home-view">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="brand">
+        <div class="brand" id="btnSwitchUser" style="cursor:pointer;flex:1;" title="खाता बदलें / लॉगिन करें">
           <div class="brand-logo">₹</div>
           <div class="brand-text">
             <div class="brand-title" id="shopTitle">मेरा खाता</div>
@@ -1037,14 +1040,8 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="icon-btn" id="btnSwitchUser" title="यूज़र बदलें (लॉगिन)" aria-label="यूज़र बदलें" style="width:auto;padding:0 10px;font-size:12px;font-weight:700;gap:4px;">
-            <span id="activeUserBadge">Bàlkríshñà</span>
-          </button>
           <button class="icon-btn" id="btnSyncNow" title="अभी सिंक करें" aria-label="सिंक करें">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          </button>
-          <button class="icon-btn" id="btnLockNow" title="PIN लॉक करें" aria-label="PIN लॉक">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
           <button class="icon-btn" id="btnTheme" title="डार्क / लाइट मोड" aria-label="थीम बदलें">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1057,7 +1054,7 @@
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="ration" style="font-size:13px;padding:12px 4px;">रूम राशन</button>
+      <button class="tab-btn active" id="tabBtnRation" data-tab="ration" style="font-size:13px;padding:12px 4px;">रूम राशन</button>
       <button class="tab-btn" data-tab="customer" style="font-size:13px;padding:12px 4px;">ग्राहक</button>
       <button class="tab-btn" data-tab="reports" style="font-size:13px;padding:12px 4px;">रिपोर्ट</button>
     </nav>
@@ -1080,7 +1077,7 @@
             </div>
           </div>
           <div class="summary-footer">
-            <button type="button" class="btn-outline" id="btnEditRoommates" style="padding:5px 10px;font-size:12px;">दोनों के नाम बदलें</button>
+            <button type="button" class="btn-outline" id="btnEditRoommates" style="padding:5px 10px;font-size:12px;">नाम व नंबर बदलें</button>
             <button type="button" class="btn-outline" id="btnShareRationWA" style="padding:5px 10px;font-size:12px;color:#059669;border-color:#059669;">WhatsApp शेयर</button>
           </div>
         </div>
@@ -1392,7 +1389,7 @@
       </div>
     </div>
 
-    <div style="background:var(--primary-soft);border:1px solid var(--primary);border-radius:12px;padding:12px;margin-bottom:14px;">
+    <div id="adminSyncBox" style="background:var(--primary-soft);border:1px solid var(--primary);border-radius:12px;padding:12px;margin-bottom:14px;">
       <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:4px;">लाइव सिंक (दोनों मोबाइल जोड़ें)</div>
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" id="syncModalStatus">स्थिति: अभी बंद है (ऑफलाइन मोड)</div>
       <div class="field" style="margin-bottom:8px;">
@@ -1428,7 +1425,7 @@
       </div>
     </div>
 
-    <div class="setting-row">
+    <div class="setting-row" id="adminBackupRow">
       <div>
         <div class="setting-label">JSON बैकअप डाउनलोड करें</div>
         <div class="setting-desc">पूरे डेटा को सुरक्षित फाइल में सेव करें</div>
@@ -1436,7 +1433,7 @@
       <button type="button" class="btn-outline" id="btnExportJSON">बैकअप लें</button>
     </div>
 
-    <div class="setting-row">
+    <div class="setting-row" id="adminImportRow">
       <div>
         <div class="setting-label">बैकअप रीस्टोर (Import) करें</div>
         <div class="setting-desc">पुरानी JSON फाइल से डेटा वापस लाएं</div>
@@ -1453,7 +1450,7 @@
       <button type="button" class="btn-outline" id="btnLogout" style="padding:8px 12px;font-size:12px;">लॉग आउट</button>
     </div>
 
-    <div class="setting-row">
+    <div class="setting-row" id="adminWipeRow">
       <div>
         <div class="setting-label">पूरा डेटा मिटाएं</div>
         <div class="setting-desc">सभी सैंपल/असली खाते हटाकर नई शुरुआत करें</div>
@@ -1575,17 +1572,25 @@
 <div class="modal-backdrop" id="roommatesModal">
   <div class="modal" style="max-width:380px;">
     <div class="modal-head">
-      <h3 class="modal-title">दोनों रूममेट के नाम बदलें</h3>
+      <h3 class="modal-title">दोनों रूममेट के नाम व नंबर</h3>
       <button class="close-btn" data-close="roommatesModal">&times;</button>
     </div>
     <form id="roommatesForm">
       <div class="field">
-        <label for="rm1NameInput">पहला लड़का (मैं)</label>
+        <label for="rm1NameInput">पहला रूममेट नाम</label>
         <input type="text" id="rm1NameInput" class="input" placeholder="जैसे: राहुल" required>
       </div>
       <div class="field">
-        <label for="rm2NameInput">दूसरा लड़का (रूममेट)</label>
+        <label for="rm1PhoneInput">पहला रूममेट मोबाइल नंबर (10 अंक)</label>
+        <input type="tel" id="rm1PhoneInput" class="input" placeholder="जैसे: 9876543210" maxlength="10" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="rm2NameInput">दूसरा रूममेट नाम</label>
         <input type="text" id="rm2NameInput" class="input" placeholder="जैसे: अमित" required>
+      </div>
+      <div class="field">
+        <label for="rm2PhoneInput">दूसरा रूममेट मोबाइल नंबर (डालते ही दोनों को एक साथ दिखेगा)</label>
+        <input type="tel" id="rm2PhoneInput" class="input" placeholder="जैसे: 9988776655" maxlength="10" inputmode="numeric">
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-outline" data-close="roommatesModal">रद्द करें</button>
@@ -1639,7 +1644,7 @@
 
     <div style="margin-top:14px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--text-muted);line-height:1.5;">
       <strong>प्राइवेसी सुरक्षित:</strong> जिस मोबाइल नंबर पर आप लेन-देन जोड़ेंगे, वह हिसाब <strong>सिर्फ़ आपको और उसी मोबाइल नंबर वाले व्यक्ति</strong> को ही दिखेगा।<br>
-      पहले से बने खाते: <code>9546192159</code> (Bàlkríshñà) • <code>6204681575</code> (Sadanand) — डिफ़ॉल्ट PIN: <strong>1234</strong>
+      अपने 10-अंकों के मोबाइल नंबर और 4-अंकों के PIN से लॉगिन करें। पहली बार के लिए डिफ़ॉल्ट PIN: <strong>1234</strong>
     </div>
   </div>
 </div>
@@ -4355,6 +4360,11 @@
   // Topbar actions
   $('btnTheme').addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+    showToast(state.theme === 'dark' ? 'डार्क मोड चालू' : 'लाइट मोड चालू');
+  });
+
     function switchAuthTab(tab) {
     const isLogin = tab === 'login';
     $('authTabLogin').classList.toggle('active', isLogin);
@@ -4396,6 +4406,7 @@
       return;
     }
     try { localStorage.setItem('mera_khata_logged_in_v1', '1'); } catch (ex) {}
+    if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(found.phone);
     closeModal('userModal');
     $('loginPinInput').value = '';
@@ -4422,6 +4433,7 @@
     state.users = users;
     saveState();
     try { localStorage.setItem('mera_khata_logged_in_v1', '1'); } catch (ex) {}
+    if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(phone);
     closeModal('userModal');
     $('signupNameInput').value = '';
@@ -4433,18 +4445,12 @@
   $('btnLogout').addEventListener('click', () => {
     try { localStorage.removeItem('mera_khata_logged_in_v1'); } catch (ex) {}
     closeModal('settingsModal');
-    switchAuthTab('login');
-    $('loginPhoneInput').value = getActivePhone();
-    $('loginPinInput').value = '';
-    openModal('userModal');
+    enforceLoginModal();
   });
 
-    applyTheme();
-    saveState();
-    showToast(state.theme === 'dark' ? 'डार्क मोड चालू' : 'लाइट मोड चालू');
-  });
+  
 
-  $('btnLockNow').addEventListener('click', () => {
+  if ($('btnLockNow')) $('btnLockNow').addEventListener('click', () => {
     if (state.pin && state.pin.length === 4) {
       openPinOverlay('unlock');
     } else {
@@ -4533,7 +4539,10 @@
   });
   document.querySelectorAll('.modal-backdrop').forEach(bd => {
     bd.addEventListener('click', e => {
-      if (e.target === bd) bd.classList.remove('open');
+      if (e.target === bd) {
+        if (bd.id === 'userModal' && !isLoggedIn()) return;
+        bd.classList.remove('open');
+      }
     });
   });
 
@@ -4561,8 +4570,65 @@
   });
 
   // ROOM RATION LOGIC
-  function getRationNames() {
-    return state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' };
+  function getCurrentRationSpaceKey() {
+    const me = getActivePhone();
+    if (isRoomMember()) return 'room_main';
+    if (state.rationSpaces && typeof state.rationSpaces === 'object') {
+      // Find any space where this user's mobile number is registered as r1Phone or r2Phone!
+      for (const k of Object.keys(state.rationSpaces)) {
+        if (k === 'room_main') continue;
+        const sp = state.rationSpaces[k];
+        if (!sp) continue;
+        const p1 = normPhone(sp.r1Phone || '');
+        const p2 = normPhone(sp.r2Phone || '');
+        if ((p1.length === 10 && p1 === me) || (p2.length === 10 && p2 === me)) {
+          return k;
+        }
+      }
+    }
+    return 'room_' + me;
+  }
+
+  function getActiveRationSpace() {
+    if (!state.rationSpaces || typeof state.rationSpaces !== 'object') {
+      state.rationSpaces = {};
+    }
+    const key = getCurrentRationSpaceKey();
+    if (!state.rationSpaces[key]) {
+      if (key === 'room_main') {
+        state.rationSpaces[key] = {
+          roommates: state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' },
+          r1Phone: '9546192159',
+          r2Phone: '6204681575',
+          items: Array.isArray(state.ration) ? state.ration : []
+        };
+      } else {
+        const me = getActiveUserObj();
+        state.rationSpaces[key] = {
+          roommates: { r1: me.name || 'मैं', r2: 'रूममेट' },
+          r1Phone: normPhone(me.phone || ''),
+          r2Phone: '',
+          items: []
+        };
+      }
+    }
+    return state.rationSpaces[key];
+  }
+
+    function getRationNames() {
+    return getActiveRationSpace().roommates;
+  }
+
+  function getRationItems() {
+    return getActiveRationSpace().items;
+  }
+
+  function setRationItems(arr) {
+    const sp = getActiveRationSpace();
+    sp.items = arr;
+    if (getCurrentRationSpaceKey() === 'room_main') {
+      state.ration = arr;
+    }
   }
 
   function fmtQty(q, unit) {
@@ -4581,7 +4647,7 @@
     $('whoBtnR1').textContent = rm.r1;
     $('whoBtnR2').textContent = rm.r2;
 
-    const list = state.ration || [];
+    const list = getRationItems();
     let t1 = 0, t2 = 0, c1 = 0, c2 = 0;
     const itemMap = {};
 
@@ -4680,7 +4746,7 @@
     document.querySelectorAll('#quickItemChips .item-chip').forEach(c => c.classList.remove('active'));
 
     if (id) {
-      const r = (state.ration || []).find(x => x.id === id);
+      const r = getRationItems().find(x => x.id === id);
       if (!r) return;
       currentRationWho = r.who;
       $('rationModalTitle').textContent = 'राशन एंट्री सुधारें';
@@ -4692,7 +4758,9 @@
       $('rationDateInput').value = r.date || toLocalDateTimeInput(new Date());
       $('btnDeleteRation').style.display = 'inline-block';
     } else {
-      currentRationWho = activeUser;
+      const _sp = getActiveRationSpace();
+      const _mePh = getActivePhone();
+      currentRationWho = (normPhone(_sp.r2Phone || '') === _mePh && normPhone(_sp.r1Phone || '') !== _mePh) ? 'r2' : 'r1';
       $('rationModalTitle').textContent = 'राशन / सामान जोड़ें';
       $('rationItemInput').value = '';
       $('rationQtyInput').value = '';
@@ -4740,9 +4808,9 @@
     const date = $('rationDateInput').value || toLocalDateTimeInput(new Date());
     if (!item || !qty || qty <= 0) return;
 
-    if (!Array.isArray(state.ration)) state.ration = [];
+    const _rList = getRationItems();
     if (editingRationId) {
-      const r = state.ration.find(x => x.id === editingRationId);
+      const r = _rList.find(x => x.id === editingRationId);
       if (r) {
         r.who = currentRationWho;
         r.item = item;
@@ -4754,7 +4822,7 @@
       }
       showToast('राशन एंट्री अपडेट हो गई');
     } else {
-      state.ration.push({
+      _rList.push({
         id: uid('rn'),
         who: currentRationWho,
         item,
@@ -4776,7 +4844,7 @@
     const idDel = editingRationId;
     closeModal('rationModal');
     openConfirm('राशन एंट्री हटाएं?', 'क्या आप यह सामान एंट्री हटाना चाहते हैं?', () => {
-      state.ration = (state.ration || []).filter(x => x.id !== idDel);
+      setRationItems(getRationItems().filter(x => x.id !== idDel));
       saveState();
       renderRation();
       showToast('एंट्री हटा दी गई');
@@ -4798,9 +4866,12 @@
   });
 
   $('btnEditRoommates').addEventListener('click', () => {
-    const rm = getRationNames();
-    $('rm1NameInput').value = rm.r1;
-    $('rm2NameInput').value = rm.r2;
+    const sp = getActiveRationSpace();
+    const rm = sp.roommates || { r1: 'मैं', r2: 'रूममेट' };
+    $('rm1NameInput').value = rm.r1 || '';
+    $('rm2NameInput').value = rm.r2 || '';
+    $('rm1PhoneInput').value = sp.r1Phone || getActivePhone();
+    $('rm2PhoneInput').value = sp.r2Phone || '';
     openModal('roommatesModal');
   });
 
@@ -4808,17 +4879,25 @@
     e.preventDefault();
     const n1 = $('rm1NameInput').value.trim();
     const n2 = $('rm2NameInput').value.trim();
+    const p1 = normPhone($('rm1PhoneInput').value) || getActivePhone();
+    const p2 = normPhone($('rm2PhoneInput').value);
     if (!n1 || !n2) return;
-    state.roommates = { r1: n1, r2: n2 };
+    const sp = getActiveRationSpace();
+    sp.roommates = { r1: n1, r2: n2 };
+    sp.r1Phone = p1;
+    sp.r2Phone = p2;
+    if (getCurrentRationSpaceKey() === 'room_main') {
+      state.roommates = { r1: n1, r2: n2 };
+    }
     saveState();
     closeModal('roommatesModal');
     renderRation();
-    showToast('दोनों के नाम सेव हो गए');
+    showToast(p2.length === 10 ? 'दोनों के नाम व नंबर जुड़ गए — अब दोनों देख व जोड़ सकते हैं!' : 'दोनों के नाम सेव हो गए');
   });
 
   $('btnShareRationWA').addEventListener('click', () => {
     const rm = getRationNames();
-    const list = state.ration || [];
+    const list = getRationItems();
     let t1 = 0, t2 = 0;
     const itemMap = {};
     for (const r of list) {
@@ -4892,9 +4971,9 @@
     $('syncRoomInput').value = syncCfg.room || '';
     $('btnDisableSync').style.display = syncCfg.enabled ? 'inline-flex' : 'none';
     if (syncCfg.enabled && getSyncEndpoint()) {
-      setSyncUI(`लाइव सिंक चालू • रूम: ${syncCfg.room}`, `स्थिति: चालू है (रूम कोड: ${syncCfg.room})`);
+      setSyncUI(`सिंक चालू • ${syncCfg.room}`, `स्थिति: चालू है (रूम कोड: ${syncCfg.room})`);
     } else {
-      setSyncUI('डिजिटल उधार बही • ऑफलाइन मोड', 'स्थिति: अभी बंद है (ऑफलाइन मोड)');
+      setSyncUI('ऑफलाइन मोड', 'स्थिति: अभी बंद है (ऑफलाइन मोड)');
     }
   }
 
@@ -4907,6 +4986,7 @@
       shopName: state.shopName,
       roommates: state.roommates,
       ration: state.ration,
+      rationSpaces: state.rationSpaces || {},
       parties: state.parties,
       txns: state.txns,
       users: ensureUsers(),
@@ -4919,7 +4999,7 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      setSyncUI(`सिंक हो गया • रूम: ${syncCfg.room}`, `स्थिति: सिंक हो गया (रूम: ${syncCfg.room})`);
+      setSyncUI(`सिंक हो गया • ${syncCfg.room}`, `स्थिति: सिंक हो गया (रूम: ${syncCfg.room})`);
     } catch (e) {
       setSyncUI('सिंक में दिक्कत • इंटरनेट जांचें', 'स्थिति: कनेक्ट नहीं हुआ — URL व Rules जांचें');
     }
@@ -4940,6 +5020,7 @@
           if (remote.shopName) state.shopName = remote.shopName;
           if (remote.roommates) state.roommates = remote.roommates;
           if (Array.isArray(remote.ration)) state.ration = remote.ration;
+          if (remote.rationSpaces && typeof remote.rationSpaces === 'object') state.rationSpaces = remote.rationSpaces;
           if (Array.isArray(remote.parties)) state.parties = remote.parties;
           if (Array.isArray(remote.txns)) state.txns = remote.txns;
           if (Array.isArray(remote.users)) state.users = remote.users;
@@ -4957,7 +5038,7 @@
         await pushToCloud();
         if (!silent) showToast('पहला डेटा क्लाउड में सेव हो गया');
       }
-      setSyncUI(`लाइव सिंक चालू • रूम: ${syncCfg.room}`, `स्थिति: जुड़ा हुआ है (रूम: ${syncCfg.room})`);
+      setSyncUI(`सिंक चालू • ${syncCfg.room}`, `स्थिति: जुड़ा हुआ है (रूम: ${syncCfg.room})`);
     } catch (e) {
       setSyncUI('ऑफलाइन / सिंक में समस्या', 'स्थिति: कनेक्ट नहीं हुआ — URL व Firebase Rules जांचें');
       if (!silent) showToast('सिंक नहीं हो पाया, URL व इंटरनेट जांचें');
@@ -5105,6 +5186,7 @@
     const u = getActiveUserObj();
     const badge = $('activeUserBadge');
     if (badge) badge.textContent = (u.name || '').split(' ')[0] || 'लॉगिन';
+    if (typeof applyPrivacyUI === 'function') applyPrivacyUI();
   }
 
     function viewBalance(rawBalance, partyObj) {
@@ -5211,11 +5293,52 @@
     $('chkAutoSMS').checked = state.autoSMS !== false;
   });
 
+  function isRoomMember() {
+    const me = getActivePhone();
+    return me === '9546192159' || me === '6204681575';
+  }
+
+  function isAdminOwner() {
+    return getActivePhone() === '9546192159';
+  }
+
+  function applyPrivacyUI() {
+    const member = isRoomMember();
+    const admin = isAdminOwner();
+    const tabsEl = document.querySelector('.tabs');
+    const rTab = $('tabBtnRation');
+    if (rTab) rTab.style.display = '';
+    if (tabsEl) tabsEl.style.gridTemplateColumns = 'repeat(3, 1fr)';
+    if ($('adminSyncBox')) $('adminSyncBox').style.display = admin ? 'block' : 'none';
+    if ($('adminBackupRow')) $('adminBackupRow').style.display = admin ? 'flex' : 'none';
+    if ($('adminImportRow')) $('adminImportRow').style.display = admin ? 'flex' : 'none';
+    if ($('adminWipeRow')) $('adminWipeRow').style.display = admin ? 'flex' : 'none';
+  }
+
+  function isLoggedIn() {
+    try { return localStorage.getItem('mera_khata_logged_in_v1') === '1'; } catch (e) { return true; }
+  }
+
+  function enforceLoginModal() {
+    const closeBtn = $('btnCloseLoginModal');
+    if (!isLoggedIn()) {
+      if (closeBtn) closeBtn.style.display = 'none';
+      switchAuthTab('login');
+      $('loginPhoneInput').value = '';
+      $('loginPinInput').value = '';
+      openModal('userModal');
+    } else {
+      if (closeBtn) closeBtn.style.display = 'inline-flex';
+    }
+  }
+
   // Initialize
   applyTheme();
   updateSyncSettingsUI();
   renderHome();
   startSyncLoop();
+  applyPrivacyUI();
+  enforceLoginModal();
   if (state.pin && state.pin.length === 4) {
     openPinOverlay('unlock');
   }
