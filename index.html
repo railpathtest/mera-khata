@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>मेरा खाता - डिजिटल उधार बही</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #0a7e4a;
+    --primary-dark: #075e37;
+    --primary-soft: #e6f4ed;
+    --gave: #dc2626;
+    --gave-soft: #fee2e2;
+    --got: #059669;
+    --got-soft: #d1fae5;
+    --accent: #1d4ed8;
+    --accent-soft: #dbeafe;
+    --warning: #b45309;
+    --warning-soft: #fef3c7;
+    --shadow: 0 2px 10px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.14);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #263349;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --primary-soft: rgba(16,185,129,0.15);
+    --gave: #f87171;
+    --gave-soft: rgba(248,113,113,0.16);
+    --got: #34d399;
+    --got-soft: rgba(52,211,153,0.16);
+    --accent: #60a5fa;
+    --accent-soft: rgba(96,165,250,0.16);
+    --warning: #fbbf24;
+    --warning-soft: rgba(251,191,36,0.16);
+    --shadow: 0 2px 12px rgba(0,0,0,0.35);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", "Kohinoor Devanagari", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    padding-bottom: 92px;
+  }
+
+  /* Header */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .brand-text {
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px;
+    opacity: 0.88;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.26); }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 66px;
+    z-index: 35;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 12px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    color: var(--primary);
+  }
+  .tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 0;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 3px 3px 0 0;
+  }
+
+  /* Summary Cards */
+  .summary-wrap {
+    padding: 12px 14px 8px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    align-items: stretch;
+  }
+  .summary-divider {
+    background: var(--border);
+  }
+  .summary-box {
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .summary-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .summary-value {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .summary-value.got { color: var(--got); }
+  .summary-value.gave { color: var(--gave); }
+  .summary-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    padding: 9px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .net-badge {
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  /* Search & Filters */
+  .controls {
+    padding: 6px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    position: relative;
+  }
+  .search-box svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .sort-select {
+    padding: 10px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+  }
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .chip.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Party List */
+  .list-wrap {
+    padding: 4px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .party-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    transition: transform 0.12s, border-color 0.15s;
+  }
+  .party-card:hover { border-color: var(--primary); }
+  .party-card:active { transform: scale(0.99); }
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .avatar.supplier {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .party-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .party-name {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .party-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .party-bal {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .party-amt {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .party-amt.get { color: var(--got); }
+  .party-amt.pay { color: var(--gave); }
+  .party-amt.zero { color: var(--text-muted); }
+  .party-status {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Empty State */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+  .empty-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+  }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: 20px;
+    right: 50%;
+    transform: translateX(calc(min(360px, 50vw) - 18px));
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+    z-index: 45;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .fab:hover { background: var(--primary-dark); }
+  .fab:active { transform: translateX(calc(min(360px, 50vw) - 18px)) scale(0.96); }
+  @media (max-width: 720px) {
+    .fab {
+      right: 16px;
+      transform: none;
+    }
+    .fab:active { transform: scale(0.96); }
+  }
+
+  /* Detail Ledger View */
+  .detail-view { display: none; }
+  .detail-view.active { display: block; }
+  .home-view.hidden { display: none; }
+
+  .detail-head-card {
+    background: var(--surface);
+    margin: 12px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .detail-balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+  }
+  .detail-bal-label {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .detail-bal-val {
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .qa-btn {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 11px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    text-decoration: none;
+  }
+  .qa-btn:last-child { border-right: none; }
+  .qa-btn:hover { background: var(--primary-soft); color: var(--primary); }
+  .qa-btn.wa { color: #059669; }
+
+  .txn-table-head {
+    display: grid;
+    grid-template-columns: 1fr 84px 84px;
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .txn-table-head > div:nth-child(2),
+  .txn-table-head > div:nth-child(3) { text-align: right; }
+
+  .txn-list {
+    padding: 0 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .txn-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: 1fr 84px 84px;
+    align-items: center;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .txn-row:hover { border-color: var(--primary); }
+  .txn-info {
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .txn-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .txn-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    word-break: break-word;
+  }
+  .txn-run {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .txn-col {
+    height: 100%;
+    padding: 10px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .txn-col.gave {
+    background: var(--gave-soft);
+    color: var(--gave);
+  }
+  .txn-col.got {
+    background: var(--got-soft);
+    color: var(--got);
+  }
+
+  /* Bottom Dual Bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 720px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px;
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+    z-index: 46;
+  }
+  .bottom-bar.active { display: grid; }
+  .btn-big {
+    border: none;
+    border-radius: 12px;
+    padding: 13px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.12s;
+  }
+  .btn-big:active { transform: scale(0.98); }
+  .btn-gave { background: #dc2626; }
+  .btn-got { background: #059669; }
+
+  /* Reports Tab */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin: 10px 14px;
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-tile {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat-tile-label { font-size: 11px; color: var(--text-muted); }
+  .stat-tile-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .report-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-outline {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-danger {
+    border: none;
+    background: #dc2626;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.52);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 0;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 560px) {
+    .modal-backdrop { align-items: center; padding: 16px; }
+  }
+  .modal {
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+    max-width: 460px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    padding: 18px 18px 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  @media (min-width: 560px) {
+    .modal { border-radius: 18px; }
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+  }
+  .close-btn {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  .input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .input-amount {
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+  .quick-amts {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .quick-amt {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .quick-amt:hover { border-color: var(--primary); color: var(--primary); }
+  .radio-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .radio-pill {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .radio-pill.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .mode-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .mode-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mode-pill.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .modal-actions > * { flex: 1; }
+
+  /* PIN Lock Screen */
+  .pin-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--primary);
+    color: #fff;
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .pin-overlay.open { display: flex; }
+  .pin-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .pin-sub { font-size: 13px; opacity: 0.88; margin-bottom: 20px; }
+  .pin-dots {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .pin-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: transparent;
+    transition: background 0.12s;
+  }
+  .pin-dot.filled { background: #fff; }
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    gap: 12px;
+  }
+  .pin-key {
+    width: 72px;
+    height: 60px;
+    border-radius: 14px;
+    border: none;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pin-key:active { background: rgba(255,255,255,0.3); }
+  .pin-err {
+    margin-top: 14px;
+    font-size: 13px;
+    min-height: 18px;
+    color: #fef08a;
+    font-weight: 600;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 300;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Setting list row */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 14px; font-weight: 600; }
+  .setting-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* Recent Txn row in Reports */
+  .recent-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    cursor: pointer;
+  }
+  .recent-item:last-child { border-bottom: none; }
+  .recent-left { min-width: 0; }
+  .recent-name { font-size: 14px; font-weight: 700; }
+  .recent-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Room Ration Styles */
+  .ration-banner {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary);
+    color: var(--primary-dark);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 10px 14px 4px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.4;
+  }
+  [data-theme="dark"] .ration-banner { color: var(--primary); }
+  .ration-banner.even {
+    background: var(--got-soft);
+    border-color: var(--got);
+    color: var(--got);
+  }
+  .ration-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .ration-table th, .ration-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .ration-table th {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .ration-table tr:last-child td { border-bottom: none; }
+  .ration-need {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    display: inline-block;
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  .ration-need.ok {
+    background: var(--got-soft);
+    color: var(--got);
+  }
+  .item-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .item-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .item-chip:hover, .item-chip.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .ration-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    cursor: pointer;
+  }
+  .ration-entry:last-child { border-bottom: none; }
+  .who-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-right: 4px;
+  }
+  .who-tag.r1 { background: var(--primary-soft); color: var(--primary); }
+  .who-tag.r2 { background: var(--accent-soft); color: var(--accent); }
+  /* Print Styles */
+  .print-only { display: none; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .tabs, .controls, .fab, .bottom-bar, .quick-actions, .modal-backdrop, .pin-overlay, .toast, .no-print { display: none !important; }
+    .app-shell { max-width: 100%; padding-bottom: 0; box-shadow: none; }
+    .print-only { display: block !important; margin-bottom: 16px; border-bottom: 2px solid #111; padding-bottom: 10px; }
+    .party-card, .detail-head-card, .section-card, .txn-row { box-shadow: none !important; border-color: #ccc !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- HOME VIEW -->
+  <div id="homeView" class="home-view">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-logo">₹</div>
+          <div class="brand-text">
+            <div class="brand-title" id="shopTitle">मेरा खाता</div>
+            <div class="brand-sub" id="syncStatusSub">डिजिटल उधार बही • ऑफलाइन मोड</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnSyncNow" title="अभी सिंक करें" aria-label="सिंक करें">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+          <button class="icon-btn" id="btnLockNow" title="PIN लॉक करें" aria-label="PIN लॉक">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+          <button class="icon-btn" id="btnTheme" title="डार्क / लाइट मोड" aria-label="थीम बदलें">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="icon-btn" id="btnSettings" title="सेटिंग्स और बैकअप" aria-label="सेटिंग्स">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="ration" style="font-size:13px;padding:12px 4px;">रूम राशन</button>
+      <button class="tab-btn" data-tab="customer" style="font-size:13px;padding:12px 4px;">ग्राहक</button>
+      <button class="tab-btn" data-tab="reports" style="font-size:13px;padding:12px 4px;">रिपोर्ट</button>
+    </nav>
+
+    <!-- Room Ration Tab Content -->
+    <div id="rationSection">
+      <div class="summary-wrap">
+        <div class="summary-card">
+          <div class="summary-grid">
+            <div class="summary-box">
+              <div class="summary-label" id="rm1Label">राहुल (मैं)</div>
+              <div class="summary-value got" id="rm1Total">₹0</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" id="rm1Count">0 एंट्री</div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-box">
+              <div class="summary-label" id="rm2Label">अमित (दोस्त)</div>
+              <div class="summary-value" style="color:var(--accent);" id="rm2Total">₹0</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" id="rm2Count">0 एंट्री</div>
+            </div>
+          </div>
+          <div class="summary-footer">
+            <button type="button" class="btn-outline" id="btnEditRoommates" style="padding:5px 10px;font-size:12px;">दोनों के नाम बदलें</button>
+            <button type="button" class="btn-outline" id="btnShareRationWA" style="padding:5px 10px;font-size:12px;color:#059669;border-color:#059669;">WhatsApp शेयर</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ration-banner" id="rationDueBanner">
+        दोनों का हिसाब बराबर है!
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>सामान के हिसाब से तुलना (कौन कितना और लाएगा)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="ration-table">
+            <thead>
+              <tr>
+                <th>सामान</th>
+                <th id="thRm1">राहुल</th>
+                <th id="thRm2">अमित</th>
+                <th>आगे कौन लाएगा</th>
+              </tr>
+            </thead>
+            <tbody id="rationCompareBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>सामान लाने की एंट्री</span>
+          <div style="display:flex;gap:4px;" id="rationFilterRow">
+            <button type="button" class="chip active" data-rfilter="all" style="padding:4px 8px;font-size:11px;">सभी</button>
+            <button type="button" class="chip" data-rfilter="r1" id="rfChip1" style="padding:4px 8px;font-size:11px;">राहुल</button>
+            <button type="button" class="chip" data-rfilter="r2" id="rfChip2" style="padding:4px 8px;font-size:11px;">अमित</button>
+          </div>
+        </div>
+        <div id="rationEntriesList"></div>
+      </div>
+    </div>
+
+    <!-- Party List Tab Content -->
+    <div id="partiesSection">
+      <div class="summary-wrap">
+        <div class="summary-card">
+          <div class="summary-grid">
+            <div class="summary-box">
+              <div class="summary-label">आपको मिलेंगे</div>
+              <div class="summary-value got" id="sumGet">₹0</div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-box">
+              <div class="summary-label">आप देंगे</div>
+              <div class="summary-value gave" id="sumPay">₹0</div>
+            </div>
+          </div>
+          <div class="summary-footer">
+            <span id="summaryCountText">कुल 0 खाते</span>
+            <span id="netBadge" class="net-badge">नेट बैलेंस: ₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="नाम या मोबाइल नंबर से खोजें...">
+          </div>
+          <select id="sortSelect" class="sort-select" aria-label="क्रम बदलें">
+            <option value="recent">ताज़ा</option>
+            <option value="high">ज़्यादा बकाया</option>
+            <option value="name">नाम (अ-ज्ञ)</option>
+          </select>
+        </div>
+        <div class="chips" id="filterChips">
+          <button class="chip active" data-filter="all">सभी</button>
+          <button class="chip" data-filter="get">लेना है</button>
+          <button class="chip" data-filter="pay">देना है</button>
+          <button class="chip" data-filter="zero">चुकता</button>
+        </div>
+      </div>
+
+      <div class="list-wrap" id="partyList"></div>
+    </div>
+
+    <!-- Reports Tab Content -->
+    <div id="reportsSection" style="display:none;">
+      <div class="print-only">
+        <h2 style="margin:0;" id="printReportShop">मेरा खाता</h2>
+        <div style="font-size:12px;" id="printReportDate"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">
+          <span>कुल बिजनेस हिसाब</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-label">कुल उधार दिया (दिए)</div>
+            <div class="stat-tile-val" style="color:var(--gave);" id="repTotalGave">₹0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">कुल जमा मिला (मिले)</div>
+            <div class="stat-tile-val" style="color:var(--got);" id="repTotalGot">₹0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">कुल मिलेंगे (बकाया)</div>
+            <div class="stat-tile-val" style="color:var(--got);" id="repNetGet">₹0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">कुल देने हैं</div>
+            <div class="stat-tile-val" style="color:var(--gave);" id="repNetPay">₹0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">कुल ग्राहक खाते</div>
+            <div class="stat-tile-val" id="repCustCount">0</div>
+          </div>
+        </div>
+        <div class="report-actions no-print">
+          <button class="btn-outline" id="btnExportCSV">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Excel / CSV डाउनलोड
+          </button>
+          <button class="btn-outline" id="btnPrintReport">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            PDF / प्रिंट करें
+          </button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>हाल के लेन-देन</span>
+          <select id="repFilter" class="sort-select" style="padding:5px 8px;font-size:12px;">
+            <option value="all">सभी</option>
+            <option value="today">आज</option>
+            <option value="7d">पिछले 7 दिन</option>
+            <option value="30d">पिछले 30 दिन</option>
+          </select>
+        </div>
+        <div id="recentTxnsList"></div>
+      </div>
+    </div>
+
+    <button class="fab" id="btnAddParty">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span id="fabLabel">नया ग्राहक जोड़ें</span>
+    </button>
+  </div>
+
+  <!-- DETAIL LEDGER VIEW -->
+  <div id="detailView" class="detail-view">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <button class="icon-btn" id="btnBack" aria-label="वापस जाएं">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <div class="brand-text">
+            <div class="brand-title" id="detName">नाम</div>
+            <div class="brand-sub" id="detPhone">मोबाइल नंबर</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnEditParty" title="खाता एडिट करें" aria-label="एडिट करें">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+          <button class="icon-btn" id="btnDeleteParty" title="खाता हटाएं" aria-label="हटाएं">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="print-only" style="padding:12px 14px 0;">
+      <h2 style="margin:0;" id="printPartyShop">मेरा खाता</h2>
+      <div id="printPartyInfo" style="font-size:13px;margin-top:4px;"></div>
+    </div>
+
+    <div class="detail-head-card">
+      <div class="detail-balance-row">
+        <div>
+          <div class="detail-bal-label" id="detBalLabel">हिसाब चुकता है</div>
+          <div class="detail-bal-val" id="detBalVal">₹0</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--text-muted);" id="detTxnSummary">
+          0 लेन-देन
+        </div>
+      </div>
+      <div class="quick-actions no-print">
+        <button class="qa-btn wa" id="btnWhatsApp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          WhatsApp रिमाइंडर
+        </button>
+        <a class="qa-btn" id="btnCall" href="tel:">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          कॉल करें
+        </a>
+        <button class="qa-btn" id="btnPrintParty">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          PDF स्टेटमेंट
+        </button>
+      </div>
+    </div>
+
+    <div class="txn-table-head">
+      <div>लेन-देन विवरण</div>
+      <div>आपने दिए</div>
+      <div>आपको मिले</div>
+    </div>
+    <div class="txn-list" id="txnList"></div>
+  </div>
+
+  <!-- BOTTOM DUAL ACTION BAR -->
+  <div class="bottom-bar" id="detailBottomBar">
+    <button class="btn-big btn-gave" id="btnOpenGave">आपने दिए ₹</button>
+    <button class="btn-big btn-got" id="btnOpenGot">आपको मिले ₹</button>
+  </div>
+</div>
+
+<!-- PARTY MODAL -->
+<div class="modal-backdrop" id="partyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title" id="partyModalTitle">नया ग्राहक जोड़ें</h3>
+      <button class="close-btn" data-close="partyModal">&times;</button>
+    </div>
+    <form id="partyForm">
+      <div class="field">
+        <label for="partyNameInput">नाम *</label>
+        <input type="text" id="partyNameInput" class="input" placeholder="जैसे: राजेश किराना स्टोर" required>
+      </div>
+      <div class="field">
+        <label for="partyPhoneInput">मोबाइल नंबर (WhatsApp / कॉल के लिए)</label>
+        <input type="tel" id="partyPhoneInput" class="input" placeholder="जैसे: 9876543210" maxlength="15">
+      </div>
+      <div class="field">
+        <label for="partyAddrInput">पता / नोट (वैकल्पिक)</label>
+        <input type="text" id="partyAddrInput" class="input" placeholder="जैसे: मेन रोड, पटना">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close="partyModal">रद्द करें</button>
+        <button type="submit" class="btn-primary">सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal-backdrop" id="txnModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title" id="txnModalTitle">आपने दिए ₹</h3>
+      <button class="close-btn" data-close="txnModal">&times;</button>
+    </div>
+    <form id="txnForm">
+      <div class="field">
+        <label for="txnAmountInput">राशि (₹) *</label>
+        <input type="number" step="0.01" min="0.01" id="txnAmountInput" class="input input-amount" placeholder="0" required>
+        <div class="quick-amts">
+          <button type="button" class="quick-amt" data-add="100">+₹100</button>
+          <button type="button" class="quick-amt" data-add="200">+₹200</button>
+          <button type="button" class="quick-amt" data-add="500">+₹500</button>
+          <button type="button" class="quick-amt" data-add="1000">+₹1,000</button>
+          <button type="button" class="quick-amt" data-add="5000">+₹5,000</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>पेमेंट माध्यम</label>
+        <div class="mode-pills" id="modePills">
+          <button type="button" class="mode-pill active" data-mode="उधार">उधार</button>
+          <button type="button" class="mode-pill" data-mode="नकद">नकद</button>
+          <button type="button" class="mode-pill" data-mode="UPI">UPI</button>
+          <button type="button" class="mode-pill" data-mode="बैंक">बैंक</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="txnNoteInput">विवरण / नोट</label>
+        <input type="text" id="txnNoteInput" class="input" placeholder="जैसे: राशन सामान, नकद जमा, बिल नं. 12">
+      </div>
+      <div class="field">
+        <label for="txnDateInput">तारीख और समय</label>
+        <input type="datetime-local" id="txnDateInput" class="input" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="btnDeleteTxn" style="display:none;">हटाएं</button>
+        <button type="button" class="btn-outline" data-close="txnModal">रद्द करें</button>
+        <button type="submit" class="btn-primary" id="btnSaveTxn">सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SETTINGS & BACKUP MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title">सेटिंग्स और बैकअप</h3>
+      <button class="close-btn" data-close="settingsModal">&times;</button>
+    </div>
+
+    <div class="field">
+      <label for="shopNameInput">आपकी दुकान / बिजनेस का नाम</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="shopNameInput" class="input" placeholder="मेरा खाता">
+        <button type="button" class="btn-primary" id="btnSaveShop">सेव</button>
+      </div>
+    </div>
+
+    <div style="background:var(--primary-soft);border:1px solid var(--primary);border-radius:12px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:4px;">लाइव सिंक (दोनों मोबाइल जोड़ें)</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" id="syncModalStatus">स्थिति: अभी बंद है (ऑफलाइन मोड)</div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="syncUrlInput">Firebase Database URL (एक बार डालें)</label>
+        <input type="url" id="syncUrlInput" class="input" placeholder="https://your-app-default-rtdb.firebaseio.com" style="font-size:13px;">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="syncRoomInput">रूम कोड (दोनों फोन में एक जैसा रखें)</label>
+        <input type="text" id="syncRoomInput" class="input" placeholder="जैसे: room101" style="font-size:13px;">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-primary" id="btnEnableSync" style="flex:1;padding:9px 10px;font-size:13px;">सिंक चालू करें</button>
+        <button type="button" class="btn-outline" id="btnDisableSync" style="display:none;padding:9px 10px;font-size:13px;color:var(--gave);">बंद करें</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">4-अंकों का PIN लॉक</div>
+        <div class="setting-desc" id="pinStatusText">अभी बंद है</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-outline" id="btnSetPin">सेट करें</button>
+        <button type="button" class="btn-outline" id="btnRemovePin" style="display:none;color:var(--gave);">हटाएं</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">JSON बैकअप डाउनलोड करें</div>
+        <div class="setting-desc">पूरे डेटा को सुरक्षित फाइल में सेव करें</div>
+      </div>
+      <button type="button" class="btn-outline" id="btnExportJSON">बैकअप लें</button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">बैकअप रीस्टोर (Import) करें</div>
+        <div class="setting-desc">पुरानी JSON फाइल से डेटा वापस लाएं</div>
+      </div>
+      <button type="button" class="btn-outline" id="btnImportTrigger">फाइल चुनें</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">पूरा डेटा मिटाएं</div>
+        <div class="setting-desc">सभी सैंपल/असली खाते हटाकर नई शुरुआत करें</div>
+      </div>
+      <button type="button" class="btn-danger" id="btnClearAll" style="padding:8px 12px;font-size:12px;">सब हटाएं</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3 class="modal-title" id="confirmTitle">क्या आप निश्चित हैं?</h3>
+      <button class="close-btn" data-close="confirmModal">&times;</button>
+    </div>
+    <p id="confirmMsg" style="font-size:14px;color:var(--text-muted);margin:0 0 16px;"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" data-close="confirmModal">नहीं, वापस जाएं</button>
+      <button type="button" class="btn-danger" id="confirmYesBtn">हाँ, हटाएं</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN LOCK OVERLAY -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-title" id="pinOverlayTitle">PIN दर्ज करें</div>
+  <div class="pin-sub" id="pinOverlaySub">मेरा खाता खोलने के लिए 4-अंकों का PIN डालें</div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+    <div class="pin-dot"></div>
+  </div>
+  <div class="pin-pad" id="pinPad">
+    <button class="pin-key" data-k="1">1</button>
+    <button class="pin-key" data-k="2">2</button>
+    <button class="pin-key" data-k="3">3</button>
+    <button class="pin-key" data-k="4">4</button>
+    <button class="pin-key" data-k="5">5</button>
+    <button class="pin-key" data-k="6">6</button>
+    <button class="pin-key" data-k="7">7</button>
+    <button class="pin-key" data-k="8">8</button>
+    <button class="pin-key" data-k="9">9</button>
+    <button class="pin-key" data-k="cancel" style="font-size:13px;">रद्द</button>
+    <button class="pin-key" data-k="0">0</button>
+    <button class="pin-key" data-k="del">⌫</button>
+  </div>
+  <div class="pin-err" id="pinErr"></div>
+</div>
+
+<!-- RATION ENTRY MODAL -->
+<div class="modal-backdrop" id="rationModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title" id="rationModalTitle">राशन / सामान जोड़ें</h3>
+      <button class="close-btn" data-close="rationModal">&times;</button>
+    </div>
+    <form id="rationForm">
+      <div class="field">
+        <label>किसने लाया?</label>
+        <div class="radio-row">
+          <button type="button" class="radio-pill active" id="whoBtnR1" data-who="r1">राहुल (मैं)</button>
+          <button type="button" class="radio-pill" id="whoBtnR2" data-who="r2">अमित (दोस्त)</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>जल्दी चुनें (सामान)</label>
+        <div class="item-chips" id="quickItemChips">
+          <button type="button" class="item-chip" data-item="चावल" data-unit="किग्रा" data-rate="50">चावल</button>
+          <button type="button" class="item-chip" data-item="दाल" data-unit="किग्रा" data-rate="110">दाल</button>
+          <button type="button" class="item-chip" data-item="आलू" data-unit="किग्रा" data-rate="30">आलू</button>
+          <button type="button" class="item-chip" data-item="आटा" data-unit="किग्रा" data-rate="40">आटा</button>
+          <button type="button" class="item-chip" data-item="प्याज" data-unit="किग्रा" data-rate="40">प्याज</button>
+          <button type="button" class="item-chip" data-item="तेल" data-unit="लीटर" data-rate="150">तेल</button>
+          <button type="button" class="item-chip" data-item="नमक" data-unit="पैकेट" data-rate="25">नमक</button>
+          <button type="button" class="item-chip" data-item="मसाला" data-unit="पैकेट" data-rate="50">मसाला</button>
+        </div>
+        <input type="text" id="rationItemInput" class="input" placeholder="सामान का नाम (जैसे: चावल, दाल, आलू)" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field">
+          <label for="rationQtyInput">मात्रा (कितना) *</label>
+          <input type="number" step="0.01" min="0.01" id="rationQtyInput" class="input" placeholder="जैसे: 5" required>
+        </div>
+        <div class="field">
+          <label for="rationUnitInput">यूनिट</label>
+          <select id="rationUnitInput" class="input">
+            <option value="किग्रा">किग्रा (kg)</option>
+            <option value="ग्राम">ग्राम (g)</option>
+            <option value="लीटर">लीटर (L)</option>
+            <option value="पैकेट">पैकेट</option>
+            <option value="पीस">पीस</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rationPriceInput">कुल कीमत (₹) (अनुमानित या असली)</label>
+        <input type="number" step="1" min="0" id="rationPriceInput" class="input" placeholder="जैसे: 250">
+      </div>
+      <div class="field">
+        <label for="rationNoteInput">नोट (वैकल्पिक)</label>
+        <input type="text" id="rationNoteInput" class="input" placeholder="जैसे: घर से लाया">
+      </div>
+      <div class="field">
+        <label for="rationDateInput">तारीख और समय</label>
+        <input type="datetime-local" id="rationDateInput" class="input" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="btnDeleteRation" style="display:none;">हटाएं</button>
+        <button type="button" class="btn-outline" data-close="rationModal">रद्द करें</button>
+        <button type="submit" class="btn-primary">सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ROOMMATES NAME MODAL -->
+<div class="modal-backdrop" id="roommatesModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3 class="modal-title">दोनों रूममेट के नाम बदलें</h3>
+      <button class="close-btn" data-close="roommatesModal">&times;</button>
+    </div>
+    <form id="roommatesForm">
+      <div class="field">
+        <label for="rm1NameInput">पहला लड़का (मैं)</label>
+        <input type="text" id="rm1NameInput" class="input" placeholder="जैसे: राहुल" required>
+      </div>
+      <div class="field">
+        <label for="rm2NameInput">दूसरा लड़का (रूममेट)</label>
+        <input type="text" id="rm2NameInput" class="input" placeholder="जैसे: अमित" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close="roommatesModal">रद्द करें</button>
+        <button type="submit" class="btn-primary">सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'mera_khata_v1_data';
+
+  function daysAgoISO(days, hour, min) {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    d.setHours(hour || 11, min || 30, 0, 0);
+    return toLocalDateTimeInput(d);
+  }
+
+  function toLocalDateTimeInput(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function defaultData() {
+    return {
+      shopName: 'मेरा खाता',
+      theme: 'light',
+      pin: '',
+      parties: [
+        { id: 'p1', type: 'customer', name: 'राजेश शर्मा', phone: '9876543210', address: 'बोरिंग रोड, पटना' },
+        { id: 'p2', type: 'customer', name: 'सुनीता किराना', phone: '9123456780', address: 'कंकड़बाग' },
+        { id: 'p3', type: 'customer', name: 'अमित कुमार', phone: '9988776655', address: 'गांधी मैदान' },
+        { id: 'p4', type: 'customer', name: 'विकास ट्रेडर्स', phone: '9000112233', address: 'दानापुर' }
+      ],
+      txns: [
+        { id: 't1', partyId: 'p1', type: 'gave', amount: 1500, mode: 'उधार', note: 'राशन सामान', date: daysAgoISO(5, 10, 15) },
+        { id: 't2', partyId: 'p1', type: 'got', amount: 500, mode: 'UPI', note: 'आंशिक जमा', date: daysAgoISO(2, 16, 40) },
+        { id: 't3', partyId: 'p1', type: 'gave', amount: 850, mode: 'उधार', note: 'तेल और आटा', date: daysAgoISO(0, 12, 10) },
+        { id: 't4', partyId: 'p2', type: 'gave', amount: 3200, mode: 'उधार', note: 'बिल नं. 44', date: daysAgoISO(4, 14, 20) },
+        { id: 't5', partyId: 'p2', type: 'got', amount: 3200, mode: 'नकद', note: 'पूरा हिसाब चुकता', date: daysAgoISO(1, 18, 5) },
+        { id: 't6', partyId: 'p3', type: 'got', amount: 1000, mode: 'UPI', note: 'एडवांस जमा', date: daysAgoISO(3, 11, 0) },
+        { id: 't7', partyId: 'p4', type: 'gave', amount: 4600, mode: 'उधार', note: 'माल सप्लाई', date: daysAgoISO(1, 9, 45) }
+      ],
+      roommates: { r1: 'राहुल', r2: 'अमित' },
+      ration: [
+        { id: 'rn1', who: 'r1', item: 'चावल', qty: 5, unit: 'किग्रा', price: 250, note: 'घर से लाया', date: daysAgoISO(4, 9, 30) },
+        { id: 'rn2', who: 'r1', item: 'आलू', qty: 4, unit: 'किग्रा', price: 120, note: 'घर से लाया', date: daysAgoISO(4, 9, 35) },
+        { id: 'rn3', who: 'r2', item: 'दाल', qty: 2, unit: 'किग्रा', price: 220, note: 'घर से लाया', date: daysAgoISO(2, 18, 10) },
+        { id: 'rn4', who: 'r2', item: 'आटा', qty: 5, unit: 'किग्रा', price: 200, note: 'घर से लाया', date: daysAgoISO(2, 18, 15) },
+        { id: 'rn5', who: 'r1', item: 'चावल', qty: 2, unit: 'किग्रा', price: 100, note: 'दोबारा लाया', date: daysAgoISO(1, 12, 0) }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.parties) && Array.isArray(parsed.txns)) {
+          if (!parsed.roommates) parsed.roommates = { r1: 'राहुल', r2: 'अमित' };
+          if (!Array.isArray(parsed.ration)) parsed.ration = defaultData().ration;
+          parsed.parties = parsed.parties.filter(p => p.type !== 'supplier');
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return defaultData();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  let state = loadState();
+  let currentTab = 'ration';
+  let rationFilter = 'all';
+  let editingRationId = null;
+  let currentRationWho = 'r1';
+  let selectedQuickRate = 0;
+  let currentFilter = 'all';
+  let currentSort = 'recent';
+  let currentSearch = '';
+  let activePartyId = null;
+  let editingPartyId = null;
+  let editingTxnId = null;
+  let currentTxnType = 'gave';
+  let currentTxnMode = 'उधार';
+  let currentPartyType = 'customer';
+  let confirmCallback = null;
+
+  // PIN state
+  let pinMode = 'unlock'; // 'unlock' | 'set'
+  let pinBuffer = '';
+  let pinFirstTry = '';
+
+  const $ = id => document.getElementById(id);
+
+  function fmtMoney(n) {
+    const abs = Math.abs(Number(n) || 0);
+    return '₹' + abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const months = ['जन','फ़र','मार्च','अप्रैल','मई','जून','जुल','अग','सित','अक्टू','नव','दिस'];
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${h}:${m} ${ampm}`;
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[s]));
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+  }
+
+  // Balance convention:
+  // gave = You gave money/goods (+) -> customer owes you more
+  // got  = You got money/goods (-)  -> you owe them more / their due decreases
+  function getPartyStats(partyId) {
+    let gave = 0, got = 0, lastDate = '', lastNote = '';
+    const list = state.txns.filter(t => t.partyId === partyId);
+    list.sort((a, b) => new Date(b.date) - new Date(a.date));
+    for (const t of list) {
+      if (t.type === 'gave') gave += Number(t.amount) || 0;
+      else got += Number(t.amount) || 0;
+    }
+    if (list.length > 0) {
+      lastDate = list[0].date;
+      lastNote = (list[0].type === 'gave' ? 'दिए ' : 'मिले ') + fmtMoney(list[0].amount) + (list[0].note ? ' • ' + list[0].note : '');
+    }
+    return {
+      gave,
+      got,
+      balance: Math.round((gave - got) * 100) / 100,
+      count: list.length,
+      lastDate,
+      lastNote
+    };
+  }
+
+  function renderHome() {
+    $('shopTitle').textContent = state.shopName || 'मेरा खाता';
+    $('printReportShop').textContent = state.shopName || 'मेरा खाता';
+    $('printPartyShop').textContent = state.shopName || 'मेरा खाता';
+    $('printReportDate').textContent = 'रिपोर्ट दिनांक: ' + fmtDate(new Date().toISOString());
+
+    // Tab active state
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === currentTab);
+    });
+
+    if (currentTab === 'ration') {
+      $('rationSection').style.display = 'block';
+      $('partiesSection').style.display = 'none';
+      $('reportsSection').style.display = 'none';
+      $('btnAddParty').style.display = 'inline-flex';
+      $('fabLabel').textContent = 'सामान जोड़ें';
+      renderRation();
+      return;
+    }
+
+    if (currentTab === 'reports') {
+      $('rationSection').style.display = 'none';
+      $('partiesSection').style.display = 'none';
+      $('reportsSection').style.display = 'block';
+      $('btnAddParty').style.display = 'none';
+      renderReports();
+      return;
+    }
+
+    $('rationSection').style.display = 'none';
+    $('partiesSection').style.display = 'block';
+    $('reportsSection').style.display = 'none';
+    $('btnAddParty').style.display = 'inline-flex';
+    $('fabLabel').textContent = 'नया ग्राहक जोड़ें';
+
+    const typeParties = state.parties.filter(p => p.type === currentTab);
+    let totalGet = 0, totalPay = 0;
+    const enriched = typeParties.map(p => {
+      const st = getPartyStats(p.id);
+      if (st.balance > 0) totalGet += st.balance;
+      else if (st.balance < 0) totalPay += Math.abs(st.balance);
+      return { ...p, ...st };
+    });
+
+    $('sumGet').textContent = fmtMoney(totalGet);
+    $('sumPay').textContent = fmtMoney(totalPay);
+    $('summaryCountText').textContent = `कुल ${typeParties.length} ग्राहक`;
+    const net = Math.round((totalGet - totalPay) * 100) / 100;
+    const netBadge = $('netBadge');
+    if (net > 0) {
+      netBadge.textContent = `नेट लेंगे: ${fmtMoney(net)}`;
+      netBadge.style.background = 'var(--got-soft)';
+      netBadge.style.color = 'var(--got)';
+    } else if (net < 0) {
+      netBadge.textContent = `नेट देंगे: ${fmtMoney(Math.abs(net))}`;
+      netBadge.style.background = 'var(--gave-soft)';
+      netBadge.style.color = 'var(--gave)';
+    } else {
+      netBadge.textContent = 'नेट बैलेंस: ₹0';
+      netBadge.style.background = 'var(--surface)';
+      netBadge.style.color = 'var(--text-muted)';
+    }
+
+    // Filter & Search
+    const q = currentSearch.trim().toLowerCase();
+    let filtered = enriched.filter(p => {
+      if (q && !(p.name.toLowerCase().includes(q) || (p.phone || '').includes(q))) return false;
+      if (currentFilter === 'get' && p.balance <= 0) return false;
+      if (currentFilter === 'pay' && p.balance >= 0) return false;
+      if (currentFilter === 'zero' && p.balance !== 0) return false;
+      return true;
+    });
+
+    if (currentSort === 'recent') {
+      filtered.sort((a, b) => (b.lastDate ? new Date(b.lastDate).getTime() : 0) - (a.lastDate ? new Date(a.lastDate).getTime() : 0));
+    } else if (currentSort === 'high') {
+      filtered.sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
+    } else {
+      filtered.sort((a, b) => a.name.localeCompare(b.name, 'hi'));
+    }
+
+    const listEl = $('partyList');
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty">
+        <div class="empty-icon">📒</div>
+        <div style="font-weight:700;margin-bottom:4px;">कोई खाता नहीं मिला</div>
+        <div style="font-size:13px;">नीचे "नया ग्राहक जोड़ें" बटन से शुरुआत करें।</div>
+      </div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(p => {
+      const initials = (p.name || '?').trim().charAt(0).toUpperCase();
+      const cls = p.balance > 0 ? 'get' : (p.balance < 0 ? 'pay' : 'zero');
+      const statusTxt = p.balance > 0 ? 'आपको मिलेंगे' : (p.balance < 0 ? 'आप देंगे' : 'चुकता');
+      const meta = p.lastNote || (p.phone ? p.phone : 'कोई लेन-देन नहीं');
+      return `<div class="party-card" data-party-id="${esc(p.id)}">
+        <div class="avatar ${p.type === 'supplier' ? 'supplier' : ''}">${esc(initials)}</div>
+        <div class="party-info">
+          <div class="party-name">${esc(p.name)}</div>
+          <div class="party-meta">${esc(meta)}</div>
+        </div>
+        <div class="party-bal">
+          <div class="party-amt ${cls}">${fmtMoney(p.balance)}</div>
+          <div class="party-status">${statusTxt}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderReports() {
+    let totalGave = 0, totalGot = 0, netGet = 0, netPay = 0;
+    for (const t of state.txns) {
+      if (t.type === 'gave') totalGave += Number(t.amount) || 0;
+      else totalGot += Number(t.amount) || 0;
+    }
+    for (const p of state.parties) {
+      const st = getPartyStats(p.id);
+      if (st.balance > 0) netGet += st.balance;
+      else if (st.balance < 0) netPay += Math.abs(st.balance);
+    }
+    $('repTotalGave').textContent = fmtMoney(totalGave);
+    $('repTotalGot').textContent = fmtMoney(totalGot);
+    $('repNetGet').textContent = fmtMoney(netGet);
+    $('repNetPay').textContent = fmtMoney(netPay);
+    $('repCustCount').textContent = state.parties.filter(p => p.type === 'customer').length;
+
+    const filter = $('repFilter').value;
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    let list = [...state.txns].sort((a, b) => new Date(b.date) - new Date(a.date));
+    list = list.filter(t => {
+      const ts = new Date(t.date).getTime();
+      if (filter === 'today') return ts >= startOfToday;
+      if (filter === '7d') return ts >= Date.now() - 7 * 86400000;
+      if (filter === '30d') return ts >= Date.now() - 30 * 86400000;
+      return true;
+    }).slice(0, 40);
+
+    const container = $('recentTxnsList');
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty" style="padding:20px;">इस अवधि में कोई लेन-देन नहीं मिला।</div>`;
+      return;
+    }
+    const partyMap = Object.fromEntries(state.parties.map(p => [p.id, p]));
+    container.innerHTML = list.map(t => {
+      const p = partyMap[t.partyId];
+      const name = p ? p.name : 'हटाया गया खाता';
+      const isGave = t.type === 'gave';
+      return `<div class="recent-item" data-party-id="${esc(t.partyId)}">
+        <div class="recent-left">
+          <div class="recent-name">${esc(name)}</div>
+          <div class="recent-sub">${esc(fmtDate(t.date))}${t.mode ? ' • ' + esc(t.mode) : ''}${t.note ? ' • ' + esc(t.note) : ''}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-weight:800;color:${isGave ? 'var(--gave)' : 'var(--got)'};">${isGave ? '-' : '+'} ${fmtMoney(t.amount)}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${isGave ? 'आपने दिए' : 'आपको मिले'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openPartyDetail(partyId) {
+    const p = state.parties.find(x => x.id === partyId);
+    if (!p) return;
+    activePartyId = partyId;
+    $('homeView').classList.add('hidden');
+    $('detailView').classList.add('active');
+    $('detailBottomBar').classList.add('active');
+    renderDetail();
+    window.scrollTo(0, 0);
+  }
+
+  function closePartyDetail() {
+    activePartyId = null;
+    $('detailView').classList.remove('active');
+    $('detailBottomBar').classList.remove('active');
+    $('homeView').classList.remove('hidden');
+    renderHome();
+  }
+
+  function renderDetail() {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) { closePartyDetail(); return; }
+    $('detName').textContent = p.name;
+    $('detPhone').textContent = (p.phone || 'नंबर नहीं जुड़ा') + (p.address ? ' • ' + p.address : '');
+    $('printPartyShop').textContent = state.shopName || 'मेरा खाता';
+
+    const st = getPartyStats(p.id);
+    const balVal = $('detBalVal');
+    const balLbl = $('detBalLabel');
+    if (st.balance > 0) {
+      balLbl.textContent = 'आपको मिलेंगे';
+      balVal.textContent = fmtMoney(st.balance);
+      balVal.style.color = 'var(--got)';
+    } else if (st.balance < 0) {
+      balLbl.textContent = 'आप देंगे';
+      balVal.textContent = fmtMoney(Math.abs(st.balance));
+      balVal.style.color = 'var(--gave)';
+    } else {
+      balLbl.textContent = 'हिसाब चुकता है';
+      balVal.textContent = '₹0';
+      balVal.style.color = 'var(--text-muted)';
+    }
+    $('detTxnSummary').innerHTML = `${st.count} लेन-देन<br>दिए: ${fmtMoney(st.gave)} | मिले: ${fmtMoney(st.got)}`;
+    $('printPartyInfo').textContent = `${p.type === 'customer' ? 'ग्राहक' : 'सप्लायर'}: ${p.name} (${p.phone || '-'}) | कुल बकाया: ${balLbl.textContent} ${fmtMoney(st.balance)} | प्रिंट दिनांक: ${fmtDate(new Date().toISOString())}`;
+
+    const callBtn = $('btnCall');
+    if (p.phone) {
+      callBtn.href = 'tel:' + p.phone.replace(/[^\d+]/g, '');
+      callBtn.style.opacity = '1';
+      callBtn.style.pointerEvents = 'auto';
+    } else {
+      callBtn.href = 'tel:';
+      callBtn.style.opacity = '0.45';
+      callBtn.style.pointerEvents = 'none';
+    }
+
+    // Compute running balance chronologically
+    const asc = state.txns.filter(t => t.partyId === p.id).sort((a, b) => new Date(a.date) - new Date(b.date));
+    let running = 0;
+    const withRun = asc.map(t => {
+      running += (t.type === 'gave' ? 1 : -1) * (Number(t.amount) || 0);
+      running = Math.round(running * 100) / 100;
+      return { ...t, running };
+    });
+    const desc = withRun.reverse();
+
+    const listEl = $('txnList');
+    if (desc.length === 0) {
+      listEl.innerHTML = `<div class="empty">
+        <div class="empty-icon">🧾</div>
+        <div style="font-weight:700;margin-bottom:4px;">अभी कोई लेन-देन नहीं</div>
+        <div style="font-size:13px;">नीचे "आपने दिए" या "आपको मिले" बटन दबाकर पहली एंट्री करें।</div>
+      </div>`;
+      return;
+    }
+    listEl.innerHTML = desc.map(t => {
+      const runLabel = t.running > 0 ? `बाकी (लेंगे): ${fmtMoney(t.running)}` : (t.running < 0 ? `बाकी (देंगे): ${fmtMoney(t.running)}` : 'बैलेंस: ₹0');
+      return `<div class="txn-row" data-txn-id="${esc(t.id)}">
+        <div class="txn-info">
+          <div class="txn-date">${esc(fmtDate(t.date))}</div>
+          <div class="txn-note">${t.mode ? '[' + esc(t.mode) + '] ' : ''}${esc(t.note || (t.type === 'gave' ? 'आपने दिए' : 'आपको मिले'))}</div>
+          <div class="txn-run">${runLabel}</div>
+        </div>
+        <div class="txn-col ${t.type === 'gave' ? 'gave' : ''}">${t.type === 'gave' ? fmtMoney(t.amount) : ''}</div>
+        <div class="txn-col ${t.type === 'got' ? 'got' : ''}">${t.type === 'got' ? fmtMoney(t.amount) : ''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Modals helpers
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  function openConfirm(title, msg, onYes) {
+    $('confirmTitle').textContent = title;
+    $('confirmMsg').textContent = msg;
+    confirmCallback = onYes;
+    openModal('confirmModal');
+  }
+
+  // Party CRUD
+  function openAddPartyModal() {
+    editingPartyId = null;
+    currentPartyType = 'customer';
+    $('partyModalTitle').textContent = 'नया ग्राहक जोड़ें';
+    $('partyNameInput').value = '';
+    $('partyPhoneInput').value = '';
+    $('partyAddrInput').value = '';
+    updatePartyTypePills();
+    openModal('partyModal');
+    setTimeout(() => $('partyNameInput').focus(), 100);
+  }
+
+  function openEditPartyModal() {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) return;
+    editingPartyId = p.id;
+    currentPartyType = p.type;
+    $('partyModalTitle').textContent = 'खाता एडिट करें';
+    $('partyNameInput').value = p.name;
+    $('partyPhoneInput').value = p.phone || '';
+    $('partyAddrInput').value = p.address || '';
+    updatePartyTypePills();
+    openModal('partyModal');
+  }
+
+  function updatePartyTypePills() {
+    document.querySelectorAll('.radio-pill').forEach(el => {
+      el.classList.toggle('active', el.dataset.ptype === currentPartyType);
+    });
+  }
+
+  // Transaction CRUD
+  function openTxnModal(type, txnId = null) {
+    editingTxnId = txnId;
+    if (txnId) {
+      const t = state.txns.find(x => x.id === txnId);
+      if (!t) return;
+      currentTxnType = t.type;
+      currentTxnMode = t.mode || 'उधार';
+      $('txnAmountInput').value = t.amount;
+      $('txnNoteInput').value = t.note || '';
+      $('txnDateInput').value = t.date;
+      $('btnDeleteTxn').style.display = 'inline-block';
+      $('txnModalTitle').textContent = t.type === 'gave' ? 'एंट्री सुधारें (आपने दिए)' : 'एंट्री सुधारें (आपको मिले)';
+    } else {
+      currentTxnType = type;
+      currentTxnMode = type === 'gave' ? 'उधार' : 'नकद';
+      $('txnAmountInput').value = '';
+      $('txnNoteInput').value = '';
+      $('txnDateInput').value = toLocalDateTimeInput(new Date());
+      $('btnDeleteTxn').style.display = 'none';
+      $('txnModalTitle').textContent = type === 'gave' ? 'आपने दिए ₹' : 'आपको मिले ₹';
+    }
+    const saveBtn = $('btnSaveTxn');
+    saveBtn.style.background = currentTxnType === 'gave' ? '#dc2626' : '#059669';
+    updateModePills();
+    openModal('txnModal');
+    setTimeout(() => $('txnAmountInput').focus(), 100);
+  }
+
+  function updateModePills() {
+    document.querySelectorAll('.mode-pill').forEach(el => {
+      el.classList.toggle('active', el.dataset.mode === currentTxnMode);
+    });
+  }
+
+  // PIN Lock
+  function openPinOverlay(mode) {
+    pinMode = mode;
+    pinBuffer = '';
+    pinFirstTry = '';
+    $('pinErr').textContent = '';
+    if (mode === 'unlock') {
+      $('pinOverlayTitle').textContent = state.shopName || 'मेरा खाता';
+      $('pinOverlaySub').textContent = 'खोलने के लिए 4-अंकों का PIN डालें';
+      document.querySelector('.pin-key[data-k="cancel"]').style.visibility = 'hidden';
+    } else {
+      $('pinOverlayTitle').textContent = 'नया PIN सेट करें';
+      $('pinOverlaySub').textContent = 'अपनी पसंद के 4 अंक चुनें';
+      document.querySelector('.pin-key[data-k="cancel"]').style.visibility = 'visible';
+    }
+    updatePinDots();
+    $('pinOverlay').classList.add('open');
+  }
+
+  function updatePinDots() {
+    document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => {
+      d.classList.toggle('filled', i < pinBuffer.length);
+    });
+  }
+
+  function handlePinComplete() {
+    if (pinMode === 'unlock') {
+      if (pinBuffer === state.pin) {
+        $('pinOverlay').classList.remove('open');
+        showToast('खाता अनलॉक हो गया');
+      } else {
+        $('pinErr').textContent = 'गलत PIN! फिर से कोशिश करें।';
+        pinBuffer = '';
+        updatePinDots();
+      }
+    } else if (pinMode === 'set') {
+      if (!pinFirstTry) {
+        pinFirstTry = pinBuffer;
+        pinBuffer = '';
+        updatePinDots();
+        $('pinOverlayTitle').textContent = 'PIN की पुष्टि करें';
+        $('pinOverlaySub').textContent = 'वही 4 अंक दोबारा डालें';
+        $('pinErr').textContent = '';
+      } else if (pinBuffer === pinFirstTry) {
+        state.pin = pinBuffer;
+        saveState();
+        $('pinOverlay').classList.remove('open');
+        updatePinSettingsUI();
+        showToast('4-अंकों का PIN लॉक चालू हो गया');
+      } else {
+        pinFirstTry = '';
+        pinBuffer = '';
+        updatePinDots();
+        $('pinOverlayTitle').textContent = 'नया PIN सेट करें';
+        $('pinOverlaySub').textContent = 'अपनी पसंद के 4 अंक चुनें';
+        $('pinErr').textContent = 'दोनों PIN मेल नहीं खाए, फिर से डालें।';
+      }
+    }
+  }
+
+  function updatePinSettingsUI() {
+    const hasPin = Boolean(state.pin && state.pin.length === 4);
+    $('pinStatusText').textContent = hasPin ? 'चालू है (सुरक्षित)' : 'अभी बंद है';
+    $('btnSetPin').textContent = hasPin ? 'बदलें' : 'सेट करें';
+    $('btnRemovePin').style.display = hasPin ? 'inline-flex' : 'none';
+  }
+
+  // Export CSV (UTF-8 BOM for Hindi Excel)
+  function exportCSV() {
+    const partyMap = Object.fromEntries(state.parties.map(p => [p.id, p]));
+    const rows = [['तारीख', 'खाता नाम', 'प्रकार', 'मोबाइल', 'लेन-देन', 'राशि (₹)', 'माध्यम', 'नोट']];
+    const sorted = [...state.txns].sort((a, b) => new Date(b.date) - new Date(a.date));
+    for (const t of sorted) {
+      const p = partyMap[t.partyId] || {};
+      rows.push([
+        fmtDate(t.date),
+        p.name || 'हटाया गया',
+        p.type === 'supplier' ? 'सप्लायर' : 'ग्राहक',
+        p.phone || '',
+        t.type === 'gave' ? 'आपने दिए' : 'आपको मिले',
+        t.amount,
+        t.mode || '',
+        t.note || ''
+      ]);
+    }
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    downloadBlob(csv, 'mera_khata_report.csv', 'text/csv;charset=utf-8;');
+    showToast('CSV रिपोर्ट डाउनलोड हो गई');
+  }
+
+  function exportJSON() {
+    const json = JSON.stringify(state, null, 2);
+    downloadBlob(json, 'mera_khata_backup.json', 'application/json');
+    showToast('बैकअप फाइल डाउनलोड हो गई');
+  }
+
+  function downloadBlob(content, filename, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // EVENT LISTENERS
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentTab = btn.dataset.tab;
+      renderHome();
+    });
+  });
+
+  $('searchInput').addEventListener('input', e => {
+    currentSearch = e.target.value;
+    renderHome();
+  });
+
+  $('sortSelect').addEventListener('change', e => {
+    currentSort = e.target.value;
+    renderHome();
+  });
+
+  document.querySelectorAll('#filterChips .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+      ch.classList.add('active');
+      currentFilter = ch.dataset.filter;
+      renderHome();
+    });
+  });
+
+  $('partyList').addEventListener('click', e => {
+    const card = e.target.closest('.party-card');
+    if (card) openPartyDetail(card.dataset.partyId);
+  });
+
+  $('recentTxnsList').addEventListener('click', e => {
+    const row = e.target.closest('.recent-item');
+    if (row && state.parties.some(p => p.id === row.dataset.partyId)) {
+      openPartyDetail(row.dataset.partyId);
+    }
+  });
+
+  $('txnList').addEventListener('click', e => {
+    const row = e.target.closest('.txn-row');
+    if (row) openTxnModal(null, row.dataset.txnId);
+  });
+
+  $('btnAddParty').addEventListener('click', () => {
+    if (currentTab === 'ration') openRationModal();
+    else openAddPartyModal();
+  });
+  $('btnBack').addEventListener('click', closePartyDetail);
+  $('btnEditParty').addEventListener('click', openEditPartyModal);
+
+  $('btnDeleteParty').addEventListener('click', () => {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) return;
+    openConfirm(
+      'खाता हटाएं?',
+      `"${p.name}" और इसके सभी लेन-देन हमेशा के लिए हट जाएंगे।`,
+      () => {
+        state.parties = state.parties.filter(x => x.id !== activePartyId);
+        state.txns = state.txns.filter(t => t.partyId !== activePartyId);
+        saveState();
+        closePartyDetail();
+        showToast('खाता हटा दिया गया');
+      }
+    );
+  });
+
+  $('btnOpenGave').addEventListener('click', () => openTxnModal('gave'));
+  $('btnOpenGot').addEventListener('click', () => openTxnModal('got'));
+
+  // WhatsApp Reminder
+  $('btnWhatsApp').addEventListener('click', () => {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) return;
+    const st = getPartyStats(p.id);
+    const shop = state.shopName || 'मेरा खाता';
+    let msg = '';
+    if (st.balance > 0) {
+      msg = `नमस्ते ${p.name} जी,\n${shop} के हिसाब से आपका *${fmtMoney(st.balance)}* बकाया है। कृपया सुविधा अनुसार भुगतान कर दें।\nधन्यवाद!`;
+    } else if (st.balance < 0) {
+      msg = `नमस्ते ${p.name} जी,\n${shop} के हिसाब से *${fmtMoney(Math.abs(st.balance))}* आपके जमा/देने हैं। धन्यवाद!`;
+    } else {
+      msg = `नमस्ते ${p.name} जी,\n${shop} पर आपका हिसाब अभी पूरा चुकता है (₹0 बकाया)। धन्यवाद!`;
+    }
+    const cleanPhone = (p.phone || '').replace(/\D/g, '');
+    const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+    const url = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank', 'noopener');
+    showToast('WhatsApp रिमाइंडर खुल रहा है');
+  });
+
+  $('btnPrintParty').addEventListener('click', () => window.print());
+  $('btnPrintReport').addEventListener('click', () => window.print());
+  $('btnExportCSV').addEventListener('click', exportCSV);
+  $('repFilter').addEventListener('change', renderReports);
+
+  // Party form
+  document.querySelectorAll('.radio-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      currentPartyType = pill.dataset.ptype;
+      updatePartyTypePills();
+    });
+  });
+
+  $('partyForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('partyNameInput').value.trim();
+    const phone = $('partyPhoneInput').value.trim();
+    const address = $('partyAddrInput').value.trim();
+    if (!name) return;
+
+    if (editingPartyId) {
+      const p = state.parties.find(x => x.id === editingPartyId);
+      if (p) {
+        p.name = name;
+        p.phone = phone;
+        p.address = address;
+        p.type = currentPartyType;
+      }
+      saveState();
+      closeModal('partyModal');
+      renderDetail();
+      showToast('खाता अपडेट हो गया');
+    } else {
+      const newP = { id: uid('p'), type: currentPartyType, name, phone, address };
+      state.parties.unshift(newP);
+      currentTab = currentPartyType;
+      saveState();
+      closeModal('partyModal');
+      renderHome();
+      showToast('नया खाता जुड़ गया');
+    }
+  });
+
+  // Transaction form
+  document.querySelectorAll('.quick-amt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const curr = parseFloat($('txnAmountInput').value) || 0;
+      $('txnAmountInput').value = curr + parseFloat(btn.dataset.add);
+    });
+  });
+
+  document.querySelectorAll('.mode-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      currentTxnMode = pill.dataset.mode;
+      updateModePills();
+    });
+  });
+
+  $('txnForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const amount = parseFloat($('txnAmountInput').value);
+    const note = $('txnNoteInput').value.trim();
+    const date = $('txnDateInput').value || toLocalDateTimeInput(new Date());
+    if (!amount || amount <= 0) return;
+
+    if (editingTxnId) {
+      const t = state.txns.find(x => x.id === editingTxnId);
+      if (t) {
+        t.amount = Math.round(amount * 100) / 100;
+        t.mode = currentTxnMode;
+        t.note = note;
+        t.date = date;
+      }
+      showToast('लेन-देन अपडेट हो गया');
+    } else {
+      state.txns.push({
+        id: uid('t'),
+        partyId: activePartyId,
+        type: currentTxnType,
+        amount: Math.round(amount * 100) / 100,
+        mode: currentTxnMode,
+        note,
+        date
+      });
+      showToast(currentTxnType === 'gave' ? 'आपने दिए — सेव हो गया' : 'आपको मिले — सेव हो गया');
+    }
+    saveState();
+    closeModal('txnModal');
+    renderDetail();
+  });
+
+  $('btnDeleteTxn').addEventListener('click', () => {
+    if (!editingTxnId) return;
+    const idToDel = editingTxnId;
+    closeModal('txnModal');
+    openConfirm('लेन-देन हटाएं?', 'क्या आप यह एंट्री हटाना चाहते हैं?', () => {
+      state.txns = state.txns.filter(t => t.id !== idToDel);
+      saveState();
+      renderDetail();
+      showToast('एंट्री हटा दी गई');
+    });
+  });
+
+  // Topbar actions
+  $('btnTheme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+    showToast(state.theme === 'dark' ? 'डार्क मोड चालू' : 'लाइट मोड चालू');
+  });
+
+  $('btnLockNow').addEventListener('click', () => {
+    if (state.pin && state.pin.length === 4) {
+      openPinOverlay('unlock');
+    } else {
+      openPinOverlay('set');
+    }
+  });
+
+  $('btnSettings').addEventListener('click', () => {
+    $('shopNameInput').value = state.shopName || 'मेरा खाता';
+    updatePinSettingsUI();
+    openModal('settingsModal');
+  });
+
+  $('btnSaveShop').addEventListener('click', () => {
+    const val = $('shopNameInput').value.trim();
+    if (!val) return;
+    state.shopName = val;
+    saveState();
+    renderHome();
+    showToast('दुकान का नाम सेव हो गया');
+  });
+
+  $('btnSetPin').addEventListener('click', () => {
+    closeModal('settingsModal');
+    openPinOverlay('set');
+  });
+
+  $('btnRemovePin').addEventListener('click', () => {
+    openConfirm('PIN लॉक हटाएं?', 'क्या आप ऐप से 4-अंकों का PIN लॉक हटाना चाहते हैं?', () => {
+      state.pin = '';
+      saveState();
+      updatePinSettingsUI();
+      showToast('PIN लॉक हटा दिया गया');
+    });
+  });
+
+  $('btnExportJSON').addEventListener('click', exportJSON);
+  $('btnImportTrigger').addEventListener('click', () => $('importFileInput').click());
+  $('importFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && Array.isArray(parsed.parties) && Array.isArray(parsed.txns)) {
+          state = parsed;
+          saveState();
+          applyTheme();
+          renderHome();
+          closeModal('settingsModal');
+          showToast('बैकअप सफलतापूर्वक रीस्टोर हो गया');
+        } else {
+          showToast('यह सही बैकअप फाइल नहीं है');
+        }
+      } catch (err) {
+        showToast('फाइल पढ़ने में समस्या आई');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  $('btnClearAll').addEventListener('click', () => {
+    closeModal('settingsModal');
+    openConfirm('पूरा डेटा मिटाएं?', 'सभी ग्राहक और लेन-देन हमेशा के लिए डिलीट हो जाएंगे।', () => {
+      state = { shopName: state.shopName || 'मेरा खाता', theme: state.theme, pin: state.pin, roommates: state.roommates || { r1: 'राहुल', r2: 'अमित' }, ration: [], parties: [], txns: [] };
+      saveState();
+      if (activePartyId) closePartyDetail();
+      else renderHome();
+      showToast('सारा डेटा हटा दिया गया');
+    });
+  });
+
+  // Confirm modal
+  $('confirmYesBtn').addEventListener('click', () => {
+    const cb = confirmCallback;
+    confirmCallback = null;
+    closeModal('confirmModal');
+    if (cb) cb();
+  });
+
+  // Close modal buttons & backdrop click
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+
+  // PIN Pad keys
+  $('pinPad').addEventListener('click', e => {
+    const btn = e.target.closest('.pin-key');
+    if (!btn) return;
+    const k = btn.dataset.k;
+    if (k === 'cancel') {
+      if (pinMode !== 'unlock') $('pinOverlay').classList.remove('open');
+      return;
+    }
+    if (k === 'del') {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+      return;
+    }
+    if (pinBuffer.length < 4) {
+      pinBuffer += k;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(handlePinComplete, 120);
+      }
+    }
+  });
+
+  // ROOM RATION LOGIC
+  function getRationNames() {
+    return state.roommates || { r1: 'राहुल', r2: 'अमित' };
+  }
+
+  function fmtQty(q, unit) {
+    const n = Math.round((Number(q) || 0) * 100) / 100;
+    return `${n} ${unit}`;
+  }
+
+  function renderRation() {
+    const rm = getRationNames();
+    $('rm1Label').textContent = rm.r1;
+    $('rm2Label').textContent = rm.r2;
+    $('thRm1').textContent = rm.r1;
+    $('thRm2').textContent = rm.r2;
+    $('rfChip1').textContent = rm.r1;
+    $('rfChip2').textContent = rm.r2;
+    $('whoBtnR1').textContent = rm.r1;
+    $('whoBtnR2').textContent = rm.r2;
+
+    const list = state.ration || [];
+    let t1 = 0, t2 = 0, c1 = 0, c2 = 0;
+    const itemMap = {};
+
+    for (const r of list) {
+      const price = Number(r.price) || 0;
+      if (r.who === 'r1') { t1 += price; c1++; }
+      else { t2 += price; c2++; }
+
+      const key = (r.item || '').trim().toLowerCase() + '||' + (r.unit || 'किग्रा');
+      if (!itemMap[key]) {
+        itemMap[key] = { item: r.item.trim(), unit: r.unit || 'किग्रा', r1: 0, r2: 0 };
+      }
+      if (r.who === 'r1') itemMap[key].r1 += Number(r.qty) || 0;
+      else itemMap[key].r2 += Number(r.qty) || 0;
+    }
+
+    $('rm1Total').textContent = fmtMoney(t1);
+    $('rm2Total').textContent = fmtMoney(t2);
+    $('rm1Count').textContent = `${c1} बार सामान लाया`;
+    $('rm2Count').textContent = `${c2} बार सामान लाया`;
+
+    const banner = $('rationDueBanner');
+    const diff = Math.round((t1 - t2) * 100) / 100;
+    if (diff > 0) {
+      banner.className = 'ration-banner';
+      banner.textContent = `${rm.r2} को ${fmtMoney(diff)} का सामान और लाना होगा (बराबर करने के लिए)`;
+    } else if (diff < 0) {
+      banner.className = 'ration-banner';
+      banner.textContent = `${rm.r1} को ${fmtMoney(Math.abs(diff))} का सामान और लाना होगा (बराबर करने के लिए)`;
+    } else {
+      banner.className = 'ration-banner even';
+      banner.textContent = `दोनों (${rm.r1} और ${rm.r2}) का कुल हिसाब बिल्कुल बराबर है!`;
+    }
+
+    // Item-wise comparison table
+    const keys = Object.keys(itemMap);
+    const tbody = $('rationCompareBody');
+    if (keys.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">अभी कोई सामान दर्ज नहीं है।</td></tr>';
+    } else {
+      tbody.innerHTML = keys.map(k => {
+        const it = itemMap[k];
+        const d = Math.round((it.r1 - it.r2) * 100) / 100;
+        let needHtml = '<span class="ration-need ok">बराबर</span>';
+        if (d > 0) needHtml = `<span class="ration-need">${esc(rm.r2)}: ${fmtQty(d, it.unit)}</span>`;
+        else if (d < 0) needHtml = `<span class="ration-need">${esc(rm.r1)}: ${fmtQty(Math.abs(d), it.unit)}</span>`;
+        return `<tr>
+          <td><strong>${esc(it.item)}</strong></td>
+          <td>${fmtQty(it.r1, it.unit)}</td>
+          <td>${fmtQty(it.r2, it.unit)}</td>
+          <td>${needHtml}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Entries history
+    let filtered = [...list].sort((a, b) => new Date(b.date) - new Date(a.date));
+    if (rationFilter === 'r1' || rationFilter === 'r2') {
+      filtered = filtered.filter(r => r.who === rationFilter);
+    }
+    const entriesEl = $('rationEntriesList');
+    if (filtered.length === 0) {
+      entriesEl.innerHTML = '<div class="empty" style="padding:20px;">इस फ़िल्टर में कोई एंट्री नहीं मिली।</div>';
+    } else {
+      entriesEl.innerHTML = filtered.map(r => {
+        const whoName = r.who === 'r1' ? rm.r1 : rm.r2;
+        return `<div class="ration-entry" data-ration-id="${esc(r.id)}">
+          <div style="min-width:0;">
+            <div style="font-size:14px;font-weight:700;">
+              <span class="who-tag ${r.who === 'r1' ? 'r1' : 'r2'}">${esc(whoName)}</span>
+              ${esc(r.item)} — ${fmtQty(r.qty, r.unit)}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+              ${esc(fmtDate(r.date))}${r.note ? ' • ' + esc(r.note) : ''}
+            </div>
+          </div>
+          <div style="font-weight:800;font-size:14px;flex-shrink:0;color:${r.who === 'r1' ? 'var(--primary)' : 'var(--accent)'};">
+            ${fmtMoney(r.price)}
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function updateWhoButtons() {
+    $('whoBtnR1').classList.toggle('active', currentRationWho === 'r1');
+    $('whoBtnR2').classList.toggle('active', currentRationWho === 'r2');
+  }
+
+  function openRationModal(id = null) {
+    const rm = getRationNames();
+    $('whoBtnR1').textContent = rm.r1;
+    $('whoBtnR2').textContent = rm.r2;
+    editingRationId = id;
+    selectedQuickRate = 0;
+    document.querySelectorAll('#quickItemChips .item-chip').forEach(c => c.classList.remove('active'));
+
+    if (id) {
+      const r = (state.ration || []).find(x => x.id === id);
+      if (!r) return;
+      currentRationWho = r.who;
+      $('rationModalTitle').textContent = 'राशन एंट्री सुधारें';
+      $('rationItemInput').value = r.item;
+      $('rationQtyInput').value = r.qty;
+      $('rationUnitInput').value = r.unit || 'किग्रा';
+      $('rationPriceInput').value = r.price || '';
+      $('rationNoteInput').value = r.note || '';
+      $('rationDateInput').value = r.date || toLocalDateTimeInput(new Date());
+      $('btnDeleteRation').style.display = 'inline-block';
+    } else {
+      currentRationWho = 'r1';
+      $('rationModalTitle').textContent = 'राशन / सामान जोड़ें';
+      $('rationItemInput').value = '';
+      $('rationQtyInput').value = '';
+      $('rationUnitInput').value = 'किग्रा';
+      $('rationPriceInput').value = '';
+      $('rationNoteInput').value = 'घर से लाया';
+      $('rationDateInput').value = toLocalDateTimeInput(new Date());
+      $('btnDeleteRation').style.display = 'none';
+    }
+    updateWhoButtons();
+    openModal('rationModal');
+  }
+
+  $('whoBtnR1').addEventListener('click', () => { currentRationWho = 'r1'; updateWhoButtons(); });
+  $('whoBtnR2').addEventListener('click', () => { currentRationWho = 'r2'; updateWhoButtons(); });
+
+  document.querySelectorAll('#quickItemChips .item-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#quickItemChips .item-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      $('rationItemInput').value = chip.dataset.item;
+      $('rationUnitInput').value = chip.dataset.unit;
+      selectedQuickRate = Number(chip.dataset.rate) || 0;
+      const qty = parseFloat($('rationQtyInput').value);
+      if (qty > 0 && selectedQuickRate > 0) {
+        $('rationPriceInput').value = Math.round(qty * selectedQuickRate);
+      }
+    });
+  });
+
+  $('rationQtyInput').addEventListener('input', () => {
+    const qty = parseFloat($('rationQtyInput').value);
+    if (qty > 0 && selectedQuickRate > 0 && !editingRationId) {
+      $('rationPriceInput').value = Math.round(qty * selectedQuickRate);
+    }
+  });
+
+  $('rationForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const item = $('rationItemInput').value.trim();
+    const qty = parseFloat($('rationQtyInput').value);
+    const unit = $('rationUnitInput').value;
+    const price = Math.max(0, parseFloat($('rationPriceInput').value) || 0);
+    const note = $('rationNoteInput').value.trim();
+    const date = $('rationDateInput').value || toLocalDateTimeInput(new Date());
+    if (!item || !qty || qty <= 0) return;
+
+    if (!Array.isArray(state.ration)) state.ration = [];
+    if (editingRationId) {
+      const r = state.ration.find(x => x.id === editingRationId);
+      if (r) {
+        r.who = currentRationWho;
+        r.item = item;
+        r.qty = Math.round(qty * 100) / 100;
+        r.unit = unit;
+        r.price = Math.round(price * 100) / 100;
+        r.note = note;
+        r.date = date;
+      }
+      showToast('राशन एंट्री अपडेट हो गई');
+    } else {
+      state.ration.push({
+        id: uid('rn'),
+        who: currentRationWho,
+        item,
+        qty: Math.round(qty * 100) / 100,
+        unit,
+        price: Math.round(price * 100) / 100,
+        note,
+        date
+      });
+      showToast('सामान जुड़ गया और हिसाब अपडेट हो गया');
+    }
+    saveState();
+    closeModal('rationModal');
+    renderRation();
+  });
+
+  $('btnDeleteRation').addEventListener('click', () => {
+    if (!editingRationId) return;
+    const idDel = editingRationId;
+    closeModal('rationModal');
+    openConfirm('राशन एंट्री हटाएं?', 'क्या आप यह सामान एंट्री हटाना चाहते हैं?', () => {
+      state.ration = (state.ration || []).filter(x => x.id !== idDel);
+      saveState();
+      renderRation();
+      showToast('एंट्री हटा दी गई');
+    });
+  });
+
+  $('rationEntriesList').addEventListener('click', e => {
+    const row = e.target.closest('.ration-entry');
+    if (row) openRationModal(row.dataset.rationId);
+  });
+
+  document.querySelectorAll('#rationFilterRow .chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('#rationFilterRow .chip').forEach(c => c.classList.remove('active'));
+      ch.classList.add('active');
+      rationFilter = ch.dataset.rfilter;
+      renderRation();
+    });
+  });
+
+  $('btnEditRoommates').addEventListener('click', () => {
+    const rm = getRationNames();
+    $('rm1NameInput').value = rm.r1;
+    $('rm2NameInput').value = rm.r2;
+    openModal('roommatesModal');
+  });
+
+  $('roommatesForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const n1 = $('rm1NameInput').value.trim();
+    const n2 = $('rm2NameInput').value.trim();
+    if (!n1 || !n2) return;
+    state.roommates = { r1: n1, r2: n2 };
+    saveState();
+    closeModal('roommatesModal');
+    renderRation();
+    showToast('दोनों के नाम सेव हो गए');
+  });
+
+  $('btnShareRationWA').addEventListener('click', () => {
+    const rm = getRationNames();
+    const list = state.ration || [];
+    let t1 = 0, t2 = 0;
+    const itemMap = {};
+    for (const r of list) {
+      const price = Number(r.price) || 0;
+      if (r.who === 'r1') t1 += price; else t2 += price;
+      const key = (r.item || '').trim().toLowerCase() + '||' + (r.unit || 'किग्रा');
+      if (!itemMap[key]) itemMap[key] = { item: r.item.trim(), unit: r.unit || 'किग्रा', r1: 0, r2: 0 };
+      if (r.who === 'r1') itemMap[key].r1 += Number(r.qty) || 0;
+      else itemMap[key].r2 += Number(r.qty) || 0;
+    }
+    const diff = Math.round((t1 - t2) * 100) / 100;
+    let lines = [
+      `*रूम राशन हिसाब* (${rm.r1} व ${rm.r2})`,
+      `• ${rm.r1}: ${fmtMoney(t1)}`,
+      `• ${rm.r2}: ${fmtMoney(t2)}`
+    ];
+    if (diff > 0) lines.push(`*नतीजा:* ${rm.r2} को ${fmtMoney(diff)} का सामान और लाना है।`);
+    else if (diff < 0) lines.push(`*नतीजा:* ${rm.r1} को ${fmtMoney(Math.abs(diff))} का सामान और लाना है।`);
+    else lines.push('*नतीजा:* दोनों का कुल हिसाब बराबर है!');
+    const keys = Object.keys(itemMap);
+    if (keys.length) {
+      lines.push('\n*सामान के हिसाब से:*');
+      for (const k of keys) {
+        const it = itemMap[k];
+        const d = Math.round((it.r1 - it.r2) * 100) / 100;
+        const need = d > 0 ? `${rm.r2} लाए ${fmtQty(d, it.unit)}` : (d < 0 ? `${rm.r1} लाए ${fmtQty(Math.abs(d), it.unit)}` : 'बराबर');
+        lines.push(`- ${it.item}: ${rm.r1} (${fmtQty(it.r1, it.unit)}), ${rm.r2} (${fmtQty(it.r2, it.unit)}) → ${need}`);
+      }
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+    showToast('WhatsApp हिसाब खुल रहा है');
+  });
+
+  // CLOUD SYNC (Firebase Realtime Database REST)
+  const SYNC_CFG_KEY = 'mera_khata_sync_cfg_v1';
+  let syncCfg = loadSyncCfg();
+  let syncTimer = null;
+  let isSyncing = false;
+  let lastLocalUpdatedAt = 0;
+
+  function loadSyncCfg() {
+    try {
+      const raw = localStorage.getItem(SYNC_CFG_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { url: '', room: '', enabled: false };
+  }
+
+  function saveSyncCfg() {
+    try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+  }
+
+  function getSyncEndpoint() {
+    if (!syncCfg.enabled || !syncCfg.url || !syncCfg.room) return '';
+    const base = syncCfg.url.trim().replace(/\/+$/, '');
+    if (!base.startsWith('https://')) return '';
+    const room = encodeURIComponent(syncCfg.room.trim().replace(/[^a-zA-Z0-9_-]/g, ''));
+    if (!room) return '';
+    return `${base}/rooms/${room}.json`;
+  }
+
+  function setSyncUI(text, modalText) {
+    const sub = $('syncStatusSub');
+    if (sub) sub.textContent = text;
+    const ms = $('syncModalStatus');
+    if (ms && modalText) ms.textContent = modalText;
+  }
+
+  function updateSyncSettingsUI() {
+    $('syncUrlInput').value = syncCfg.url || '';
+    $('syncRoomInput').value = syncCfg.room || '';
+    $('btnDisableSync').style.display = syncCfg.enabled ? 'inline-flex' : 'none';
+    if (syncCfg.enabled && getSyncEndpoint()) {
+      setSyncUI(`लाइव सिंक चालू • रूम: ${syncCfg.room}`, `स्थिति: चालू है (रूम कोड: ${syncCfg.room})`);
+    } else {
+      setSyncUI('डिजिटल उधार बही • ऑफलाइन मोड', 'स्थिति: अभी बंद है (ऑफलाइन मोड)');
+    }
+  }
+
+  async function pushToCloud() {
+    const ep = getSyncEndpoint();
+    if (!ep) return;
+    state.updatedAt = Date.now();
+    lastLocalUpdatedAt = state.updatedAt;
+    const payload = {
+      shopName: state.shopName,
+      roommates: state.roommates,
+      ration: state.ration,
+      parties: state.parties,
+      txns: state.txns,
+      updatedAt: state.updatedAt
+    };
+    try {
+      const res = await fetch(ep, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setSyncUI(`सिंक हो गया • रूम: ${syncCfg.room}`, `स्थिति: सिंक हो गया (रूम: ${syncCfg.room})`);
+    } catch (e) {
+      setSyncUI('सिंक में दिक्कत • इंटरनेट जांचें', 'स्थिति: कनेक्ट नहीं हुआ — URL व Rules जांचें');
+    }
+  }
+
+  async function pullFromCloud(silent = true) {
+    const ep = getSyncEndpoint();
+    if (!ep || isSyncing) return;
+    isSyncing = true;
+    try {
+      const res = await fetch(ep, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const remote = await res.json();
+      if (remote && typeof remote === 'object') {
+        const rTime = Number(remote.updatedAt) || 0;
+        const lTime = Number(state.updatedAt) || 0;
+        if (rTime > lTime) {
+          if (remote.shopName) state.shopName = remote.shopName;
+          if (remote.roommates) state.roommates = remote.roommates;
+          if (Array.isArray(remote.ration)) state.ration = remote.ration;
+          if (Array.isArray(remote.parties)) state.parties = remote.parties;
+          if (Array.isArray(remote.txns)) state.txns = remote.txns;
+          state.updatedAt = rTime;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          if (activePartyId) renderDetail();
+          else renderHome();
+          if (!silent) showToast('नया डेटा सिंक हो गया!');
+        } else if (lTime > rTime && lTime > 0) {
+          await pushToCloud();
+        } else if (!silent) {
+          showToast('दोनों फोन पहले से अपडेट हैं');
+        }
+      } else {
+        await pushToCloud();
+        if (!silent) showToast('पहला डेटा क्लाउड में सेव हो गया');
+      }
+      setSyncUI(`लाइव सिंक चालू • रूम: ${syncCfg.room}`, `स्थिति: जुड़ा हुआ है (रूम: ${syncCfg.room})`);
+    } catch (e) {
+      setSyncUI('ऑफलाइन / सिंक में समस्या', 'स्थिति: कनेक्ट नहीं हुआ — URL व Firebase Rules जांचें');
+      if (!silent) showToast('सिंक नहीं हो पाया, URL व इंटरनेट जांचें');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  function startSyncLoop() {
+    if (syncTimer) clearInterval(syncTimer);
+    if (getSyncEndpoint()) {
+      pullFromCloud(true);
+      syncTimer = setInterval(() => pullFromCloud(true), 5000);
+    }
+  }
+
+  // Wrap saveState so local edits automatically sync to cloud
+  const _origSaveState = saveState;
+  saveState = function() {
+    state.updatedAt = Date.now();
+    _origSaveState();
+    if (getSyncEndpoint()) {
+      pushToCloud();
+    }
+  };
+
+  $('btnSyncNow').addEventListener('click', () => {
+    if (getSyncEndpoint()) {
+      pullFromCloud(false);
+    } else {
+      updateSyncSettingsUI();
+      openModal('settingsModal');
+      showToast('दोनों फोन जोड़ने के लिए लाइव सिंक चालू करें');
+    }
+  });
+
+  $('btnEnableSync').addEventListener('click', () => {
+    const url = $('syncUrlInput').value.trim();
+    const room = $('syncRoomInput').value.trim();
+    if (!url.startsWith('https://')) {
+      showToast('सही https:// Firebase URL डालें');
+      return;
+    }
+    if (!room) {
+      showToast('कोई रूम कोड डालें (जैसे: room101)');
+      return;
+    }
+    syncCfg = { url, room, enabled: true };
+    saveSyncCfg();
+    updateSyncSettingsUI();
+    startSyncLoop();
+    showToast('लाइव सिंक चालू हो गया!');
+  });
+
+  $('btnDisableSync').addEventListener('click', () => {
+    syncCfg.enabled = false;
+    saveSyncCfg();
+    if (syncTimer) clearInterval(syncTimer);
+    updateSyncSettingsUI();
+    showToast('लाइव सिंक बंद कर दिया गया');
+  });
+
+  const _origSettingsClick = $('btnSettings').onclick;
+  $('btnSettings').addEventListener('click', () => {
+    updateSyncSettingsUI();
+  });
+
+  // Initialize
+  applyTheme();
+  updateSyncSettingsUI();
+  renderHome();
+  startSyncLoop();
+  if (state.pin && state.pin.length === 4) {
+    openPinOverlay('unlock');
+  }
+})();
+</script>
+</body>
+</html>
