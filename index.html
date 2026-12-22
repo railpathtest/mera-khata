@@ -1297,6 +1297,11 @@
       <button class="close-btn" data-close="partyModal">&times;</button>
     </div>
     <form id="partyForm">
+      <div style="margin-bottom:12px;">
+        <button type="button" class="btn-outline" id="btnPickContact" style="width:100%;padding:10px 12px;font-size:13px;font-weight:700;color:var(--primary);border-color:var(--primary);background:var(--primary-soft);">
+          📇 मोबाइल कॉन्टेक्ट से चुनें
+        </button>
+      </div>
       <div class="field">
         <label for="partyNameInput">नाम *</label>
         <input type="text" id="partyNameInput" class="input" placeholder="जैसे: राजेश किराना स्टोर" required>
@@ -3798,14 +3803,19 @@
     }
 
     listEl.innerHTML = filtered.map(p => {
-      const initials = (p.name || '?').trim().charAt(0).toUpperCase();
+      const shownName = p.displayName || p.name;
+      const initials = (shownName || '?').trim().charAt(0).toUpperCase();
       const cls = p.balance > 0 ? 'get' : (p.balance < 0 ? 'pay' : 'zero');
       const statusTxt = p.balance > 0 ? 'आपको मिलेंगे' : (p.balance < 0 ? 'आप देंगे' : 'चुकता');
-      const meta = p.lastNote || (p.phone ? p.phone : 'कोई लेन-देन नहीं');
+      let meta = p.lastNote || (p.phone ? p.phone : 'कोई लेन-देन नहीं');
+      if (isCounterpartyView(p) && p.lastNote) {
+        if (p.lastNote.startsWith('दिए ')) meta = 'मिले ' + p.lastNote.slice(4);
+        else if (p.lastNote.startsWith('मिले ')) meta = 'दिए ' + p.lastNote.slice(5);
+      }
       return `<div class="party-card" data-party-id="${esc(p.id)}">
-        <div class="avatar ${p.type === 'supplier' ? 'supplier' : ''}">${esc(initials)}</div>
+        <div class="avatar ${isCounterpartyView(p) ? 'supplier' : ''}">${esc(initials)}</div>
         <div class="party-info">
-          <div class="party-name">${esc(p.displayName || p.name)}</div>
+          <div class="party-name">${esc(shownName)}</div>
           <div class="party-meta">${esc(meta)}</div>
         </div>
         <div class="party-bal">
@@ -3855,7 +3865,7 @@
     const partyMap = Object.fromEntries(state.parties.map(p => [p.id, p]));
     container.innerHTML = list.map(t => {
       const p = partyMap[t.partyId];
-      const name = p ? p.name : 'हटाया गया खाता';
+      const name = p ? (isCounterpartyView(p) ? (p.ownerName || p.ownerPhone || 'Bàlkríshñà') : p.name) : 'हटाया गया खाता';
       const isGave = t.type === 'gave';
       return `<div class="recent-item" data-party-id="${esc(t.partyId)}">
         <div class="recent-left">
@@ -3895,7 +3905,7 @@
     const _rm3 = state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' };
     const detDisplayName = isCounterpartyView(p) ? (p.ownerName || (p.ownerPhone === '9546192159' ? _rm3.r1 : p.ownerPhone)) : p.name;
     $('detName').textContent = detDisplayName;
-    $('detPhone').textContent = (p.phone || 'नंबर नहीं जुड़ा') + (p.address ? ' • ' + p.address : '');
+    $('detPhone').textContent = isCounterpartyView(p) ? (p.ownerPhone || '9546192159') : ((p.phone || 'नंबर नहीं जुड़ा') + (p.address ? ' • ' + p.address : ''));
     $('printPartyShop').textContent = state.shopName || 'मेरा खाता';
 
     const st = getPartyStats(p.id);
@@ -4212,6 +4222,7 @@
       'खाता हटाएं?',
       `"${p.name}" और इसके सभी लेन-देन हमेशा के लिए हट जाएंगे।`,
       () => {
+        lastDeletedPartyId = activePartyId;
         state.parties = state.parties.filter(x => x.id !== activePartyId);
         state.txns = state.txns.filter(t => t.partyId !== activePartyId);
         saveState();
@@ -4364,6 +4375,7 @@
     requirePinIfOld(tObj, 'डिलीट करने', () => {
       closeModal('txnModal');
       openConfirm('लेन-देन हटाएं?', 'क्या आप यह एंट्री हटाना चाहते हैं?', () => {
+        lastDeletedTxnId = idToDel;
         state.txns = state.txns.filter(t => t.id !== idToDel);
         saveState();
         renderDetail();
@@ -5089,6 +5101,8 @@
   let syncTimer = null;
   let isSyncing = false;
   let lastLocalUpdatedAt = 0;
+  let lastDeletedPartyId = '';
+  let lastDeletedTxnId = '';
 
   function loadSyncCfg() {
     try {
@@ -5131,35 +5145,89 @@
     }
   }
 
+  function mergeByKey(localArr, remoteArr, keyField) {
+    const map = new Map();
+    if (Array.isArray(remoteArr)) {
+      for (const item of remoteArr) {
+        if (item && item[keyField]) map.set(String(item[keyField]), item);
+      }
+    }
+    if (Array.isArray(localArr)) {
+      for (const item of localArr) {
+        if (item && item[keyField]) map.set(String(item[keyField]), item);
+      }
+    }
+    return Array.from(map.values());
+  }
+
   async function pushToCloud() {
     const ep = getSyncEndpoint();
     if (!ep) return;
-    state.updatedAt = Date.now();
-    lastLocalUpdatedAt = state.updatedAt;
-    const payload = {
-      shopName: state.shopName,
-      roommates: state.roommates,
-      ration: state.ration,
-      rationSpaces: state.rationSpaces || {},
-      parties: state.parties,
-      txns: state.txns,
-      users: ensureUsers(),
-      updatedAt: state.updatedAt
-    };
     try {
+      // Safe merge with latest remote snapshot so adding from multiple phones never wipes each other's accounts/entries!
+      try {
+        const gRes = await fetch(ep, { cache: 'no-store' });
+        if (gRes.ok) {
+          const remote = await gRes.json();
+          if (remote && typeof remote === 'object') {
+            state.users = mergeByKey(ensureUsers(), remote.users, 'phone');
+            // Only merge parties/txns that we don't already have locally (keeps intentional local deletes intact if we deleted them)
+            if (Array.isArray(remote.parties)) {
+              const localIds = new Set(state.parties.map(x => x.id));
+              for (const rp of remote.parties) {
+                if (rp && rp.id && !localIds.has(rp.id) && rp.id !== lastDeletedPartyId) {
+                  state.parties.push(rp);
+                }
+              }
+            }
+            if (Array.isArray(remote.txns)) {
+              const localTids = new Set(state.txns.map(x => x.id));
+              for (const rt of remote.txns) {
+                if (rt && rt.id && !localTids.has(rt.id) && rt.id !== lastDeletedTxnId) {
+                  state.txns.push(rt);
+                }
+              }
+            }
+            if (remote.rationSpaces && typeof remote.rationSpaces === 'object') {
+              if (!state.rationSpaces || typeof state.rationSpaces !== 'object') state.rationSpaces = {};
+              const myKey = getCurrentRationSpaceKey();
+              for (const k of Object.keys(remote.rationSpaces)) {
+                if (k !== myKey && !state.rationSpaces[k]) {
+                  state.rationSpaces[k] = remote.rationSpaces[k];
+                }
+              }
+            }
+          }
+        }
+      } catch (me) {}
+
+      state.updatedAt = Date.now();
+      lastLocalUpdatedAt = state.updatedAt;
+      const payload = {
+        shopName: state.shopName,
+        roommates: state.roommates,
+        ration: state.ration,
+        rationSpaces: state.rationSpaces || {},
+        parties: state.parties,
+        txns: state.txns,
+        users: ensureUsers(),
+        updatedAt: state.updatedAt
+      };
       const res = await fetch(ep, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      lastDeletedPartyId = '';
+      lastDeletedTxnId = '';
       setSyncUI('सिंक हो गया ✓', 'स्थिति: डेटा लाइव सिंक हो गया ✓');
     } catch (e) {
-      setSyncUI('सिंक में दिक्कत • इंटरनेट जांचें', 'स्थिति: कनेक्ट नहीं हुआ — URL व Rules जांचें');
+      setSyncUI('सिंक में दिक्कत • इंटरनेट जांचें', 'स्थिति: कनेक्ट नहीं हुआ — इंटरनेट जांचें');
     }
   }
 
-  async function pullFromCloud(silent = true) {
+    async function pullFromCloud(silent = true) {
     const ep = getSyncEndpoint();
     if (!ep || isSyncing) return;
     isSyncing = true;
@@ -5638,6 +5706,29 @@
     guardPinCallback = null;
     closeModal('guardPinModal');
     if (cb) cb();
+  });
+
+  $('btnPickContact').addEventListener('click', async () => {
+    try {
+      if (!('contacts' in navigator) || !('ContactsManager' in window)) {
+        showToast('कॉन्टेक्ट चुनने के लिए Android Chrome में लिंक खोलें (या सीधे नंबर लिखें)');
+        return;
+      }
+      const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+      if (picked && picked.length > 0) {
+        const c = picked[0];
+        if (c.name && c.name[0]) $('partyNameInput').value = c.name[0];
+        if (c.tel && c.tel[0]) {
+          const digits = String(c.tel[0]).replace(/\D/g, '');
+          $('partyPhoneInput').value = digits.length > 10 ? digits.slice(-10) : digits;
+        }
+        showToast('कॉन्टेक्ट भर गया — अब "सेव करें" दबाएं');
+      }
+    } catch (e) {
+      if (e && e.name !== 'AbortError') {
+        showToast('कॉन्टेक्ट नहीं खुल पाया, कृपया सीधे लिखें');
+      }
+    }
   });
 
   // Initialize
