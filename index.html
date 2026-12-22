@@ -1047,7 +1047,7 @@
     <header class="topbar">
       <div class="topbar-row">
         <div class="brand" id="btnSwitchUser" style="cursor:pointer;flex:1;" title="खाता बदलें / लॉगिन करें">
-          <div class="brand-logo">₹</div>
+          <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
           <div class="brand-text">
             <div class="brand-title" id="shopTitle">मेरा खाता</div>
             <div class="brand-sub" id="syncStatusSub">डिजिटल उधार बही • ऑफलाइन मोड</div>
@@ -1077,21 +1077,9 @@
     <div id="rationSection">
       <div class="summary-wrap">
         <div class="summary-card">
-          <div class="summary-grid">
-            <div class="summary-box">
-              <div class="summary-label" id="rm1Label">राहुल (मैं)</div>
-              <div class="summary-value got" id="rm1Total">₹0</div>
-              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" id="rm1Count">0 एंट्री</div>
-            </div>
-            <div class="summary-divider"></div>
-            <div class="summary-box">
-              <div class="summary-label" id="rm2Label">अमित (दोस्त)</div>
-              <div class="summary-value" style="color:var(--accent);" id="rm2Total">₹0</div>
-              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;" id="rm2Count">0 एंट्री</div>
-            </div>
-          </div>
+          <div id="rmMembersGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--border);"></div>
           <div class="summary-footer">
-            <button type="button" class="btn-outline" id="btnEditRoommates" style="padding:5px 10px;font-size:12px;">नाम व नंबर बदलें</button>
+            <button type="button" class="btn-outline" id="btnEditRoommates" style="padding:5px 10px;font-size:12px;">रूममेट जोड़ें / बदलें</button>
             <button type="button" class="btn-outline" id="btnShareRationWA" style="padding:5px 10px;font-size:12px;color:#059669;border-color:#059669;">WhatsApp शेयर</button>
           </div>
         </div>
@@ -1103,31 +1091,20 @@
 
       <div class="section-card">
         <div class="section-title">
-          <span>सामान के हिसाब से तुलना (कौन कितना और लाएगा)</span>
+          <span>सामान के हिसाब से तुलना</span>
         </div>
         <div style="overflow-x:auto;">
           <table class="ration-table">
-            <thead>
-              <tr>
-                <th>सामान</th>
-                <th id="thRm1">राहुल</th>
-                <th id="thRm2">अमित</th>
-                <th>आगे कौन लाएगा</th>
-              </tr>
-            </thead>
+            <thead id="rationCompareHead"></thead>
             <tbody id="rationCompareBody"></tbody>
           </table>
         </div>
       </div>
 
       <div class="section-card">
-        <div class="section-title">
+        <div class="section-title" style="flex-wrap:wrap;gap:6px;">
           <span>सामान लाने की एंट्री</span>
-          <div style="display:flex;gap:4px;" id="rationFilterRow">
-            <button type="button" class="chip active" data-rfilter="all" style="padding:4px 8px;font-size:11px;">सभी</button>
-            <button type="button" class="chip" data-rfilter="r1" id="rfChip1" style="padding:4px 8px;font-size:11px;">राहुल</button>
-            <button type="button" class="chip" data-rfilter="r2" id="rfChip2" style="padding:4px 8px;font-size:11px;">अमित</button>
-          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;" id="rationFilterRow"></div>
         </div>
         <div id="rationEntriesList"></div>
       </div>
@@ -1534,10 +1511,7 @@
     <form id="rationForm">
       <div class="field">
         <label>किसने लाया?</label>
-        <div class="radio-row">
-          <button type="button" class="radio-pill active" id="whoBtnR1" data-who="r1">राहुल (मैं)</button>
-          <button type="button" class="radio-pill" id="whoBtnR2" data-who="r2">अमित (दोस्त)</button>
-        </div>
+        <div id="whoPillsContainer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;"></div>
       </div>
       <div class="field">
         <label>जल्दी चुनें (सामान)</label>
@@ -1590,30 +1564,17 @@
   </div>
 </div>
 
-<!-- ROOMMATES NAME MODAL -->
+<!-- ROOMMATES MANAGE MODAL (2, 3, 4+ Roommates) -->
 <div class="modal-backdrop" id="roommatesModal">
-  <div class="modal" style="max-width:380px;">
+  <div class="modal" style="max-width:420px;">
     <div class="modal-head">
-      <h3 class="modal-title">दोनों रूममेट के नाम व नंबर</h3>
+      <h3 class="modal-title">रूममेट जोड़ें / बदलें</h3>
       <button class="close-btn" data-close="roommatesModal">&times;</button>
     </div>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;">जितने भी रूममेट हैं उन सबका नाम और 10-अंकों का मोबाइल नंबर जोड़ें — सभी को यही साझा हिसाब दिखेगा।</p>
     <form id="roommatesForm">
-      <div class="field">
-        <label for="rm1NameInput">पहला रूममेट नाम</label>
-        <input type="text" id="rm1NameInput" class="input" placeholder="जैसे: राहुल" required>
-      </div>
-      <div class="field">
-        <label for="rm1PhoneInput">पहला रूममेट मोबाइल नंबर (10 अंक)</label>
-        <input type="tel" id="rm1PhoneInput" class="input" placeholder="जैसे: 9876543210" maxlength="10" inputmode="numeric">
-      </div>
-      <div class="field">
-        <label for="rm2NameInput">दूसरा रूममेट नाम</label>
-        <input type="text" id="rm2NameInput" class="input" placeholder="जैसे: अमित" required>
-      </div>
-      <div class="field">
-        <label for="rm2PhoneInput">दूसरा रूममेट मोबाइल नंबर (डालते ही दोनों को एक साथ दिखेगा)</label>
-        <input type="tel" id="rm2PhoneInput" class="input" placeholder="जैसे: 9988776655" maxlength="10" inputmode="numeric">
-      </div>
+      <div id="rmManageRows" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;"></div>
+      <button type="button" class="btn-outline" id="btnAddRoommateRow" style="width:100%;margin-bottom:14px;border-style:dashed;color:var(--primary);border-color:var(--primary);">+ एक और रूममेट जोड़ें</button>
       <div class="modal-actions">
         <button type="button" class="btn-outline" data-close="roommatesModal">रद्द करें</button>
         <button type="submit" class="btn-primary">सेव करें</button>
@@ -4431,6 +4392,13 @@
   $('authTabLogin').addEventListener('click', () => switchAuthTab('login'));
   $('authTabSignup').addEventListener('click', () => switchAuthTab('signup'));
 
+  if ($('btnTopLogin')) $('btnTopLogin').addEventListener('click', () => {
+    updateActiveUserUI();
+    switchAuthTab('login');
+    $('loginPhoneInput').value = getActivePhone();
+    $('loginPinInput').value = '';
+    openModal('userModal');
+  });
   $('btnSwitchUser').addEventListener('click', () => {
     updateActiveUserUI();
     switchAuthTab('login');
@@ -4459,7 +4427,7 @@
       errEl.textContent = 'गलत PIN! फिर से कोशिश करें।';
       return;
     }
-    try { localStorage.setItem('mera_khata_logged_in_v1', '1'); } catch (ex) {}
+    try { localStorage.setItem('mera_khata_logged_in_v2', '1'); } catch (ex) {}
     if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(found.phone);
     closeModal('userModal');
@@ -4486,7 +4454,7 @@
     users.push({ phone, name, pin });
     state.users = users;
     saveState();
-    try { localStorage.setItem('mera_khata_logged_in_v1', '1'); } catch (ex) {}
+    try { localStorage.setItem('mera_khata_logged_in_v2', '1'); } catch (ex) {}
     if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(phone);
     closeModal('userModal');
@@ -4497,7 +4465,7 @@
   });
 
   $('btnLogout').addEventListener('click', () => {
-    try { localStorage.removeItem('mera_khata_logged_in_v1'); } catch (ex) {}
+    try { localStorage.removeItem('mera_khata_logged_in_v2'); } catch (ex) {}
     closeModal('settingsModal');
     enforceLoginModal();
   });
@@ -4623,19 +4591,30 @@
     }
   });
 
-  // ROOM RATION LOGIC
+  // ROOM RATION LOGIC (Supports 2, 3, 4+ Roommates!)
+  function normalizeSpaceMembers(sp) {
+    if (!sp) return [];
+    if (Array.isArray(sp.members) && sp.members.length > 0) {
+      return sp.members;
+    }
+    const rm = sp.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' };
+    sp.members = [
+      { id: 'r1', name: rm.r1 || 'रूममेट 1', phone: normPhone(sp.r1Phone || '') },
+      { id: 'r2', name: rm.r2 || 'रूममेट 2', phone: normPhone(sp.r2Phone || '') }
+    ];
+    return sp.members;
+  }
+
   function getCurrentRationSpaceKey() {
     const me = getActivePhone();
     if (isRoomMember()) return 'room_main';
     if (state.rationSpaces && typeof state.rationSpaces === 'object') {
-      // Find any space where this user's mobile number is registered as r1Phone or r2Phone!
       for (const k of Object.keys(state.rationSpaces)) {
         if (k === 'room_main') continue;
         const sp = state.rationSpaces[k];
         if (!sp) continue;
-        const p1 = normPhone(sp.r1Phone || '');
-        const p2 = normPhone(sp.r2Phone || '');
-        if ((p1.length === 10 && p1 === me) || (p2.length === 10 && p2 === me)) {
+        const members = normalizeSpaceMembers(sp);
+        if (members.some(m => normPhone(m.phone || '') === me && me.length === 10)) {
           return k;
         }
       }
@@ -4654,6 +4633,10 @@
           roommates: state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' },
           r1Phone: '9546192159',
           r2Phone: '6204681575',
+          members: [
+            { id: 'r1', name: (state.roommates && state.roommates.r1) || 'Bàlkríshñà', phone: '9546192159' },
+            { id: 'r2', name: (state.roommates && state.roommates.r2) || 'Sadanand Nimare', phone: '6204681575' }
+          ],
           items: Array.isArray(state.ration) ? state.ration : []
         };
       } else {
@@ -4662,19 +4645,34 @@
           roommates: { r1: me.name || 'मैं', r2: 'रूममेट' },
           r1Phone: normPhone(me.phone || ''),
           r2Phone: '',
+          members: [
+            { id: 'r1', name: me.name || 'मैं', phone: normPhone(me.phone || '') },
+            { id: 'r2', name: 'रूममेट 2', phone: '' }
+          ],
           items: []
         };
       }
     }
+    normalizeSpaceMembers(state.rationSpaces[key]);
     return state.rationSpaces[key];
   }
 
-    function getRationNames() {
-    return getActiveRationSpace().roommates;
+  function getRationMembers() {
+    return normalizeSpaceMembers(getActiveRationSpace());
+  }
+
+  function getRationNames() {
+    const ms = getRationMembers();
+    const map = {};
+    for (const m of ms) map[m.id] = m.name;
+    // Legacy compatibility for r1/r2
+    if (!map.r1 && ms[0]) map.r1 = ms[0].name;
+    if (!map.r2 && ms[1]) map.r2 = ms[1].name;
+    return map;
   }
 
   function getRationItems() {
-    return getActiveRationSpace().items;
+    return getActiveRationSpace().items || [];
   }
 
   function setRationItems(arr) {
@@ -4690,76 +4688,116 @@
     return `${n} ${unit}`;
   }
 
+  const MEMBER_COLORS = ['#059669', '#1d4ed8', '#b45309', '#7c3aed', '#be123c', '#0f766e'];
+
   function renderRation() {
-    const rm = getRationNames();
-    $('rm1Label').textContent = rm.r1;
-    $('rm2Label').textContent = rm.r2;
-    $('thRm1').textContent = rm.r1;
-    $('thRm2').textContent = rm.r2;
-    $('rfChip1').textContent = rm.r1;
-    $('rfChip2').textContent = rm.r2;
-    $('whoBtnR1').textContent = rm.r1;
-    $('whoBtnR2').textContent = rm.r2;
+    const members = getRationMembers();
+    const nameMap = {};
+    members.forEach((m, i) => { nameMap[m.id] = { name: m.name, color: MEMBER_COLORS[i % MEMBER_COLORS.length] }; });
 
     const list = getRationItems();
-    let t1 = 0, t2 = 0, c1 = 0, c2 = 0;
+    const totals = {};
+    const counts = {};
+    members.forEach(m => { totals[m.id] = 0; counts[m.id] = 0; });
+
+    let grandTotal = 0;
     const itemMap = {};
 
     for (const r of list) {
       const price = Number(r.price) || 0;
-      if (r.who === 'r1') { t1 += price; c1++; }
-      else { t2 += price; c2++; }
+      const who = totals.hasOwnProperty(r.who) ? r.who : (members[0] ? members[0].id : 'r1');
+      totals[who] = (totals[who] || 0) + price;
+      counts[who] = (counts[who] || 0) + 1;
+      grandTotal += price;
 
       const key = (r.item || '').trim().toLowerCase() + '||' + (r.unit || 'किग्रा');
       if (!itemMap[key]) {
-        itemMap[key] = { item: r.item.trim(), unit: r.unit || 'किग्रा', r1: 0, r2: 0 };
+        const qtyBy = {};
+        members.forEach(m => { qtyBy[m.id] = 0; });
+        itemMap[key] = { item: r.item.trim(), unit: r.unit || 'किग्रा', qtyBy };
       }
-      if (r.who === 'r1') itemMap[key].r1 += Number(r.qty) || 0;
-      else itemMap[key].r2 += Number(r.qty) || 0;
+      itemMap[key].qtyBy[who] = (itemMap[key].qtyBy[who] || 0) + (Number(r.qty) || 0);
     }
 
-    $('rm1Total').textContent = fmtMoney(t1);
-    $('rm2Total').textContent = fmtMoney(t2);
-    $('rm1Count').textContent = `${c1} बार सामान लाया`;
-    $('rm2Count').textContent = `${c2} बार सामान लाया`;
+    const perPerson = members.length > 0 ? Math.round((grandTotal / members.length) * 100) / 100 : 0;
 
+    // 1. Dynamic Roommate Cards Grid
+    const gridEl = $('rmMembersGrid');
+    gridEl.innerHTML = members.map((m, idx) => {
+      const t = Math.round((totals[m.id] || 0) * 100) / 100;
+      const diff = Math.round((t - perPerson) * 100) / 100;
+      const color = MEMBER_COLORS[idx % MEMBER_COLORS.length];
+      let statusLine = '<span style="color:var(--got);">बराबर है</span>';
+      if (diff > 0.5) statusLine = `<span style="color:var(--got);">+${fmtMoney(diff)} ज़्यादा</span>`;
+      else if (diff < -0.5) statusLine = `<span style="color:var(--gave);">${fmtMoney(Math.abs(diff))} और लाएं</span>`;
+      return `<div class="summary-box" style="background:var(--surface);padding:12px 8px;">
+        <div class="summary-label" style="font-weight:700;color:var(--text);">${esc(m.name)}</div>
+        <div class="summary-value" style="color:${color};font-size:18px;">${fmtMoney(t)}</div>
+        <div style="font-size:11px;font-weight:700;margin-top:2px;">${statusLine}</div>
+        <div style="font-size:10px;color:var(--text-muted);">${counts[m.id] || 0} एंट्री</div>
+      </div>`;
+    }).join('');
+
+    // 2. Summary Banner
     const banner = $('rationDueBanner');
-    const diff = Math.round((t1 - t2) * 100) / 100;
-    if (diff > 0) {
-      banner.className = 'ration-banner';
-      banner.textContent = `${rm.r2} को ${fmtMoney(diff)} का सामान और लाना होगा (बराबर करने के लिए)`;
-    } else if (diff < 0) {
-      banner.className = 'ration-banner';
-      banner.textContent = `${rm.r1} को ${fmtMoney(Math.abs(diff))} का सामान और लाना होगा (बराबर करने के लिए)`;
-    } else {
+    if (grandTotal === 0) {
       banner.className = 'ration-banner even';
-      banner.textContent = `दोनों (${rm.r1} और ${rm.r2}) का कुल हिसाब बिल्कुल बराबर है!`;
+      banner.textContent = `कुल ${members.length} रूममेट — सामान जोड़कर हिसाब शुरू करें!`;
+    } else {
+      const needy = members.map(m => ({
+        name: m.name,
+        owe: Math.round((perPerson - (totals[m.id] || 0)) * 100) / 100
+      })).filter(x => x.owe > 0.5).sort((a, b) => b.owe - a.owe);
+      if (needy.length === 0) {
+        banner.className = 'ration-banner even';
+        banner.textContent = `कुल खर्च: ${fmtMoney(grandTotal)} • सभी ${members.length} रूममेट का हिसाब बराबर है!`;
+      } else {
+        banner.className = 'ration-banner';
+        const oweTxt = needy.map(x => `${x.name} (${fmtMoney(x.owe)})`).join(', ');
+        banner.textContent = `कुल: ${fmtMoney(grandTotal)} | प्रति व्यक्ति: ${fmtMoney(perPerson)} • और लाना है: ${oweTxt}`;
+      }
     }
 
-    // Item-wise comparison table
+    // 3. Dynamic Item-wise Comparison Table
+    $('rationCompareHead').innerHTML = `<tr>
+      <th>सामान</th>
+      ${members.map(m => `<th>${esc(m.name)}</th>`).join('')}
+      <th>आगे लाए</th>
+    </tr>`;
+
     const keys = Object.keys(itemMap);
     const tbody = $('rationCompareBody');
     if (keys.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">अभी कोई सामान दर्ज नहीं है।</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="${members.length + 2}" style="text-align:center;color:var(--text-muted);padding:16px;">अभी कोई सामान दर्ज नहीं है।</td></tr>`;
     } else {
       tbody.innerHTML = keys.map(k => {
         const it = itemMap[k];
-        const d = Math.round((it.r1 - it.r2) * 100) / 100;
-        let needHtml = '<span class="ration-need ok">बराबर</span>';
-        if (d > 0) needHtml = `<span class="ration-need">${esc(rm.r2)}: ${fmtQty(d, it.unit)}</span>`;
-        else if (d < 0) needHtml = `<span class="ration-need">${esc(rm.r1)}: ${fmtQty(Math.abs(d), it.unit)}</span>`;
+        let minVal = Infinity, maxVal = -Infinity, minMember = null;
+        for (const m of members) {
+          const v = Math.round((it.qtyBy[m.id] || 0) * 100) / 100;
+          if (v < minVal) { minVal = v; minMember = m; }
+          if (v > maxVal) maxVal = v;
+        }
+        const needHtml = (maxVal - minVal > 0.01 && minMember)
+          ? `<span class="ration-need">${esc(minMember.name)}: ${fmtQty(maxVal - minVal, it.unit)}</span>`
+          : '<span class="ration-need ok">बराबर</span>';
         return `<tr>
           <td><strong>${esc(it.item)}</strong></td>
-          <td>${fmtQty(it.r1, it.unit)}</td>
-          <td>${fmtQty(it.r2, it.unit)}</td>
+          ${members.map(m => `<td>${fmtQty(it.qtyBy[m.id] || 0, it.unit)}</td>`).join('')}
           <td>${needHtml}</td>
         </tr>`;
       }).join('');
     }
 
-    // Entries history
+    // 4. Dynamic Filter Chips
+    if (rationFilter !== 'all' && !members.some(m => m.id === rationFilter)) rationFilter = 'all';
+    const fRow = $('rationFilterRow');
+    fRow.innerHTML = `<button type="button" class="chip ${rationFilter === 'all' ? 'active' : ''}" data-rfilter="all" style="padding:4px 8px;font-size:11px;">सभी</button>` +
+      members.map(m => `<button type="button" class="chip ${rationFilter === m.id ? 'active' : ''}" data-rfilter="${esc(m.id)}" style="padding:4px 8px;font-size:11px;">${esc(m.name)}</button>`).join('');
+
+    // 5. Entries History
     let filtered = [...list].sort((a, b) => new Date(b.date) - new Date(a.date));
-    if (rationFilter === 'r1' || rationFilter === 'r2') {
+    if (rationFilter !== 'all') {
       filtered = filtered.filter(r => r.who === rationFilter);
     }
     const entriesEl = $('rationEntriesList');
@@ -4767,18 +4805,18 @@
       entriesEl.innerHTML = '<div class="empty" style="padding:20px;">इस फ़िल्टर में कोई एंट्री नहीं मिली।</div>';
     } else {
       entriesEl.innerHTML = filtered.map(r => {
-        const whoName = r.who === 'r1' ? rm.r1 : rm.r2;
+        const info = nameMap[r.who] || { name: 'रूममेट', color: 'var(--primary)' };
         return `<div class="ration-entry" data-ration-id="${esc(r.id)}">
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:700;">
-              <span class="who-tag ${r.who === 'r1' ? 'r1' : 'r2'}">${esc(whoName)}</span>
+              <span class="who-tag" style="background:${info.color}20;color:${info.color};">${esc(info.name)}</span>
               ${esc(r.item)} — ${fmtQty(r.qty, r.unit)}
             </div>
             <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
               ${esc(fmtDate(r.date))}${r.note ? ' • ' + esc(r.note) : ''}
             </div>
           </div>
-          <div style="font-weight:800;font-size:14px;flex-shrink:0;color:${r.who === 'r1' ? 'var(--primary)' : 'var(--accent)'};">
+          <div style="font-weight:800;font-size:14px;flex-shrink:0;color:${info.color};">
             ${fmtMoney(r.price)}
           </div>
         </div>`;
@@ -4786,15 +4824,23 @@
     }
   }
 
-  function updateWhoButtons() {
-    $('whoBtnR1').classList.toggle('active', currentRationWho === 'r1');
-    $('whoBtnR2').classList.toggle('active', currentRationWho === 'r2');
+  function renderWhoPills() {
+    const members = getRationMembers();
+    const wrap = $('whoPillsContainer');
+    wrap.innerHTML = members.map(m =>
+      `<button type="button" class="radio-pill ${currentRationWho === m.id ? 'active' : ''}" data-who="${esc(m.id)}" style="padding:9px 6px;font-size:13px;">${esc(m.name)}</button>`
+    ).join('');
   }
 
+  $('whoPillsContainer').addEventListener('click', e => {
+    const btn = e.target.closest('[data-who]');
+    if (!btn) return;
+    currentRationWho = btn.dataset.who;
+    renderWhoPills();
+  });
+
   function openRationModal(id = null) {
-    const rm = getRationNames();
-    $('whoBtnR1').textContent = rm.r1;
-    $('whoBtnR2').textContent = rm.r2;
+    const members = getRationMembers();
     editingRationId = id;
     selectedQuickRate = 0;
     document.querySelectorAll('#quickItemChips .item-chip').forEach(c => c.classList.remove('active'));
@@ -4812,9 +4858,9 @@
       $('rationDateInput').value = r.date || toLocalDateTimeInput(new Date());
       $('btnDeleteRation').style.display = 'inline-block';
     } else {
-      const _sp = getActiveRationSpace();
-      const _mePh = getActivePhone();
-      currentRationWho = (normPhone(_sp.r2Phone || '') === _mePh && normPhone(_sp.r1Phone || '') !== _mePh) ? 'r2' : 'r1';
+      const mePh = getActivePhone();
+      const matched = members.find(m => normPhone(m.phone || '') === mePh);
+      currentRationWho = matched ? matched.id : (members[0] ? members[0].id : 'r1');
       $('rationModalTitle').textContent = 'राशन / सामान जोड़ें';
       $('rationItemInput').value = '';
       $('rationQtyInput').value = '';
@@ -4824,12 +4870,9 @@
       $('rationDateInput').value = toLocalDateTimeInput(new Date());
       $('btnDeleteRation').style.display = 'none';
     }
-    updateWhoButtons();
+    renderWhoPills();
     openModal('rationModal');
   }
-
-  $('whoBtnR1').addEventListener('click', () => { currentRationWho = 'r1'; updateWhoButtons(); });
-  $('whoBtnR2').addEventListener('click', () => { currentRationWho = 'r2'; updateWhoButtons(); });
 
   document.querySelectorAll('#quickItemChips .item-chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -4893,6 +4936,7 @@
         date,
         createdAt: Date.now()
       });
+      setRationItems(_rList);
       showToast('सामान जुड़ गया और हिसाब अपडेट हो गया');
     }
     saveState();
@@ -4920,82 +4964,124 @@
     if (row) openRationModal(row.dataset.rationId);
   });
 
-  document.querySelectorAll('#rationFilterRow .chip').forEach(ch => {
-    ch.addEventListener('click', () => {
-      document.querySelectorAll('#rationFilterRow .chip').forEach(c => c.classList.remove('active'));
-      ch.classList.add('active');
-      rationFilter = ch.dataset.rfilter;
-      renderRation();
-    });
+  $('rationFilterRow').addEventListener('click', e => {
+    const ch = e.target.closest('[data-rfilter]');
+    if (!ch) return;
+    rationFilter = ch.dataset.rfilter;
+    renderRation();
   });
 
+  // Dynamic Roommates Manage Modal
+  let tempMembers = [];
+
+  function renderManageRoommatesRows() {
+    const wrap = $('rmManageRows');
+    wrap.innerHTML = tempMembers.map((m, idx) => `
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px;position:relative;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:700;color:var(--text-muted);">रूममेट ${idx + 1}</span>
+          ${tempMembers.length > 2 ? `<button type="button" class="btn-outline" data-rm-del="${idx}" style="padding:2px 8px;font-size:11px;color:var(--gave);border-color:var(--gave);">हटाएं</button>` : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <input type="text" class="input" data-rm-name="${idx}" value="${esc(m.name)}" placeholder="नाम" style="padding:8px 10px;font-size:13px;" required>
+          <input type="tel" class="input" data-rm-phone="${idx}" value="${esc(m.phone || '')}" placeholder="मोबाइल नंबर" maxlength="10" inputmode="numeric" style="padding:8px 10px;font-size:13px;">
+        </div>
+      </div>
+    `).join('');
+  }
+
   $('btnEditRoommates').addEventListener('click', () => {
-    const sp = getActiveRationSpace();
-    const rm = sp.roommates || { r1: 'मैं', r2: 'रूममेट' };
-    $('rm1NameInput').value = rm.r1 || '';
-    $('rm2NameInput').value = rm.r2 || '';
-    $('rm1PhoneInput').value = sp.r1Phone || getActivePhone();
-    $('rm2PhoneInput').value = sp.r2Phone || '';
+    tempMembers = getRationMembers().map(m => ({ ...m }));
+    renderManageRoommatesRows();
     openModal('roommatesModal');
+  });
+
+  $('btnAddRoommateRow').addEventListener('click', () => {
+    // Capture current typed values first
+    document.querySelectorAll('#rmManageRows [data-rm-name]').forEach(el => {
+      const i = Number(el.dataset.rmName);
+      if (tempMembers[i]) tempMembers[i].name = el.value;
+    });
+    document.querySelectorAll('#rmManageRows [data-rm-phone]').forEach(el => {
+      const i = Number(el.dataset.rmPhone);
+      if (tempMembers[i]) tempMembers[i].phone = el.value;
+    });
+    tempMembers.push({ id: uid('rm'), name: '', phone: '' });
+    renderManageRoommatesRows();
+  });
+
+  $('rmManageRows').addEventListener('click', e => {
+    const delBtn = e.target.closest('[data-rm-del]');
+    if (!delBtn) return;
+    document.querySelectorAll('#rmManageRows [data-rm-name]').forEach(el => {
+      const i = Number(el.dataset.rmName);
+      if (tempMembers[i]) tempMembers[i].name = el.value;
+    });
+    document.querySelectorAll('#rmManageRows [data-rm-phone]').forEach(el => {
+      const i = Number(el.dataset.rmPhone);
+      if (tempMembers[i]) tempMembers[i].phone = el.value;
+    });
+    const idx = Number(delBtn.dataset.rmDel);
+    if (tempMembers.length > 2) {
+      tempMembers.splice(idx, 1);
+      renderManageRoommatesRows();
+    }
   });
 
   $('roommatesForm').addEventListener('submit', e => {
     e.preventDefault();
-    const n1 = $('rm1NameInput').value.trim();
-    const n2 = $('rm2NameInput').value.trim();
-    const p1 = normPhone($('rm1PhoneInput').value) || getActivePhone();
-    const p2 = normPhone($('rm2PhoneInput').value);
-    if (!n1 || !n2) return;
+    document.querySelectorAll('#rmManageRows [data-rm-name]').forEach(el => {
+      const i = Number(el.dataset.rmName);
+      if (tempMembers[i]) tempMembers[i].name = el.value.trim();
+    });
+    document.querySelectorAll('#rmManageRows [data-rm-phone]').forEach(el => {
+      const i = Number(el.dataset.rmPhone);
+      if (tempMembers[i]) tempMembers[i].phone = normPhone(el.value);
+    });
+    const cleaned = tempMembers.filter(m => m.name);
+    if (cleaned.length < 2) { showToast('कम से कम 2 रूममेट के नाम लिखें'); return; }
     const sp = getActiveRationSpace();
-    sp.roommates = { r1: n1, r2: n2 };
-    sp.r1Phone = p1;
-    sp.r2Phone = p2;
+    sp.members = cleaned;
+    sp.roommates = { r1: cleaned[0].name, r2: cleaned[1].name };
+    sp.r1Phone = cleaned[0].phone || '';
+    sp.r2Phone = cleaned[1].phone || '';
     if (getCurrentRationSpaceKey() === 'room_main') {
-      state.roommates = { r1: n1, r2: n2 };
+      state.roommates = { r1: cleaned[0].name, r2: cleaned[1].name };
     }
     saveState();
     closeModal('roommatesModal');
     renderRation();
-    showToast(p2.length === 10 ? 'दोनों के नाम व नंबर जुड़ गए — अब दोनों देख व जोड़ सकते हैं!' : 'दोनों के नाम सेव हो गए');
+    showToast(`${cleaned.length} रूममेट सेव हो गए — अब सभी देख व जोड़ सकते हैं!`);
   });
 
   $('btnShareRationWA').addEventListener('click', () => {
-    const rm = getRationNames();
+    const members = getRationMembers();
     const list = getRationItems();
-    let t1 = 0, t2 = 0;
-    const itemMap = {};
+    const totals = {};
+    members.forEach(m => { totals[m.id] = 0; });
+    let grandTotal = 0;
     for (const r of list) {
-      const price = Number(r.price) || 0;
-      if (r.who === 'r1') t1 += price; else t2 += price;
-      const key = (r.item || '').trim().toLowerCase() + '||' + (r.unit || 'किग्रा');
-      if (!itemMap[key]) itemMap[key] = { item: r.item.trim(), unit: r.unit || 'किग्रा', r1: 0, r2: 0 };
-      if (r.who === 'r1') itemMap[key].r1 += Number(r.qty) || 0;
-      else itemMap[key].r2 += Number(r.qty) || 0;
+      const p = Number(r.price) || 0;
+      const w = totals.hasOwnProperty(r.who) ? r.who : members[0].id;
+      totals[w] = (totals[w] || 0) + p;
+      grandTotal += p;
     }
-    const diff = Math.round((t1 - t2) * 100) / 100;
-    let lines = [
-      `*रूम राशन हिसाब* (${rm.r1} व ${rm.r2})`,
-      `• ${rm.r1}: ${fmtMoney(t1)}`,
-      `• ${rm.r2}: ${fmtMoney(t2)}`
+    const perPerson = members.length > 0 ? Math.round((grandTotal / members.length) * 100) / 100 : 0;
+    const lines = [
+      `*रूम राशन हिसाब* (${members.length} रूममेट)`,
+      `कुल खर्च: ${fmtMoney(grandTotal)} | प्रति व्यक्ति हिस्सा: ${fmtMoney(perPerson)}`
     ];
-    if (diff > 0) lines.push(`*नतीजा:* ${rm.r2} को ${fmtMoney(diff)} का सामान और लाना है।`);
-    else if (diff < 0) lines.push(`*नतीजा:* ${rm.r1} को ${fmtMoney(Math.abs(diff))} का सामान और लाना है।`);
-    else lines.push('*नतीजा:* दोनों का कुल हिसाब बराबर है!');
-    const keys = Object.keys(itemMap);
-    if (keys.length) {
-      lines.push('\n*सामान के हिसाब से:*');
-      for (const k of keys) {
-        const it = itemMap[k];
-        const d = Math.round((it.r1 - it.r2) * 100) / 100;
-        const need = d > 0 ? `${rm.r2} लाए ${fmtQty(d, it.unit)}` : (d < 0 ? `${rm.r1} लाए ${fmtQty(Math.abs(d), it.unit)}` : 'बराबर');
-        lines.push(`- ${it.item}: ${rm.r1} (${fmtQty(it.r1, it.unit)}), ${rm.r2} (${fmtQty(it.r2, it.unit)}) → ${need}`);
-      }
+    for (const m of members) {
+      const t = Math.round((totals[m.id] || 0) * 100) / 100;
+      const diff = Math.round((t - perPerson) * 100) / 100;
+      const status = diff > 0.5 ? `+${fmtMoney(diff)} ज़्यादा` : (diff < -0.5 ? `${fmtMoney(Math.abs(diff))} और लाएं` : 'बराबर');
+      lines.push(`• ${m.name}: ${fmtMoney(t)} (${status})`);
     }
     window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     showToast('WhatsApp हिसाब खुल रहा है');
   });
 
-  // CLOUD SYNC (Firebase Realtime Database REST)
+    // CLOUD SYNC (Firebase Realtime Database REST)
   const SYNC_CFG_KEY = 'mera_khata_sync_cfg_v1';
   const BUILTIN_FIREBASE_URL = 'https://mera-khata-b2a2d-default-rtdb.firebaseio.com';
   const BUILTIN_SYNC_KEY = 'app_shared_data_v1';
@@ -5397,7 +5483,7 @@
   }
 
   function isLoggedIn() {
-    try { return localStorage.getItem('mera_khata_logged_in_v1') === '1'; } catch (e) { return true; }
+    try { return localStorage.getItem('mera_khata_logged_in_v2') === '1'; } catch (e) { return true; }
   }
 
   function enforceLoginModal() {
@@ -5561,9 +5647,12 @@
   startSyncLoop();
   applyPrivacyUI();
   enforceLoginModal();
-  if (state.pin && state.pin.length === 4) {
-    openPinOverlay('unlock');
+  // Disabled old startup PIN overlay so website opens directly to account / mobile login
+  if (state.pin) {
+    state.pin = '';
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
+  if ($('pinOverlay')) $('pinOverlay').classList.remove('open');
 })();
 </script>
 </body>
