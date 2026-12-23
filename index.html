@@ -1495,6 +1495,14 @@
       <button type="button" class="btn-outline" id="btnExportJSON">बैकअप लें</button>
     </div>
 
+    <div class="setting-row" id="pdfImportSettingRow">
+      <div>
+        <div class="setting-label">📄 Khatabook / OkCredit PDF इम्पोर्ट</div>
+        <div class="setting-desc">PDF से नया ग्राहक बनाकर सारी एंट्रीज़ जोड़ें</div>
+      </div>
+      <button type="button" class="btn-outline" id="btnOpenPdfImportSettings" style="padding:8px 12px;font-size:12px;white-space:nowrap;">PDF चुनें</button>
+    </div>
+
     <div class="setting-row" id="adminImportRow">
       <div>
         <div class="setting-label">बैकअप रीस्टोर (Import) करें</div>
@@ -1788,6 +1796,80 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <a class="btn-primary" id="btnMandSMS" href="sms:" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px;">📩 SMS भेजें</a>
       <a class="btn-primary" id="btnMandWA" href="https://wa.me/" target="_blank" rel="noopener" style="background:#059669;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px;">WhatsApp भेजें</a>
+    </div>
+  </div>
+</div>
+
+<!-- PDF IMPORT MODAL (Khatabook / OkCredit) -->
+<div class="modal-backdrop" id="pdfImportModal" style="z-index:175;">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h3 class="modal-title" style="font-size:16px;">📄 PDF से नया ग्राहक इम्पोर्ट करें</h3>
+      <button class="close-btn" data-close="pdfImportModal">&times;</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.45;">
+      <strong>Khatabook</strong> या <strong>OkCredit</strong> से एक्सपोर्ट की गई टेक्स्ट वाली PDF चुनें। एंट्रीज़ का प्रीव्यू देखकर नया ग्राहक बनाकर सेव करें।
+    </div>
+    <div style="margin-bottom:12px;">
+      <button type="button" class="btn-primary" id="btnChoosePdfFile" style="width:100%;padding:11px 12px;font-size:14px;">📁 PDF फ़ाइल चुनें</button>
+      <input type="file" id="pdfImportFileInput" accept="application/pdf,.pdf" style="display:none;">
+      <div id="pdfParseStatus" style="font-size:12px;color:var(--text-muted);margin-top:6px;text-align:center;"></div>
+    </div>
+
+    <div id="pdfPreviewWrap" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="pdfCustName">ग्राहक का नाम *</label>
+          <input type="text" id="pdfCustName" class="input" placeholder="नाम लिखें" style="padding:9px 10px;font-size:14px;">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="pdfCustPhone">मोबाइल नंबर (वैकल्पिक)</label>
+          <input type="tel" id="pdfCustPhone" class="input" placeholder="10 अंक" maxlength="10" inputmode="numeric" style="padding:9px 10px;font-size:14px;">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label>Debit / Credit दिशा</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" class="radio-pill active" id="pdfDirNormal" style="padding:8px 6px;font-size:12px;">सामान्य (Debit = दिए)</button>
+          <button type="button" class="radio-pill" id="pdfDirReverse" style="padding:8px 6px;font-size:12px;">उल्टा (Debit = मिले)</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
+        <div class="stat-tile" style="padding:8px;">
+          <div class="stat-tile-label">कुल एंट्री</div>
+          <div class="stat-tile-val" id="pdfSumCount" style="font-size:15px;">0</div>
+        </div>
+        <div class="stat-tile" style="padding:8px;">
+          <div class="stat-tile-label">कुल दिए</div>
+          <div class="stat-tile-val" id="pdfSumGave" style="font-size:15px;color:var(--gave);">₹0</div>
+        </div>
+        <div class="stat-tile" style="padding:8px;">
+          <div class="stat-tile-label">कुल मिले</div>
+          <div class="stat-tile-val" id="pdfSumGot" style="font-size:15px;color:var(--got);">₹0</div>
+        </div>
+      </div>
+
+      <div id="pdfNetLine" style="font-size:12px;font-weight:700;text-align:center;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px;"></div>
+
+      <div style="max-height:210px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);margin-bottom:12px;">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+          <thead>
+            <tr style="position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);">
+              <th style="padding:6px 8px;text-align:left;">तारीख</th>
+              <th style="padding:6px 6px;text-align:left;">विवरण</th>
+              <th style="padding:6px 8px;text-align:right;">राशि</th>
+            </tr>
+          </thead>
+          <tbody id="pdfPreviewBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions" style="margin-top:8px;">
+        <button type="button" class="btn-outline" data-close="pdfImportModal">रद्द करें</button>
+        <button type="button" class="btn-primary" id="btnConfirmPdfImport">नया ग्राहक बनाकर सेव करें</button>
+      </div>
     </div>
   </div>
 </div>
@@ -6350,7 +6432,7 @@
   }
 
   function closeTopOpenModal() {
-    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
+    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
     for (const id of ids) {
       const el = $(id);
       if (el && el.classList.contains('open')) {
@@ -6520,6 +6602,350 @@ ${APP_SHARE_URL}`;
       return `⚠️ सूचना (${me.name}):\n12 घंटे से पुरानी एंट्री *हटाई गई*।\nराशि: ${fmtMoney(oldAmt)}${note ? ' (' + note + ')' : ''}\n${balTxt}`;
     }
     return `⚠️ सूचना (${me.name}):\n12 घंटे से पुरानी एंट्री *बदली गई*।\nपहले: ${fmtMoney(oldAmt)} → अब: ${fmtMoney(newAmt)}${note ? ' (' + note + ')' : ''}\n${balTxt}`;
+  }
+
+  // KHATABOOK / OKCREDIT PDF IMPORTER (Client-side via pdf.js)
+  let pdfParsedRows = [];
+  let pdfSourceLabel = 'PDF Import';
+  let pdfReverseDir = false;
+  let pdfJsPromise = null;
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      sc.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error('pdf.js लोड नहीं हुआ'));
+        }
+      };
+      sc.onerror = () => { pdfJsPromise = null; reject(new Error('इंटरनेट कनेक्शन जांचें (pdf.js लोड नहीं हुआ)')); };
+      document.head.appendChild(sc);
+    });
+    return pdfJsPromise;
+  }
+
+  function resetPdfImportModal() {
+    pdfParsedRows = [];
+    pdfReverseDir = false;
+    $('pdfImportFileInput').value = '';
+    $('pdfParseStatus').textContent = '';
+    $('pdfPreviewWrap').style.display = 'none';
+    $('pdfCustName').value = '';
+    $('pdfCustPhone').value = '';
+    $('pdfDirNormal').classList.add('active');
+    $('pdfDirReverse').classList.remove('active');
+  }
+
+  function openPdfImportModal() {
+    resetPdfImportModal();
+    openModal('pdfImportModal');
+  }
+
+  function renderPdfPreview() {
+    let gave = 0, got = 0;
+    for (const r of pdfParsedRows) {
+      const eff = pdfReverseDir ? (r.type === 'gave' ? 'got' : 'gave') : r.type;
+      if (eff === 'gave') gave += r.amount;
+      else got += r.amount;
+    }
+    gave = Math.round(gave * 100) / 100;
+    got = Math.round(got * 100) / 100;
+    const net = Math.round((gave - got) * 100) / 100;
+    $('pdfSumCount').textContent = String(pdfParsedRows.length);
+    $('pdfSumGave').textContent = fmtMoney(gave);
+    $('pdfSumGot').textContent = fmtMoney(got);
+    const netEl = $('pdfNetLine');
+    if (net > 0) {
+      netEl.textContent = `नेट बैलेंस: ${fmtMoney(net)} (आपको मिलेंगे)`;
+      netEl.style.color = 'var(--got)';
+    } else if (net < 0) {
+      netEl.textContent = `नेट बैलेंस: ${fmtMoney(Math.abs(net))} (आप देंगे)`;
+      netEl.style.color = 'var(--gave)';
+    } else {
+      netEl.textContent = 'नेट बैलेंस: ₹0 (चुकता)';
+      netEl.style.color = 'var(--text-muted)';
+    }
+
+    const previewSlice = pdfParsedRows.slice(0, 40);
+    let html = previewSlice.map(r => {
+      const eff = pdfReverseDir ? (r.type === 'gave' ? 'got' : 'gave') : r.type;
+      const clr = eff === 'gave' ? 'var(--gave)' : 'var(--got)';
+      const lbl = eff === 'gave' ? 'दिए' : 'मिले';
+      return `<tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:6px 8px;white-space:nowrap;">${esc(r.dateIso.slice(0, 10))}</td>
+        <td style="padding:6px 6px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.note || '-')}</td>
+        <td style="padding:6px 8px;text-align:right;font-weight:700;color:${clr};white-space:nowrap;">${fmtMoney(r.amount)} <span style="font-size:10px;opacity:0.85;">${lbl}</span></td>
+      </tr>`;
+    }).join('');
+    if (pdfParsedRows.length > 40) {
+      html += `<tr><td colspan="3" style="padding:8px;text-align:center;color:var(--text-muted);font-weight:600;">…और ${pdfParsedRows.length - 40} एंट्रीज़ सेव होंगी</td></tr>`;
+    }
+    $('pdfPreviewBody').innerHTML = html;
+  }
+
+  function parseAmtToken(s) {
+    const clean = String(s || '').replace(/₹/g, '').replace(/,/g, '').trim();
+    if (/^\d+(\.\d{1,2})?$/.test(clean)) return parseFloat(clean);
+    return null;
+  }
+
+  async function parseKhataPdfFile(file) {
+    const pdfjsLib = await loadPdfJs();
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+
+    const MONTHS = {
+      jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+      apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+      aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+      oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+    };
+    const skipRe = /^(start using|help:|t&c apply|report generated|no\.\s*of entries|page\s+\d+\s+of\s+\d+|\(opening balance|opening balance|total debit|total credit|net balance|grand total|powered by|download okcredit)/i;
+
+    let detectedName = '';
+    let detectedPhone = '';
+    let source = 'Khatabook';
+    let curYear = new Date().getFullYear();
+    let cols = null;
+    const rows = [];
+
+    for (let pno = 1; pno <= pdf.numPages; pno++) {
+      const page = await pdf.getPage(pno);
+      const vp = page.getViewport({ scale: 1 });
+      const tc = await page.getTextContent();
+      const words = [];
+      for (const item of tc.items) {
+        const str = (item.str || '').trim();
+        if (!str) continue;
+        const x0 = item.transform[4];
+        const top = vp.height - item.transform[5];
+        const x1 = x0 + (item.width || 0);
+        // Split merged text runs that contain wide whitespace gaps? pdf.js usually splits by cell, keep trimmed
+        words.push({ x0, x1, top, text: str });
+      }
+      words.sort((a, b) => (a.top - b.top) || (a.x0 - b.x0));
+
+      // Group words into horizontal lines
+      const lines = [];
+      for (const w of words) {
+        if (lines.length && Math.abs(lines[lines.length - 1].y - w.top) <= 4.5) {
+          lines[lines.length - 1].items.push(w);
+        } else {
+          lines.push({ y: w.top, items: [w] });
+        }
+      }
+      for (const ln of lines) ln.items.sort((a, b) => a.x0 - b.x0);
+
+      // Extract header customer name & phone from page 1 top banner
+      if (pno === 1) {
+        const fullP1 = lines.map(l => l.items.map(w => w.text).join(' ')).join('\n');
+        if (/okcredit/i.test(fullP1)) source = 'OkCredit';
+        const pm = fullP1.match(/(?:\+91[\s-]*)?([6-9]\d{9})/);
+        if (pm) detectedPhone = pm[1];
+        const ym = fullP1.match(/\(.*?(\d{4}).*?\)/);
+        if (ym) curYear = parseInt(ym[1], 10);
+        for (const ln of lines) {
+          if (ln.y < 60) {
+            const leftWords = ln.items.filter(w => w.x0 < vp.width * 0.65).map(w => w.text).join(' ').trim();
+            if (leftWords && !/khatabook|okcredit|statement/i.test(leftWords) && !detectedName) {
+              detectedName = leftWords;
+            }
+          }
+        }
+      }
+
+      let inTable = false;
+      for (const ln of lines) {
+        const text = ln.items.map(w => w.text).join(' ').trim();
+        if (!text) continue;
+        const low = text.toLowerCase();
+
+        // Detect table header row (Khatabook / OkCredit)
+        if (low.includes('date') && (low.includes('debit') || low.includes('gave') || low.includes('payment')) && (low.includes('credit') || low.includes('got') || low.includes('received'))) {
+          const hx = {};
+          for (const w of ln.items) {
+            const wl = w.text.toLowerCase();
+            if (wl === 'date') hx.date = w.x0;
+            else if (/^(details|particulars|note|description)/.test(wl)) hx.details = w.x0;
+            else if (wl.includes('debit') || wl.includes('gave') || wl.includes('payment')) { hx.debit = w.x0; hx.debitR = w.x1; }
+            else if (wl.includes('credit') || wl.includes('got') || wl.includes('received')) { hx.credit = w.x0; hx.creditR = w.x1; }
+            else if (wl.includes('balance')) hx.balance = w.x0;
+          }
+          if (hx.debit !== undefined && hx.credit !== undefined) {
+            cols = {
+              dateEnd: (hx.details !== undefined ? hx.details : 85) - 4,
+              detailsEnd: hx.debit - 35,
+              debitEnd: ((hx.debitR || hx.debit + 40) + hx.credit) / 2 + 4,
+              creditEnd: hx.balance !== undefined ? (((hx.creditR || hx.credit + 40) + hx.balance) / 2 + 4) : (vp.width - 10)
+            };
+            inTable = true;
+          }
+          continue;
+        }
+
+        if (!inTable && pno > 1) continue;
+        if (skipRe.test(text) || /^[a-z]+\s+total\b/.test(low)) continue;
+
+        // Month-Year section heading (e.g. "07 March 2026" or "April 2026")
+        const mMy = text.match(/^(?:\d{1,2}\s+)?([A-Za-z]+)\s+(20\d{2})\b/);
+        if (mMy && MONTHS[mMy[1].toLowerCase()]) {
+          curYear = parseInt(mMy[2], 10);
+          continue;
+        }
+
+        if (!cols || !inTable) continue;
+
+        // Date cell
+        const dTxt = ln.items.filter(w => w.x0 < cols.dateEnd).map(w => w.text).join(' ').trim();
+        let day = 0, mon = 0, yr = curYear;
+        const mDate = dTxt.match(/^(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(20\d{2}|\d{2}))?$/);
+        const mSlash = dTxt.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2}|\d{2})$/);
+        if (mDate && MONTHS[mDate[2].toLowerCase()]) {
+          day = parseInt(mDate[1], 10);
+          mon = MONTHS[mDate[2].toLowerCase()];
+          if (mDate[3]) { yr = parseInt(mDate[3], 10); if (yr < 100) yr += 2000; }
+        } else if (mSlash) {
+          day = parseInt(mSlash[1], 10);
+          mon = parseInt(mSlash[2], 10);
+          yr = parseInt(mSlash[3], 10);
+          if (yr < 100) yr += 2000;
+        }
+
+        if (day > 0 && mon >= 1 && mon <= 12) {
+          const noteParts = [];
+          let debitAmt = null, creditAmt = null;
+          for (const w of ln.items) {
+            if (w.x0 < cols.dateEnd) continue;
+            if (w.x0 < cols.detailsEnd) {
+              noteParts.push(w.text);
+            } else if (w.x0 < cols.debitEnd) {
+              const val = parseAmtToken(w.text);
+              if (val !== null) debitAmt = val;
+            } else if (w.x0 < cols.creditEnd) {
+              const val = parseAmtToken(w.text);
+              if (val !== null) creditAmt = val;
+            }
+          }
+          const amt = debitAmt !== null ? debitAmt : creditAmt;
+          const ttype = debitAmt !== null ? 'gave' : (creditAmt !== null ? 'got' : null);
+          if (amt !== null && amt > 0 && ttype) {
+            const pad = n => String(n).padStart(2, '0');
+            const minSeq = rows.length % 60;
+            const hrSeq = 12 + Math.floor((rows.length % 600) / 60);
+            rows.push({
+              dateIso: `${yr}-${pad(mon)}-${pad(day)}T${pad(Math.min(23, hrSeq))}:${pad(minSeq)}`,
+              note: noteParts.join(' ').trim(),
+              type: ttype,
+              amount: Math.round(amt * 100) / 100
+            });
+          }
+        } else if (rows.length > 0 && ln.y < vp.height - 50) {
+          const onlyDet = ln.items.every(w => w.x0 >= cols.dateEnd && w.x0 < cols.detailsEnd);
+          if (onlyDet && !(detectedName && low.includes(detectedName.toLowerCase())) && !/page\s+\d+/i.test(low)) {
+            const extra = ln.items.map(w => w.text).join(' ').trim();
+            if (extra) rows[rows.length - 1].note = (rows[rows.length - 1].note + ' ' + extra).trim();
+          }
+        }
+      }
+    }
+
+    return { name: detectedName, phone: detectedPhone, source, rows };
+  }
+
+  if ($('btnOpenPdfImportSettings')) {
+    $('btnOpenPdfImportSettings').addEventListener('click', () => {
+      closeModal('settingsModal');
+      openPdfImportModal();
+    });
+  }
+  if ($('btnChoosePdfFile')) {
+    $('btnChoosePdfFile').addEventListener('click', () => $('pdfImportFileInput').click());
+  }
+  if ($('pdfImportFileInput')) {
+    $('pdfImportFileInput').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      $('pdfParseStatus').textContent = 'PDF पढ़ रहे हैं, कृपया प्रतीक्षा करें…';
+      $('pdfPreviewWrap').style.display = 'none';
+      try {
+        const res = await parseKhataPdfFile(file);
+        pdfSourceLabel = res.source || 'PDF Import';
+        pdfParsedRows = res.rows || [];
+        if (pdfParsedRows.length === 0) {
+          $('pdfParseStatus').textContent = 'इस PDF में कोई एंट्री नहीं मिली (कृपया टेक्स्ट वाली Khatabook/OkCredit PDF चुनें)।';
+          return;
+        }
+        $('pdfCustName').value = res.name || file.name.replace(/\.pdf$/i, '');
+        $('pdfCustPhone').value = res.phone || '';
+        $('pdfParseStatus').textContent = `${pdfSourceLabel} PDF से ${pdfParsedRows.length} एंट्रीज़ मिल गईं ✓`;
+        renderPdfPreview();
+        $('pdfPreviewWrap').style.display = 'block';
+      } catch (err) {
+        $('pdfParseStatus').textContent = 'त्रुटि: ' + (err && err.message ? err.message : 'PDF पढ़ी नहीं जा सकी');
+      }
+      e.target.value = '';
+    });
+  }
+  if ($('pdfDirNormal')) {
+    $('pdfDirNormal').addEventListener('click', () => {
+      pdfReverseDir = false;
+      $('pdfDirNormal').classList.add('active');
+      $('pdfDirReverse').classList.remove('active');
+      renderPdfPreview();
+    });
+  }
+  if ($('pdfDirReverse')) {
+    $('pdfDirReverse').addEventListener('click', () => {
+      pdfReverseDir = true;
+      $('pdfDirReverse').classList.add('active');
+      $('pdfDirNormal').classList.remove('active');
+      renderPdfPreview();
+    });
+  }
+  if ($('btnConfirmPdfImport')) {
+    $('btnConfirmPdfImport').addEventListener('click', () => {
+      const name = $('pdfCustName').value.trim();
+      const phone = normPhone($('pdfCustPhone').value);
+      if (!name) { showToast('कृपया ग्राहक का नाम लिखें'); $('pdfCustName').focus(); return; }
+      if (pdfParsedRows.length === 0) { showToast('कोई एंट्री उपलब्ध नहीं है'); return; }
+      const me = getActiveUserObj();
+      const newParty = {
+        id: uid('p'),
+        type: 'customer',
+        name,
+        phone: phone || '',
+        ownerPhone: normPhone(me.phone),
+        ownerName: me.name,
+        address: `${pdfSourceLabel} PDF Import (${pdfParsedRows.length} entries)`
+      };
+      state.parties.unshift(newParty);
+      const baseTs = Date.now();
+      for (let i = 0; i < pdfParsedRows.length; i++) {
+        const r = pdfParsedRows[i];
+        const effType = pdfReverseDir ? (r.type === 'gave' ? 'got' : 'gave') : r.type;
+        state.txns.push({
+          id: uid('t'),
+          partyId: newParty.id,
+          type: effType,
+          amount: r.amount,
+          mode: effType === 'gave' ? 'उधार' : 'नकद',
+          note: r.note || '',
+          date: r.dateIso,
+          createdAt: baseTs - (pdfParsedRows.length - i) * 1000
+        });
+      }
+      currentTab = 'customer';
+      saveState();
+      closeModal('pdfImportModal');
+      showToast(`${name} (${pdfParsedRows.length} एंट्रीज़) सफलतापूर्वक इम्पोर्ट हो गया ✓`);
+      openPartyDetail(newParty.id);
+    });
   }
 
   // Initialize
