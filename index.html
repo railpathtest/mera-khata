@@ -1063,12 +1063,364 @@
   }
   .who-tag.r1 { background: var(--primary-soft); color: var(--primary); }
   .who-tag.r2 { background: var(--accent-soft); color: var(--accent); }
+  /* Party Report View (Full-screen Report like Khatabook/OkCredit) */
+  .party-report-view {
+    display: none;
+    min-height: 100vh;
+    background: var(--bg);
+    padding-bottom: 84px;
+  }
+  .party-report-view.active { display: block; }
+  .pr-header {
+    background: #0b57c1;
+    color: #fff;
+    padding: 12px 14px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+  }
+  [data-theme="dark"] .pr-header {
+    background: #1e3a8a;
+  }
+  .pr-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .pr-back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pr-back-btn:active { background: rgba(255,255,255,0.18); }
+  .pr-title {
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .pr-date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  [data-theme="dark"] .pr-date-row { background: var(--border); }
+  .pr-date-btn {
+    position: relative;
+    background: #ffffff;
+    color: #0b57c1;
+    border: none;
+    padding: 11px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    font-family: inherit;
+    min-width: 0;
+  }
+  [data-theme="dark"] .pr-date-btn {
+    background: var(--surface);
+    color: #93c5fd;
+  }
+  .pr-date-btn input[type="date"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .pr-date-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pr-date-reset-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    margin: -4px 0 10px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .pr-date-reset-btn.show { display: inline-flex; }
+  .pr-date-reset-btn:active { background: rgba(255,255,255,0.28); }
+  .ration-month-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 4px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.2px;
+  }
+  .ration-month-divider::before,
+  .ration-month-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .ration-month-divider span {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    white-space: nowrap;
+  }
+  .pr-filter-row {
+    display: flex;
+    align-items: stretch;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  [data-theme="dark"] .pr-filter-row { background: var(--surface); }
+  .pr-search-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 0 12px;
+    min-width: 0;
+  }
+  .pr-search-wrap svg {
+    color: #0b57c1;
+    flex-shrink: 0;
+  }
+  [data-theme="dark"] .pr-search-wrap svg { color: #93c5fd; }
+  .pr-search-input {
+    border: none;
+    background: transparent;
+    color: #111827;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 11px 0;
+    width: 100%;
+    outline: none;
+    min-width: 0;
+  }
+  [data-theme="dark"] .pr-search-input { color: var(--text); }
+  .pr-search-input::placeholder { color: #9ca3af; }
+  .pr-type-select-wrap {
+    display: flex;
+    align-items: center;
+    background: #eef4ff;
+    border-left: 1px solid #dbeafe;
+    padding: 0 6px 0 10px;
+    flex-shrink: 0;
+  }
+  [data-theme="dark"] .pr-type-select-wrap {
+    background: var(--surface-2);
+    border-left-color: var(--border);
+  }
+  .pr-type-select {
+    border: none;
+    background: transparent;
+    color: #0b57c1;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    padding: 10px 4px;
+    outline: none;
+    cursor: pointer;
+  }
+  [data-theme="dark"] .pr-type-select { color: #93c5fd; }
+  .pr-summary-card {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .pr-net-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pr-net-label {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pr-net-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--got);
+  }
+  .pr-totals-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    gap: 8px;
+  }
+  .pr-total-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .pr-total-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .pr-total-cell.right { text-align: right; }
+  .pr-list {
+    background: var(--surface);
+  }
+  .pr-row {
+    display: grid;
+    grid-template-columns: 1fr 92px 92px;
+    border-bottom: 1px solid var(--border);
+    align-items: stretch;
+  }
+  .pr-row-info {
+    padding: 12px 12px 12px 16px;
+    min-width: 0;
+  }
+  .pr-row-date {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .pr-row-bal {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pr-row-note {
+    margin-top: 5px;
+    font-size: 13px;
+    color: var(--text-muted);
+    word-break: break-word;
+  }
+  .pr-row-gave {
+    background: rgba(220, 38, 38, 0.06);
+    color: var(--gave);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 12px 12px 12px 6px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: right;
+  }
+  [data-theme="dark"] .pr-row-gave { background: rgba(248, 113, 113, 0.1); }
+  .pr-row-got {
+    background: var(--surface);
+    color: var(--got);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 12px 16px 12px 6px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .pr-bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 720px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+    z-index: 52;
+  }
+  .pr-bottom-bar.active { display: grid; }
+  .pr-btn-download {
+    border: 1.5px solid #0b57c1;
+    background: var(--surface);
+    color: #0b57c1;
+    border-radius: 10px;
+    padding: 12px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  [data-theme="dark"] .pr-btn-download {
+    border-color: #60a5fa;
+    color: #93c5fd;
+  }
+  .pr-btn-download:active { background: #eef4ff; }
+  .pr-btn-share {
+    border: none;
+    background: #0b57c1;
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .pr-btn-share:active { opacity: 0.92; }
+
   /* Print Styles */
   .print-only { display: none; }
   @media print {
     body { background: #fff !important; color: #000 !important; }
-    .topbar, .tabs, .controls, .fab, .bottom-bar, .quick-actions, .modal-backdrop, .pin-overlay, .toast, .no-print { display: none !important; }
+    .topbar, .tabs, .controls, .fab, .fab-install, .bottom-bar, .quick-actions, .modal-backdrop, .pin-overlay, .toast, .no-print, .pr-bottom-bar, .pr-date-row, .pr-filter-row, .pr-back-btn { display: none !important; }
     .app-shell { max-width: 100%; padding-bottom: 0; box-shadow: none; }
+    .party-report-view.active { padding-bottom: 0 !important; }
+    .pr-header { position: static !important; background: #0b57c1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; padding: 12px 16px !important; }
+    .pr-topbar { margin-bottom: 0 !important; }
+    .pr-row-gave { background: #fef2f2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .print-only { display: block !important; margin-bottom: 16px; border-bottom: 2px solid #111; padding-bottom: 10px; }
     .party-card, .detail-head-card, .section-card, .txn-row { box-shadow: none !important; border-color: #ccc !important; }
   }
@@ -1086,6 +1438,13 @@
       });
     } catch (e) {}
   });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      try {
+        navigator.serviceWorker.register('./OneSignalSDKWorker.js', { scope: './' }).catch(() => {});
+      } catch (e) {}
+    });
+  }
 </script>
 </head>
 <body>
@@ -1276,23 +1635,16 @@
   <div id="detailView" class="detail-view">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="brand">
+        <div class="brand" style="flex:1;min-width:0;">
           <button class="icon-btn" id="btnBack" aria-label="वापस जाएं">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
           </button>
-          <div class="brand-text">
+          <div class="brand-text" id="btnOpenPartyProfile" style="cursor:pointer;flex:1;padding:2px 4px;border-radius:8px;" title="ग्राहक प्रोफ़ाइल खोलें">
             <div class="brand-title" id="detName">नाम</div>
             <div class="brand-sub" id="detPhone">मोबाइल नंबर</div>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button class="icon-btn" id="btnEditParty" title="खाता एडिट करें" aria-label="एडिट करें">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          </button>
-          <button class="icon-btn" id="btnDeleteParty" title="खाता हटाएं" aria-label="हटाएं">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-          </button>
-        </div>
+
       </div>
     </header>
 
@@ -1321,8 +1673,8 @@
           कॉल करें
         </a>
         <button class="qa-btn" id="btnPrintParty">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          PDF स्टेटमेंट
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          रिपोर्ट
         </button>
       </div>
     </div>
@@ -1339,6 +1691,83 @@
   <div class="bottom-bar" id="detailBottomBar">
     <button class="btn-big btn-gave" id="btnOpenGave">आपने दिए ₹</button>
     <button class="btn-big btn-got" id="btnOpenGot">आपको मिले ₹</button>
+  </div>
+
+  <!-- PARTY REPORT VIEW -->
+  <div id="partyReportView" class="party-report-view">
+    <div class="pr-header">
+      <div class="pr-topbar">
+        <button type="button" class="pr-back-btn" id="btnClosePartyReport" aria-label="वापस जाएं">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div class="pr-title" id="prTitle">Report</div>
+      </div>
+
+      <div class="pr-date-row">
+        <label class="pr-date-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="pr-date-text" id="prStartLabel">START DATE</span>
+          <input type="date" id="prStartDate" aria-label="Start Date">
+        </label>
+        <label class="pr-date-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="pr-date-text" id="prEndLabel">END DATE</span>
+          <input type="date" id="prEndDate" aria-label="End Date">
+        </label>
+      </div>
+      <button type="button" class="pr-date-reset-btn no-print" id="btnPrResetDates">✕ तारीख फ़िल्टर हटाएं (सभी देखें)</button>
+
+      <div class="pr-filter-row">
+        <div class="pr-search-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="prSearchInput" class="pr-search-input" placeholder="Search Entries">
+        </div>
+        <div class="pr-type-select-wrap">
+          <select id="prTypeFilter" class="pr-type-select" aria-label="Filter Entries">
+            <option value="all">ALL</option>
+            <option value="gave">YOU GAVE</option>
+            <option value="got">YOU GOT</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-only" style="padding:10px 16px 6px;font-size:12px;color:#333;border-bottom:1px solid #ddd;margin-bottom:0;" id="prPrintMeta"></div>
+
+    <div class="pr-summary-card">
+      <div class="pr-net-row">
+        <div class="pr-net-label">Net Balance</div>
+        <div class="pr-net-val" id="prNetBalance">₹ 0</div>
+      </div>
+      <div class="pr-totals-row">
+        <div class="pr-total-cell">
+          <div class="pr-total-label">TOTAL</div>
+          <div class="pr-total-val" id="prTotalCount">0 Entries</div>
+        </div>
+        <div class="pr-total-cell right">
+          <div class="pr-total-label">YOU GAVE</div>
+          <div class="pr-total-val" id="prTotalGave" style="color:var(--gave);">₹ 0</div>
+        </div>
+        <div class="pr-total-cell right">
+          <div class="pr-total-label">YOU GOT</div>
+          <div class="pr-total-val" id="prTotalGot" style="color:var(--got);">₹ 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pr-list" id="prEntriesList"></div>
+  </div>
+
+  <!-- PARTY REPORT BOTTOM BAR -->
+  <div class="pr-bottom-bar" id="prBottomBar">
+    <button type="button" class="pr-btn-download" id="btnPrDownload">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><text x="6.5" y="17.2" font-size="6" font-weight="800" fill="currentColor" stroke="none" font-family="sans-serif">PDF</text></svg>
+      <span>Download</span>
+    </button>
+    <button type="button" class="pr-btn-share" id="btnPrShare">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span>Share</span>
+    </button>
   </div>
 </div>
 
@@ -1481,14 +1910,6 @@
 
     <div class="setting-row">
       <div>
-        <div class="setting-label">लेन-देन के बाद SMS भेजें</div>
-        <div class="setting-desc">नई एंट्री सेव होते ही ग्राहक को मैसेज का विकल्प खुलेगा</div>
-      </div>
-      <input type="checkbox" id="chkAutoSMS" checked style="width:20px;height:20px;accent-color:var(--primary);cursor:pointer;">
-    </div>
-
-    <div class="setting-row">
-      <div>
         <div class="setting-label">4-अंकों का PIN लॉक</div>
         <div class="setting-desc" id="pinStatusText">अभी बंद है</div>
       </div>
@@ -1503,7 +1924,10 @@
         <div class="setting-label">JSON बैकअप डाउनलोड करें</div>
         <div class="setting-desc">पूरे डेटा को सुरक्षित फाइल में सेव करें</div>
       </div>
-      <button type="button" class="btn-outline" id="btnExportJSON">बैकअप लें</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" class="btn-outline" id="btnExportJSONLite" style="padding:7px 9px;font-size:11.5px;">बिना फोटो</button>
+        <button type="button" class="btn-outline" id="btnExportJSON" style="padding:7px 10px;font-size:12px;">पूरा बैकअप</button>
+      </div>
     </div>
 
     <div class="setting-row" id="pdfImportSettingRow">
@@ -1792,6 +2216,41 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <button type="button" class="btn-outline" id="btnProfSwitch" style="padding:10px;font-size:13px;font-weight:700;">खाता बदलें</button>
       <button type="button" class="btn-primary" id="btnProfLogout" style="background:var(--gave);padding:10px;font-size:13px;font-weight:700;">लॉग आउट</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER / PARTY PROFILE MODAL -->
+<div class="modal-backdrop" id="partyProfileModal" style="z-index:170;">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <h3 class="modal-title">ग्राहक प्रोफ़ाइल</h3>
+      <button class="close-btn" data-close="partyProfileModal">&times;</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 14px;">
+      <div id="ppAvatar" style="width:64px;height:64px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;border:2px solid var(--primary);margin-bottom:8px;">G</div>
+      <div id="ppName" style="font-size:18px;font-weight:800;color:var(--text);">-</div>
+      <div id="ppPhone" style="font-size:13px;color:var(--text-muted);margin-top:2px;font-weight:600;">-</div>
+      <div id="ppAddr" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+    </div>
+
+    <div class="setting-row" style="border-top:1px solid var(--border);padding:12px 0;">
+      <div>
+        <div class="setting-label">लेन-देन के बाद SMS भेजें</div>
+        <div class="setting-desc">इस ग्राहक के लिए नई एंट्री सेव होते ही मैसेज विकल्प खुलेगा</div>
+      </div>
+      <input type="checkbox" id="chkPartyAutoSMS" checked style="width:20px;height:20px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+      <button type="button" class="btn-outline" id="btnEditParty" style="padding:11px 10px;font-size:13px;font-weight:700;color:var(--primary);border-color:var(--primary);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        एडिट करें
+      </button>
+      <button type="button" class="btn-danger" id="btnDeleteParty" style="padding:11px 10px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        खाता हटाएं
+      </button>
     </div>
   </div>
 </div>
@@ -4255,7 +4714,7 @@
 
   function renderHome() {
     const _curUser = getActiveUserObj();
-    $('shopTitle').textContent = 'Mera Khata';
+    $('shopTitle').textContent = (_curUser && _curUser.name) ? _curUser.name : 'Mera Khata';
     updateActiveUserUI();
     $('printReportShop').textContent = 'Mera Khata';
     $('printPartyShop').textContent = 'Mera Khata';
@@ -4506,12 +4965,27 @@
       </div>`;
       return;
     }
+    const _hiMonthsLedger = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+    let _lastTxnMonthKey = '';
     listEl.innerHTML = desc.map(t => {
+      let _mDiv = '';
+      const _mk = t.date ? String(t.date).slice(0, 7) : 'unknown';
+      if (_mk !== _lastTxnMonthKey) {
+        _lastTxnMonthKey = _mk;
+        const _mp = _mk.split('-');
+        let _mLabel = 'बिना तारीख';
+        if (_mp.length === 2) {
+          const _mi = parseInt(_mp[1], 10) - 1;
+          if (_mi >= 0 && _mi < 12) _mLabel = `${_hiMonthsLedger[_mi]} ${_mp[0]}`;
+          else _mLabel = _mk;
+        }
+        _mDiv = `<div class="ration-month-divider"><span>${esc(_mLabel)}</span></div>`;
+      }
       const effType = effectiveTxnType(t.type, p);
       const effRun = viewBalance(t.running, p);
       const runLabel = `Bal. ${fmtMoney(Math.abs(effRun))}`;
       const runCls = effRun > 0 ? 'bal-get' : (effRun < 0 ? 'bal-pay' : '');
-      return `<div class="txn-row" data-txn-id="${esc(t.id)}">
+      return `${_mDiv}<div class="txn-row" data-txn-id="${esc(t.id)}">
         <div class="txn-info">
           <div class="txn-date">${esc(fmtDate(t.date))}</div>
           <div class="txn-run ${runCls}">${runLabel}</div>${t.photo ? ' <span class="txn-run" style="color:var(--primary);background:var(--primary-soft);">📷 फोटो</span>' : ''}
@@ -4700,7 +5174,21 @@
   function exportJSON() {
     const json = JSON.stringify(state, null, 2);
     downloadBlob(json, 'mera_khata_backup.json', 'application/json');
-    showToast('बैकअप फाइल डाउनलोड हो गई');
+    showToast('पूरा बैकअप डाउनलोड हो गया');
+  }
+
+  function exportJSONLite() {
+    const lite = {
+      ...state,
+      txns: (state.txns || []).map(t => {
+        const copy = { ...t };
+        delete copy.photo;
+        return copy;
+      })
+    };
+    const json = JSON.stringify(lite, null, 2);
+    downloadBlob(json, 'mera_khata_backup_no_photos.json', 'application/json');
+    showToast('बिना फोटो का हल्का बैकअप डाउनलोड हो गया');
   }
 
   function downloadBlob(content, filename, type) {
@@ -4813,9 +5301,38 @@
     else openAddPartyModal();
   });
   $('btnBack').addEventListener('click', closePartyDetail);
-  $('btnEditParty').addEventListener('click', openEditPartyModal);
+  function openPartyProfileModal() {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) return;
+    const dName = getActivePartyDisplayName(p);
+    $('ppAvatar').textContent = (dName || 'G').trim().charAt(0).toUpperCase();
+    $('ppName').textContent = dName;
+    $('ppPhone').textContent = isCounterpartyView(p) ? (p.ownerPhone || '9546192159') : (p.phone || 'नंबर नहीं जुड़ा');
+    $('ppAddr').textContent = isCounterpartyView(p) ? '' : (p.address || '');
+    $('ppAddr').style.display = $('ppAddr').textContent ? 'block' : 'none';
+    const isPartySmsOn = (typeof p.autoSMS === 'boolean') ? p.autoSMS : (state.autoSMS !== false);
+    $('chkPartyAutoSMS').checked = isPartySmsOn;
+    openModal('partyProfileModal');
+  }
+
+  $('btnOpenPartyProfile').addEventListener('click', openPartyProfileModal);
+
+  $('chkPartyAutoSMS').addEventListener('change', e => {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) return;
+    p.autoSMS = e.target.checked;
+    pendingPartyIds.add(p.id);
+    saveState();
+    showToast(p.autoSMS ? 'इस ग्राहक के लिए SMS विकल्प चालू' : 'इस ग्राहक के लिए SMS विकल्प बंद');
+  });
+
+  $('btnEditParty').addEventListener('click', () => {
+    closeModal('partyProfileModal');
+    openEditPartyModal();
+  });
 
   $('btnDeleteParty').addEventListener('click', () => {
+    closeModal('partyProfileModal');
     const p = state.parties.find(x => x.id === activePartyId);
     if (!p) return;
     openConfirm(
@@ -4823,6 +5340,8 @@
       `"${p.name}" और इसके सभी लेन-देन हमेशा के लिए हट जाएंगे।`,
       () => {
         lastDeletedPartyId = activePartyId;
+        deletedPartyIds.add(activePartyId);
+        pendingPartyIds.delete(activePartyId);
         state.parties = state.parties.filter(x => x.id !== activePartyId);
         state.txns = state.txns.filter(t => t.partyId !== activePartyId);
         saveState();
@@ -4858,7 +5377,214 @@
     showToast('WhatsApp रिमाइंडर खुल रहा है');
   });
 
-  $('btnPrintParty').addEventListener('click', () => window.print());
+  // PARTY REPORT VIEW LOGIC
+  let partyReportOpen = false;
+  let prStart = '';
+  let prEnd = '';
+  let prSearch = '';
+  let prType = 'all';
+
+  function fmtReportMoney(n) {
+    const abs = Math.abs(Number(n) || 0);
+    return '₹ ' + abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  function fmtReportDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso || '').slice(0, 10);
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const yr = String(d.getFullYear()).slice(-2);
+    return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${yr}`;
+  }
+
+  function fmtDateInputShort(val) {
+    if (!val) return '';
+    const parts = val.split('-');
+    if (parts.length !== 3) return val;
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const yr = parts[0].slice(-2);
+    return `${parts[2]} ${months[mIdx] || parts[1]} ${yr}`;
+  }
+
+  function getActivePartyDisplayName(p) {
+    const rm = state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' };
+    return isCounterpartyView(p) ? (p.ownerName || (p.ownerPhone === '9546192159' ? rm.r1 : p.ownerPhone)) : p.name;
+  }
+
+  function getFilteredReportData(p) {
+    const asc = state.txns
+      .filter(t => t.partyId === p.id)
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    let running = 0;
+    const withRun = asc.map(t => {
+      const effType = effectiveTxnType(t.type, p);
+      running += (t.type === 'gave' ? 1 : -1) * (Number(t.amount) || 0);
+      running = Math.round(running * 100) / 100;
+      const effRun = viewBalance(running, p);
+      return { ...t, effType, effRun };
+    });
+
+    const startMs = prStart ? new Date(prStart + 'T00:00:00').getTime() : null;
+    const endMs = prEnd ? new Date(prEnd + 'T23:59:59.999').getTime() : null;
+    const q = prSearch.trim().toLowerCase();
+
+    const filtered = withRun.filter(t => {
+      const ts = new Date(t.date).getTime();
+      if (startMs !== null && !isNaN(ts) && ts < startMs) return false;
+      if (endMs !== null && !isNaN(ts) && ts > endMs) return false;
+      if (prType !== 'all' && t.effType !== prType) return false;
+      if (q) {
+        const hay = `${t.note || ''} ${t.amount || ''} ${fmtReportDate(t.date)} ${t.date || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).reverse();
+
+    let totalGave = 0, totalGot = 0;
+    for (const t of filtered) {
+      if (t.effType === 'gave') totalGave += Number(t.amount) || 0;
+      else totalGot += Number(t.amount) || 0;
+    }
+    totalGave = Math.round(totalGave * 100) / 100;
+    totalGot = Math.round(totalGot * 100) / 100;
+    const net = Math.round((totalGave - totalGot) * 100) / 100;
+    return { filtered, totalGave, totalGot, net };
+  }
+
+  function renderPartyReport() {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) { closePartyReport(); return; }
+    const dName = getActivePartyDisplayName(p);
+    $('prTitle').textContent = `Report of ${dName}`;
+    $('prStartLabel').textContent = prStart ? fmtDateInputShort(prStart) : 'START DATE';
+    $('prEndLabel').textContent = prEnd ? fmtDateInputShort(prEnd) : 'END DATE';
+    if ($('btnPrResetDates')) {
+      $('btnPrResetDates').classList.toggle('show', Boolean(prStart || prEnd));
+    }
+
+    const { filtered, totalGave, totalGot, net } = getFilteredReportData(p);
+    const netEl = $('prNetBalance');
+    netEl.textContent = fmtReportMoney(net);
+    netEl.style.color = net > 0 ? 'var(--got)' : (net < 0 ? 'var(--gave)' : 'var(--text-muted)');
+
+    $('prTotalCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'Entry' : 'Entries'}`;
+    $('prTotalGave').textContent = fmtReportMoney(totalGave);
+    $('prTotalGot').textContent = fmtReportMoney(totalGot);
+
+    const rangeTxt = (prStart || prEnd)
+      ? `अवधि: ${prStart ? fmtDateInputShort(prStart) : 'शुरू से'} - ${prEnd ? fmtDateInputShort(prEnd) : 'आज तक'}`
+      : 'अवधि: सभी लेन-देन';
+    $('prPrintMeta').textContent = `${rangeTxt} | प्रिंट दिनांक: ${fmtReportDate(new Date().toISOString())}`;
+
+    const listEl = $('prEntriesList');
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty" style="padding:36px 20px;">
+        <div class="empty-icon">📄</div>
+        <div style="font-weight:700;margin-bottom:4px;">कोई एंट्री नहीं मिली</div>
+        <div style="font-size:13px;">तारीख या खोज फ़िल्टर बदलकर देखें।</div>
+      </div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(t => {
+      const noteTxt = t.note ? t.note : (t.effType === 'gave' ? 'You gave' : 'You got');
+      return `<div class="pr-row">
+        <div class="pr-row-info">
+          <div class="pr-row-date">${esc(fmtReportDate(t.date))}</div>
+          <div class="pr-row-bal">Bal. ${esc(fmtReportMoney(t.effRun))}</div>
+          <div class="pr-row-note">${esc(noteTxt)}</div>
+        </div>
+        <div class="pr-row-gave">${t.effType === 'gave' ? esc(fmtReportMoney(t.amount)) : ''}</div>
+        <div class="pr-row-got">${t.effType === 'got' ? esc(fmtReportMoney(t.amount)) : ''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function openPartyReport() {
+    if (!activePartyId) return;
+    prStart = '';
+    prEnd = '';
+    prSearch = '';
+    prType = 'all';
+    $('prStartDate').value = '';
+    $('prEndDate').value = '';
+    $('prSearchInput').value = '';
+    $('prTypeFilter').value = 'all';
+    partyReportOpen = true;
+    $('detailView').classList.remove('active');
+    $('detailBottomBar').classList.remove('active');
+    $('partyReportView').classList.add('active');
+    $('prBottomBar').classList.add('active');
+    renderPartyReport();
+    window.scrollTo(0, 0);
+  }
+
+  function closePartyReport() {
+    partyReportOpen = false;
+    $('partyReportView').classList.remove('active');
+    $('prBottomBar').classList.remove('active');
+    if (activePartyId) {
+      $('detailView').classList.add('active');
+      $('detailBottomBar').classList.add('active');
+    } else {
+      $('homeView').classList.remove('hidden');
+    }
+    window.scrollTo(0, 0);
+  }
+
+  $('btnPrintParty').addEventListener('click', openPartyReport);
+  $('btnClosePartyReport').addEventListener('click', closePartyReport);
+  $('prStartDate').addEventListener('change', e => { prStart = e.target.value; renderPartyReport(); });
+  $('prEndDate').addEventListener('change', e => { prEnd = e.target.value; renderPartyReport(); });
+  $('btnPrResetDates').addEventListener('click', () => {
+    prStart = '';
+    prEnd = '';
+    $('prStartDate').value = '';
+    $('prEndDate').value = '';
+    renderPartyReport();
+  });
+  $('prSearchInput').addEventListener('input', e => { prSearch = e.target.value; renderPartyReport(); });
+  $('prTypeFilter').addEventListener('change', e => { prType = e.target.value; renderPartyReport(); });
+  $('btnPrDownload').addEventListener('click', () => window.print());
+  $('btnPrShare').addEventListener('click', async () => {
+    const p = state.parties.find(x => x.id === activePartyId);
+    if (!p) return;
+    const dName = getActivePartyDisplayName(p);
+    const { filtered, totalGave, totalGot, net } = getFilteredReportData(p);
+    const rangeLine = (prStart || prEnd)
+      ? `Period: ${prStart ? fmtDateInputShort(prStart) : 'Start'} - ${prEnd ? fmtDateInputShort(prEnd) : 'Today'}`
+      : 'Period: All Entries';
+    const lines = [
+      `Report of ${dName}`,
+      rangeLine,
+      `Net Balance: ${fmtReportMoney(net)}`,
+      `Total Entries: ${filtered.length}`,
+      `You Gave: ${fmtReportMoney(totalGave)} | You Got: ${fmtReportMoney(totalGot)}`,
+      ''
+    ];
+    filtered.slice(0, 15).forEach(t => {
+      const sign = t.effType === 'gave' ? 'Gave' : 'Got';
+      lines.push(`${fmtReportDate(t.date)} | ${sign} ${fmtReportMoney(t.amount)}${t.note ? ' - ' + t.note : ''}`);
+    });
+    if (filtered.length > 15) lines.push(`...and ${filtered.length - 15} more entries`);
+    const shareText = lines.join('\n');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Report of ${dName}`, text: shareText });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const cleanPhone = (isCounterpartyView(p) ? (p.ownerPhone || '') : (p.phone || '')).replace(/\D/g, '');
+    const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+    const url = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(shareText)}`
+      : `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    window.open(url, '_blank', 'noopener');
+    showToast('रिपोर्ट शेयर खुल रहा है');
+  });
   $('btnPrintReport').addEventListener('click', () => window.print());
   $('btnExportCSV').addEventListener('click', exportCSV);
   $('repFilter').addEventListener('change', renderReports);
@@ -4885,6 +5611,7 @@
         p.phone = phone;
         p.address = address;
         p.type = currentPartyType;
+        pendingPartyIds.add(p.id);
       }
       saveState();
       closeModal('partyModal');
@@ -4894,6 +5621,7 @@
       const _me = getActiveUserObj();
       const newP = { id: uid('p'), type: currentPartyType, name, phone: normPhone(phone) || phone, ownerPhone: normPhone(_me.phone), ownerName: _me.name, address };
       state.parties.unshift(newP);
+      pendingPartyIds.add(newP.id);
       currentTab = currentPartyType;
       saveState();
       closeModal('partyModal');
@@ -4936,6 +5664,7 @@
           t.note = note;
           t.date = date;
           t.photo = currentTxnPhoto || '';
+          pendingTxnIds.add(t.id);
           saveState();
           closeModal('txnModal');
           renderDetail();
@@ -4949,8 +5678,10 @@
         return;
       }
     } else {
+      const _newTxnId = uid('t');
+      pendingTxnIds.add(_newTxnId);
       state.txns.push({
-        id: uid('t'),
+        id: _newTxnId,
         partyId: activePartyId,
         type: (function(){ const _pt = state.parties.find(x => x.id === activePartyId); return (_pt && isCounterpartyView(_pt)) ? (currentTxnType === 'gave' ? 'got' : 'gave') : currentTxnType; })(),
         amount: Math.round(amount * 100) / 100,
@@ -4970,7 +5701,11 @@
     saveState();
     closeModal('txnModal');
     renderDetail();
-    if (_wasNew && state.autoSMS !== false) {
+    const _targetPartyObj = state.parties.find(x => x.id === _targetPartyId);
+    const _partyAutoSms = _targetPartyObj && typeof _targetPartyObj.autoSMS === 'boolean'
+      ? _targetPartyObj.autoSMS
+      : (state.autoSMS !== false);
+    if (_wasNew && _partyAutoSms) {
       openReceiptModal(_targetPartyId, _savedType, _savedAmt, _savedNote);
     }
   });
@@ -4987,6 +5722,8 @@
       const _pDel = tObj ? state.parties.find(x => x.id === tObj.partyId) : null;
       openConfirm('लेन-देन हटाएं?', 'क्या आप यह एंट्री हटाना चाहते हैं?', () => {
         lastDeletedTxnId = idToDel;
+        deletedTxnIds.add(idToDel);
+        pendingTxnIds.delete(idToDel);
         state.txns = state.txns.filter(t => t.id !== idToDel);
         saveState();
         renderDetail();
@@ -5173,6 +5910,7 @@
   });
 
   $('btnExportJSON').addEventListener('click', exportJSON);
+  if ($('btnExportJSONLite')) $('btnExportJSONLite').addEventListener('click', exportJSONLite);
   $('btnImportTrigger').addEventListener('click', () => $('importFileInput').click());
   $('importFileInput').addEventListener('change', e => {
     const file = e.target.files[0];
@@ -5487,7 +6225,25 @@
         if (isNaN(d.getTime())) return key;
         return d.toLocaleDateString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric' });
       };
+      const HI_MONTHS = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+      const getMonthKeyAndLabel = (dStr) => {
+        if (!dStr) return { key: 'unknown', label: 'बिना तारीख' };
+        const keyPart = String(dStr).slice(0, 7);
+        const parts = keyPart.split('-');
+        if (parts.length !== 2) return { key: keyPart, label: keyPart };
+        const mIdx = parseInt(parts[1], 10) - 1;
+        const yr = parts[0];
+        if (mIdx >= 0 && mIdx < 12) return { key: keyPart, label: `${HI_MONTHS[mIdx]} ${yr}` };
+        return { key: keyPart, label: keyPart };
+      };
+      let lastMonthKey = '';
       const rowsHtml = filtered.map(r => {
+        const mInfo = getMonthKeyAndLabel(r.date);
+        let monthDivider = '';
+        if (mInfo.key !== lastMonthKey) {
+          lastMonthKey = mInfo.key;
+          monthDivider = `<div class="ration-month-divider"><span>${esc(mInfo.label)}</span></div>`;
+        }
         const colsHtml = members.map((m, idx) => {
           const color = MEMBER_COLORS[idx % MEMBER_COLORS.length];
           if (r.who === m.id) {
@@ -5503,7 +6259,7 @@
           return `<div style="height:100%;padding:10px 8px;"></div>`;
         }).join('');
         const noteLine = r.note ? `<div class="txn-note">${esc(r.note)}</div>` : '';
-        return `<div class="ration-entry txn-row" data-ration-id="${esc(r.id)}" style="grid-template-columns:${gridCols};padding:0;border-bottom:1px solid var(--border);align-items:stretch;">
+        return `${monthDivider}<div class="ration-entry txn-row" data-ration-id="${esc(r.id)}" style="grid-template-columns:${gridCols};padding:0;border-bottom:1px solid var(--border);align-items:stretch;">
           <div class="txn-info" style="padding:10px 12px;">
             <div class="txn-date">${esc(fmtShortDate(r.date))}</div>
             <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
@@ -5574,19 +6330,7 @@
       chip.classList.add('active');
       $('rationItemInput').value = chip.dataset.item;
       $('rationUnitInput').value = chip.dataset.unit;
-      selectedQuickRate = Number(chip.dataset.rate) || 0;
-      const qty = parseFloat($('rationQtyInput').value);
-      if (qty > 0 && selectedQuickRate > 0) {
-        $('rationPriceInput').value = Math.round(qty * selectedQuickRate);
-      }
     });
-  });
-
-  $('rationQtyInput').addEventListener('input', () => {
-    const qty = parseFloat($('rationQtyInput').value);
-    if (qty > 0 && selectedQuickRate > 0 && !editingRationId) {
-      $('rationPriceInput').value = Math.round(qty * selectedQuickRate);
-    }
   });
 
   $('rationForm').addEventListener('submit', e => {
@@ -5628,8 +6372,9 @@
         return;
       }
     } else {
+      const _newRId = uid('rn');
       _rList.push({
-        id: uid('rn'),
+        id: _newRId,
         who: currentRationWho,
         item,
         qty: Math.round(qty * 100) / 100,
@@ -5639,6 +6384,7 @@
         date,
         createdAt: Date.now()
       });
+      if (typeof pendingRationIds !== 'undefined') pendingRationIds.add(_newRId);
       setRationItems(_rList);
       showToast('सामान जुड़ गया और हिसाब अपडेट हो गया');
     }
@@ -5656,6 +6402,9 @@
       const _wasOldRDel = isOlderThan12Hours(rObj);
       const _rDelItem = rObj ? `${rObj.item} (${fmtQty(rObj.qty, rObj.unit)}, ${fmtMoney(rObj.price)})` : '';
       openConfirm('राशन एंट्री हटाएं?', 'क्या आप यह सामान एंट्री हटाना चाहते हैं?', () => {
+        lastDeletedRationId = idDel;
+        deletedRationIds.add(idDel);
+        if (typeof pendingRationIds !== 'undefined') pendingRationIds.delete(idDel);
         setRationItems(getRationItems().filter(x => x.id !== idDel));
         saveState();
         renderRation();
@@ -5799,9 +6548,67 @@
   let syncCfg = loadSyncCfg();
   let syncTimer = null;
   let isSyncing = false;
+  let isPushing = false;
+  let needsRepush = false;
   let lastLocalUpdatedAt = 0;
   let lastDeletedPartyId = '';
   let lastDeletedTxnId = '';
+  let lastDeletedRationId = '';
+  const PENDING_SYNC_KEY = 'mera_khata_pending_sync_v1';
+  const pendingRationIds = new Set();
+  const pendingPartyIds = new Set();
+  const pendingTxnIds = new Set();
+  const deletedPartyIds = new Set();
+  const deletedTxnIds = new Set();
+  const deletedRationIds = new Set();
+
+  function loadPendingSyncSets() {
+    try {
+      const raw = localStorage.getItem(PENDING_SYNC_KEY);
+      if (!raw) return;
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      (o.pr || []).forEach(id => pendingRationIds.add(id));
+      (o.pp || []).forEach(id => pendingPartyIds.add(id));
+      (o.pt || []).forEach(id => pendingTxnIds.add(id));
+      (o.dr || []).forEach(id => deletedRationIds.add(id));
+      (o.dp || []).forEach(id => deletedPartyIds.add(id));
+      (o.dt || []).forEach(id => deletedTxnIds.add(id));
+    } catch (e) {}
+  }
+
+  function savePendingSyncSets() {
+    try {
+      localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify({
+        pr: Array.from(pendingRationIds),
+        pp: Array.from(pendingPartyIds),
+        pt: Array.from(pendingTxnIds),
+        dr: Array.from(deletedRationIds),
+        dp: Array.from(deletedPartyIds),
+        dt: Array.from(deletedTxnIds)
+      }));
+    } catch (e) {}
+  }
+
+  function getPendingSyncCount() {
+    return pendingRationIds.size + pendingPartyIds.size + pendingTxnIds.size
+      + deletedRationIds.size + deletedPartyIds.size + deletedTxnIds.size;
+  }
+
+  function updatePendingSyncBadge(justSynced = false) {
+    const cnt = getPendingSyncCount();
+    const offline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    if (cnt > 0) {
+      const prefix = offline ? 'ऑफलाइन • ' : '';
+      setSyncUI(`${prefix}${cnt} सिंक बाकी`, `स्थिति: ${prefix}${cnt} बदलाव सिंक होने बाकी हैं`);
+    } else if (offline) {
+      setSyncUI('ऑफलाइन मोड', 'स्थिति: इंटरनेट बंद है (ऑफलाइन मोड)');
+    } else if (justSynced) {
+      setSyncUI('सिंक हो गया ✓', 'स्थिति: डेटा लाइव सिंक हो गया ✓');
+    }
+  }
+
+  loadPendingSyncSets();
 
   function loadSyncCfg() {
     try {
@@ -5859,33 +6666,73 @@
     return Array.from(map.values());
   }
 
+  function mergeRationArrays(localArr, remoteArr, deletedId) {
+    const map = new Map();
+    if (Array.isArray(remoteArr)) {
+      for (const item of remoteArr) {
+        if (item && item.id && item.id !== deletedId) map.set(String(item.id), item);
+      }
+    }
+    if (Array.isArray(localArr)) {
+      for (const item of localArr) {
+        if (item && item.id && item.id !== deletedId) map.set(String(item.id), item);
+      }
+    }
+    return Array.from(map.values());
+  }
+
   async function pushToCloud() {
     const ep = getSyncEndpoint();
     if (!ep) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      updatePendingSyncBadge(false);
+      return;
+    }
+    if (isPushing) {
+      needsRepush = true;
+      return;
+    }
+    isPushing = true;
+    const pushedPendingRation = Array.from(pendingRationIds);
+    const pushedPendingParties = Array.from(pendingPartyIds);
+    const pushedPendingTxns = Array.from(pendingTxnIds);
+    const mergeByIdSafe = (localArr, remoteArr, pendingSet, deletedSet) => {
+      const map = new Map();
+      if (Array.isArray(remoteArr)) {
+        for (const item of remoteArr) {
+          if (item && item.id && !deletedSet.has(String(item.id))) {
+            map.set(String(item.id), item);
+          }
+        }
+      }
+      if (Array.isArray(localArr)) {
+        for (const item of localArr) {
+          if (!item || !item.id) continue;
+          const sid = String(item.id);
+          if (deletedSet.has(sid)) continue;
+          if (!map.has(sid) || pendingSet.has(sid)) {
+            map.set(sid, item);
+          }
+        }
+      }
+      return Array.from(map.values());
+    };
     try {
-      // Safe merge with latest remote snapshot so adding from multiple phones never wipes each other's accounts/entries!
+      // Safe merge with latest remote snapshot so adding/editing from multiple phones never wipes each other's data!
       try {
         const gRes = await fetch(ep, { cache: 'no-store' });
         if (gRes.ok) {
           const remote = await gRes.json();
           if (remote && typeof remote === 'object') {
             state.users = mergeByKey(ensureUsers(), remote.users, 'phone');
-            // Only merge parties/txns that we don't already have locally (keeps intentional local deletes intact if we deleted them)
             if (Array.isArray(remote.parties)) {
-              const localIds = new Set(state.parties.map(x => x.id));
-              for (const rp of remote.parties) {
-                if (rp && rp.id && !localIds.has(rp.id) && rp.id !== lastDeletedPartyId) {
-                  state.parties.push(rp);
-                }
-              }
+              state.parties = mergeByIdSafe(state.parties, remote.parties, pendingPartyIds, deletedPartyIds);
             }
             if (Array.isArray(remote.txns)) {
-              const localTids = new Set(state.txns.map(x => x.id));
-              for (const rt of remote.txns) {
-                if (rt && rt.id && !localTids.has(rt.id) && rt.id !== lastDeletedTxnId) {
-                  state.txns.push(rt);
-                }
-              }
+              state.txns = mergeByIdSafe(state.txns, remote.txns, pendingTxnIds, deletedTxnIds);
+            }
+            if (Array.isArray(remote.ration)) {
+              state.ration = mergeByIdSafe(state.ration, remote.ration, pendingRationIds, deletedRationIds);
             }
             if (remote.rationSpaces && typeof remote.rationSpaces === 'object') {
               if (!state.rationSpaces || typeof state.rationSpaces !== 'object') state.rationSpaces = {};
@@ -5893,6 +6740,13 @@
               for (const k of Object.keys(remote.rationSpaces)) {
                 if (k !== myKey && !state.rationSpaces[k]) {
                   state.rationSpaces[k] = remote.rationSpaces[k];
+                } else if (state.rationSpaces[k] && Array.isArray(remote.rationSpaces[k].items)) {
+                  state.rationSpaces[k].items = mergeByIdSafe(
+                    state.rationSpaces[k].items,
+                    remote.rationSpaces[k].items,
+                    pendingRationIds,
+                    deletedRationIds
+                  );
                 }
               }
             }
@@ -5902,6 +6756,7 @@
 
       state.updatedAt = Date.now();
       lastLocalUpdatedAt = state.updatedAt;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       const payload = {
         shopName: state.shopName,
         roommates: state.roommates,
@@ -5920,15 +6775,43 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       lastDeletedPartyId = '';
       lastDeletedTxnId = '';
-      setSyncUI('सिंक हो गया ✓', 'स्थिति: डेटा लाइव सिंक हो गया ✓');
+      lastDeletedRationId = '';
+      deletedPartyIds.clear();
+      deletedTxnIds.clear();
+      deletedRationIds.clear();
+      for (const pid of pushedPendingRation) pendingRationIds.delete(pid);
+      for (const pid of pushedPendingParties) pendingPartyIds.delete(pid);
+      for (const tid of pushedPendingTxns) pendingTxnIds.delete(tid);
+      savePendingSyncSets();
+      if (getPendingSyncCount() > 0) {
+        updatePendingSyncBadge(false);
+      } else {
+        updatePendingSyncBadge(true);
+      }
     } catch (e) {
-      setSyncUI('सिंक में दिक्कत • इंटरनेट जांचें', 'स्थिति: कनेक्ट नहीं हुआ — इंटरनेट जांचें');
+      savePendingSyncSets();
+      const _pc = getPendingSyncCount();
+      if (_pc > 0) {
+        updatePendingSyncBadge(false);
+      } else {
+        setSyncUI('सिंक में दिक्कत • इंटरनेट जांचें', 'स्थिति: कनेक्ट नहीं हुआ — इंटरनेट जांचें');
+      }
+    } finally {
+      isPushing = false;
+      if (needsRepush) {
+        needsRepush = false;
+        pushToCloud();
+      }
     }
   }
 
     async function pullFromCloud(silent = true) {
     const ep = getSyncEndpoint();
-    if (!ep || isSyncing) return;
+    if (!ep || isSyncing || isPushing || needsRepush) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      updatePendingSyncBadge(false);
+      return;
+    }
     isSyncing = true;
     try {
       const res = await fetch(ep, { cache: 'no-store' });
@@ -5943,10 +6826,39 @@
           const _hadLocalState = lTime > 0;
           if (remote.shopName) state.shopName = remote.shopName;
           if (remote.roommates) state.roommates = remote.roommates;
-          if (Array.isArray(remote.ration)) state.ration = remote.ration;
-          if (remote.rationSpaces && typeof remote.rationSpaces === 'object') state.rationSpaces = remote.rationSpaces;
-          if (Array.isArray(remote.parties)) state.parties = remote.parties;
-          if (Array.isArray(remote.txns)) state.txns = remote.txns;
+          const _localPendingItems = pendingRationIds.size > 0
+            ? (getRationItems() || []).filter(x => x && pendingRationIds.has(x.id))
+            : [];
+          if (Array.isArray(remote.ration)) {
+            state.ration = _localPendingItems.length
+              ? mergeRationArrays(_localPendingItems, remote.ration, lastDeletedRationId)
+              : remote.ration;
+          }
+          if (remote.rationSpaces && typeof remote.rationSpaces === 'object') {
+            state.rationSpaces = remote.rationSpaces;
+            if (_localPendingItems.length) {
+              const _mk = getCurrentRationSpaceKey();
+              if (state.rationSpaces[_mk] && Array.isArray(state.rationSpaces[_mk].items)) {
+                state.rationSpaces[_mk].items = mergeRationArrays(
+                  _localPendingItems,
+                  state.rationSpaces[_mk].items,
+                  lastDeletedRationId
+                );
+              }
+            }
+          }
+          if (Array.isArray(remote.parties)) {
+            const _pendP = state.parties.filter(x => x && pendingPartyIds.has(x.id));
+            const _pMap = new Map(remote.parties.filter(x => x && x.id && !deletedPartyIds.has(x.id)).map(x => [x.id, x]));
+            for (const lp of _pendP) _pMap.set(lp.id, lp);
+            state.parties = Array.from(_pMap.values());
+          }
+          if (Array.isArray(remote.txns)) {
+            const _pendT = state.txns.filter(x => x && pendingTxnIds.has(x.id));
+            const _tMap = new Map(remote.txns.filter(x => x && x.id && !deletedTxnIds.has(x.id)).map(x => [x.id, x]));
+            for (const lt of _pendT) _tMap.set(lt.id, lt);
+            state.txns = Array.from(_tMap.values());
+          }
           if (Array.isArray(remote.users)) state.users = remote.users;
           state.updatedAt = rTime;
           if (_hadLocalState && rTime !== lastLocalUpdatedAt) {
@@ -5965,9 +6877,18 @@
         await pushToCloud();
         if (!silent) showToast('पहला डेटा क्लाउड में सेव हो गया');
       }
-      setSyncUI('ऑटो लाइव सिंक चालू', 'स्थिति: डेटाबेस से जुड़ा हुआ है ✓');
+      if (getPendingSyncCount() > 0) {
+        updatePendingSyncBadge(false);
+        await pushToCloud();
+      } else {
+        setSyncUI('ऑटो लाइव सिंक चालू', 'स्थिति: डेटाबेस से जुड़ा हुआ है ✓');
+      }
     } catch (e) {
-      setSyncUI('ऑफलाइन / सिंक में समस्या', 'स्थिति: कनेक्ट नहीं हुआ — URL व Firebase Rules जांचें');
+      if (getPendingSyncCount() > 0) {
+        updatePendingSyncBadge(false);
+      } else {
+        setSyncUI('ऑफलाइन / सिंक में समस्या', 'स्थिति: कनेक्ट नहीं हुआ — URL व Firebase Rules जांचें');
+      }
       if (!silent) showToast('सिंक नहीं हो पाया, URL व इंटरनेट जांचें');
     } finally {
       isSyncing = false;
@@ -5990,13 +6911,31 @@
     }
   }
 
+  window.addEventListener('online', () => {
+    if (getSyncEndpoint()) {
+      if (getPendingSyncCount() > 0) pushToCloud();
+      else pullFromCloud(true);
+    }
+  });
+  window.addEventListener('offline', () => {
+    updatePendingSyncBadge(false);
+  });
+
   // Wrap saveState so local edits automatically sync to cloud
   const _origSaveState = saveState;
   saveState = function() {
     state.updatedAt = Date.now();
     _origSaveState();
+    savePendingSyncSets();
+    if (getPendingSyncCount() > 0) {
+      updatePendingSyncBadge(false);
+    }
     if (getSyncEndpoint()) {
-      pushToCloud();
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        updatePendingSyncBadge(false);
+      } else {
+        pushToCloud();
+      }
     }
   };
 
@@ -6126,6 +7065,7 @@
 
   function updateActiveUserUI() {
     const u = getActiveUserObj();
+    if ($('shopTitle')) $('shopTitle').textContent = (u && u.name) ? u.name : 'Mera Khata';
     const badge = $('activeUserBadge');
     if (badge) badge.textContent = (u.name || '').split(' ')[0] || 'लॉगिन';
     if (typeof applyPrivacyUI === 'function') applyPrivacyUI();
@@ -6162,7 +7102,7 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxSide = 800;
+        const maxSide = 640;
         let w = img.width, h = img.height;
         if (w > maxSide || h > maxSide) {
           if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
@@ -6173,7 +7113,15 @@
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
-        callback(canvas.toDataURL('image/jpeg', 0.65));
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+        const approxKB = Math.round((dataUrl.length * 0.75) / 1024);
+        const totalPhotoBytes = (state.txns || []).reduce((s, t) => s + ((t && t.photo) ? t.photo.length : 0), 0);
+        if (totalPhotoBytes > 1500000) {
+          showToast('⚠️ ज़्यादा फोटो से सिंक धीमा हो सकता है (' + approxKB + ' KB फोटो जुड़ी)');
+        } else if (approxKB > 120) {
+          showToast('फोटो जुड़ी (' + approxKB + ' KB — कंप्रेस की गई)');
+        }
+        callback(dataUrl);
       };
       img.onerror = () => showToast('फोटो पढ़ने में दिक्कत आई');
       img.src = reader.result;
@@ -6225,15 +7173,7 @@
     openModal('receiptModal');
   }
 
-  $('chkAutoSMS').addEventListener('change', e => {
-    state.autoSMS = e.target.checked;
-    saveState();
-    showToast(state.autoSMS ? 'ऑटो SMS विकल्प चालू' : 'ऑटो SMS विकल्प बंद');
-  });
 
-  $('btnSettings').addEventListener('click', () => {
-    $('chkAutoSMS').checked = state.autoSMS !== false;
-  });
 
   function isRoomMember() {
     const me = getActivePhone();
@@ -6446,7 +7386,7 @@
   }
 
   function closeTopOpenModal() {
-    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
+    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'partyProfileModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
     for (const id of ids) {
       const el = $(id);
       if (el && el.classList.contains('open')) {
@@ -6475,6 +7415,12 @@
     }
     // 1. If any modal is open, close it and stay in app
     if (closeTopOpenModal()) {
+      pushBackGuard();
+      return;
+    }
+    // 1.5 If inside Party Report view, return to Customer Detail view
+    if (partyReportOpen) {
+      closePartyReport();
       pushBackGuard();
       return;
     }
@@ -6939,12 +7885,15 @@ ${APP_SHARE_URL}`;
         address: `${pdfSourceLabel} PDF Import (${pdfParsedRows.length} entries)`
       };
       state.parties.unshift(newParty);
+      pendingPartyIds.add(newParty.id);
       const baseTs = Date.now();
       for (let i = 0; i < pdfParsedRows.length; i++) {
         const r = pdfParsedRows[i];
         const effType = pdfReverseDir ? (r.type === 'gave' ? 'got' : 'gave') : r.type;
+        const _pdfTid = uid('t');
+        pendingTxnIds.add(_pdfTid);
         state.txns.push({
-          id: uid('t'),
+          id: _pdfTid,
           partyId: newParty.id,
           type: effType,
           amount: r.amount,
@@ -6967,6 +7916,7 @@ ${APP_SHARE_URL}`;
   updateSyncSettingsUI();
   renderHome();
   startSyncLoop();
+  if (getPendingSyncCount() > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) updatePendingSyncBadge(false);
   applyPrivacyUI();
   enforceLoginModal();
   // Disabled old startup PIN overlay so website opens directly to account / mobile login
