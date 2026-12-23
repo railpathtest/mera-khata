@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#0a7e4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="मेरा खाता">
+<meta name="apple-mobile-web-app-title" content="Mera Khata">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>मेरा खाता - डिजिटल उधार बही</title>
+<title>Mera Khata</title>
 <style>
   :root {
     --bg: #f3f5f8;
@@ -1055,7 +1055,7 @@
         <div class="brand" id="btnSwitchUser" style="cursor:pointer;flex:1;" title="खाता बदलें / लॉगिन करें">
           <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
           <div class="brand-text">
-            <div class="brand-title" id="shopTitle">मेरा खाता</div>
+            <div class="brand-title" id="shopTitle">Mera Khata</div>
             <div class="brand-sub" id="syncStatusSub">डिजिटल उधार बही • ऑफलाइन मोड</div>
           </div>
         </div>
@@ -1099,8 +1099,8 @@
         <div class="section-title">
           <span>सामान के हिसाब से तुलना</span>
         </div>
-        <div style="overflow-x:auto;">
-          <table class="ration-table">
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table class="ration-table" style="min-width:max-content;white-space:nowrap;">
             <thead id="rationCompareHead"></thead>
             <tbody id="rationCompareBody"></tbody>
           </table>
@@ -1112,7 +1112,7 @@
           <span>सामान लाने की एंट्री</span>
           <div style="display:flex;gap:4px;flex-wrap:wrap;" id="rationFilterRow"></div>
         </div>
-        <div id="rationEntriesList"></div>
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;"><div id="rationEntriesList" style="min-width:max-content;"></div></div>
       </div>
     </div>
 
@@ -1164,7 +1164,7 @@
     <!-- Reports Tab Content -->
     <div id="reportsSection" style="display:none;">
       <div class="print-only">
-        <h2 style="margin:0;" id="printReportShop">मेरा खाता</h2>
+        <h2 style="margin:0;" id="printReportShop">Mera Khata</h2>
         <div style="font-size:12px;" id="printReportDate"></div>
       </div>
       <div class="section-card">
@@ -1250,7 +1250,7 @@
     </header>
 
     <div class="print-only" style="padding:12px 14px 0;">
-      <h2 style="margin:0;" id="printPartyShop">मेरा खाता</h2>
+      <h2 style="margin:0;" id="printPartyShop">Mera Khata</h2>
       <div id="printPartyInfo" style="font-size:13px;margin-top:4px;"></div>
     </div>
 
@@ -1386,7 +1386,7 @@
     <div class="field" style="display:none;">
       <label for="shopNameInput">आपकी दुकान / बिजनेस का नाम</label>
       <div style="display:flex;gap:8px;">
-        <input type="text" id="shopNameInput" class="input" placeholder="मेरा खाता">
+        <input type="text" id="shopNameInput" class="input" placeholder="Mera Khata">
         <button type="button" class="btn-primary" id="btnSaveShop">सेव</button>
       </div>
     </div>
@@ -1496,7 +1496,7 @@
 <!-- PIN LOCK OVERLAY -->
 <div class="pin-overlay" id="pinOverlay">
   <div class="pin-title" id="pinOverlayTitle">PIN दर्ज करें</div>
-  <div class="pin-sub" id="pinOverlaySub">मेरा खाता खोलने के लिए 4-अंकों का PIN डालें</div>
+  <div class="pin-sub" id="pinOverlaySub">Mera Khata खोलने के लिए 4-अंकों का PIN डालें</div>
   <div class="pin-dots" id="pinDots">
     <div class="pin-dot"></div>
     <div class="pin-dot"></div>
@@ -4084,10 +4084,10 @@
 
   function renderHome() {
     const _curUser = getActiveUserObj();
-    $('shopTitle').textContent = _curUser.name || 'मेरा खाता';
+    $('shopTitle').textContent = _curUser.name || 'Mera Khata';
     updateActiveUserUI();
-    $('printReportShop').textContent = state.shopName || 'मेरा खाता';
-    $('printPartyShop').textContent = state.shopName || 'मेरा खाता';
+    $('printReportShop').textContent = state.shopName || 'Mera Khata';
+    $('printPartyShop').textContent = state.shopName || 'Mera Khata';
     $('printReportDate').textContent = 'रिपोर्ट दिनांक: ' + fmtDate(new Date().toISOString());
 
     // Tab active state
@@ -4283,7 +4283,7 @@
     const detDisplayName = isCounterpartyView(p) ? (p.ownerName || (p.ownerPhone === '9546192159' ? _rm3.r1 : p.ownerPhone)) : p.name;
     $('detName').textContent = detDisplayName;
     $('detPhone').textContent = isCounterpartyView(p) ? (p.ownerPhone || '9546192159') : ((p.phone || 'नंबर नहीं जुड़ा') + (p.address ? ' • ' + p.address : ''));
-    $('printPartyShop').textContent = state.shopName || 'मेरा खाता';
+    $('printPartyShop').textContent = state.shopName || 'Mera Khata';
 
     const st = getPartyStats(p.id);
     const vBal = viewBalance(st.balance, p);
@@ -4440,7 +4440,7 @@
     pinFirstTry = '';
     $('pinErr').textContent = '';
     if (mode === 'unlock') {
-      $('pinOverlayTitle').textContent = state.shopName || 'मेरा खाता';
+      $('pinOverlayTitle').textContent = state.shopName || 'Mera Khata';
       $('pinOverlaySub').textContent = 'खोलने के लिए 4-अंकों का PIN डालें';
       document.querySelector('.pin-key[data-k="cancel"]').style.visibility = 'hidden';
     } else {
@@ -4549,6 +4549,55 @@
     });
   });
 
+  // Left-Right Swipe to switch main tabs: रूम राशन <-> ग्राहक <-> रिपोर्ट
+  (function enableTabSwipe() {
+    const TAB_ORDER = ['ration', 'customer', 'reports'];
+    let startX = 0, startY = 0, skipSwipe = false;
+
+    function isInsideHorizontalScroller(target) {
+      let el = target;
+      while (el && el !== document.body) {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return true;
+        try {
+          const st = window.getComputedStyle(el);
+          if ((st.overflowX === 'auto' || st.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 4) {
+            return true;
+          }
+        } catch (e) {}
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    const swipeHost = document.querySelector('.app-shell') || document;
+    swipeHost.addEventListener('touchstart', e => {
+      skipSwipe = false;
+      if (!e.touches || e.touches.length !== 1) { skipSwipe = true; return; }
+      if (activePartyId) { skipSwipe = true; return; }
+      if (document.querySelector('.modal-backdrop.open')) { skipSwipe = true; return; }
+      if (isInsideHorizontalScroller(e.target)) { skipSwipe = true; return; }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    swipeHost.addEventListener('touchend', e => {
+      if (skipSwipe || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const idx = TAB_ORDER.indexOf(currentTab);
+      if (idx === -1) return;
+      let nextIdx = idx;
+      if (dx < 0 && idx < TAB_ORDER.length - 1) nextIdx = idx + 1;
+      else if (dx > 0 && idx > 0) nextIdx = idx - 1;
+      if (nextIdx !== idx) {
+        currentTab = TAB_ORDER[nextIdx];
+        renderHome();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+      }
+    }, { passive: true });
+  })();
+
   $('searchInput').addEventListener('input', e => {
     currentSearch = e.target.value;
     renderHome();
@@ -4617,7 +4666,7 @@
     const p = state.parties.find(x => x.id === activePartyId);
     if (!p) return;
     const st = getPartyStats(p.id);
-    const shop = state.shopName || 'मेरा खाता';
+    const shop = state.shopName || 'Mera Khata';
     let msg = '';
     if (st.balance > 0) {
       msg = `नमस्ते ${p.name} जी,\n${shop} के हिसाब से आपका *${fmtMoney(st.balance)}* बकाया है। कृपया सुविधा अनुसार भुगतान कर दें।\nधन्यवाद!`;
@@ -4885,7 +4934,7 @@
   });
 
   $('btnSettings').addEventListener('click', () => {
-    $('shopNameInput').value = state.shopName || 'मेरा खाता';
+    $('shopNameInput').value = state.shopName || 'Mera Khata';
     updatePinSettingsUI();
     openModal('settingsModal');
   });
@@ -4943,7 +4992,7 @@
   $('btnClearAll').addEventListener('click', () => {
     closeModal('settingsModal');
     openConfirm('पूरा डेटा मिटाएं?', 'सभी ग्राहक और लेन-देन हमेशा के लिए डिलीट हो जाएंगे।', () => {
-      state = { shopName: state.shopName || 'मेरा खाता', theme: state.theme, pin: state.pin, roommates: state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' }, ration: [], parties: [], txns: [] };
+      state = { shopName: state.shopName || 'Mera Khata', theme: state.theme, pin: state.pin, roommates: state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' }, ration: [], parties: [], txns: [] };
       saveState();
       if (activePartyId) closePartyDetail();
       else renderHome();
@@ -5212,55 +5261,50 @@
     if (filtered.length === 0) {
       entriesEl.innerHTML = '<div class="empty" style="padding:20px;">इस फ़िल्टर में कोई एंट्री नहीं मिली।</div>';
     } else {
-      // Group entries Date-wise (YYYY-MM-DD)
-      const groups = [];
-      const groupMap = new Map();
-      for (const r of filtered) {
-        const key = String(r.date || '').slice(0, 10) || 'undated';
-        if (!groupMap.has(key)) {
-          const g = { key, items: [], total: 0 };
-          groupMap.set(key, g);
-          groups.push(g);
-        }
-        const grp = groupMap.get(key);
-        grp.items.push(r);
-        grp.total += Number(r.price) || 0;
-      }
-      const fmtDayLabel = (k) => {
-        if (k === 'undated') return 'बिना तारीख';
-        const parts = k.split('-');
-        if (parts.length !== 3) return k;
+      // OkCredit-style ledger card layout for Room Ration entries
+      const colW = '106px';
+      const gridCols = `minmax(160px, 1fr) repeat(${members.length}, ${colW})`;
+      const headHtml = `<div style="display:grid;grid-template-columns:${gridCols};padding:6px 10px 8px;font-size:11px;font-weight:700;color:var(--text-muted);align-items:end;gap:4px;white-space:nowrap;">
+        <div>सामान विवरण</div>
+        ${members.map(m => `<div style="text-align:right;white-space:nowrap;">${esc(m.name)}</div>`).join('')}
+      </div>`;
+      const fmtShortDate = (dStr) => {
+        if (!dStr) return 'बिना तारीख';
+        const key = String(dStr).slice(0, 10);
+        const parts = key.split('-');
+        if (parts.length !== 3) return key;
         const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (isNaN(d.getTime())) return k;
-        return d.toLocaleDateString('hi-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+        if (isNaN(d.getTime())) return key;
+        return d.toLocaleDateString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric' });
       };
-      entriesEl.innerHTML = groups.map(g => {
-        const rowsHtml = g.items.map(r => {
-          const info = nameMap[r.who] || { name: 'रूममेट', color: 'var(--primary)' };
-          return `<div class="ration-entry" data-ration-id="${esc(r.id)}">
-            <div style="min-width:0;">
-              <div style="font-size:14px;font-weight:700;">
-                <span class="who-tag" style="background:${info.color}20;color:${info.color};">${esc(info.name)}</span>
-                ${esc(r.item)} — ${fmtQty(r.qty, r.unit)}
-              </div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-                ${r.note ? esc(r.note) : esc(fmtDate(r.date))}
-              </div>
-            </div>
-            <div style="font-weight:800;font-size:14px;flex-shrink:0;color:${info.color};">
-              ${fmtMoney(r.price)}
-            </div>
-          </div>`;
+      const rowsHtml = filtered.map(r => {
+        const colsHtml = members.map((m, idx) => {
+          const color = MEMBER_COLORS[idx % MEMBER_COLORS.length];
+          if (r.who === m.id) {
+            const qtyTxt = fmtQty(r.qty, r.unit).replace('किग्रा', 'kg').replace('ग्राम', 'g');
+            const priceLine = (Number(r.price) || 0) > 0
+              ? `<div style="font-size:10px;font-weight:600;color:var(--text-muted);margin-top:2px;">${fmtMoney(r.price)}</div>`
+              : '';
+            return `<div style="height:100%;padding:10px 10px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;white-space:nowrap;background:${color}18;color:${color};font-size:14px;font-weight:800;">
+              <div>${esc(qtyTxt)}</div>
+              ${priceLine}
+            </div>`;
+          }
+          return `<div style="height:100%;padding:10px 8px;"></div>`;
         }).join('');
-        const rightMeta = g.total > 0 ? `${g.items.length} एंट्री • ${fmtMoney(g.total)}` : `${g.items.length} एंट्री`;
-        return `<div style="margin-top:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:var(--surface-2);border-radius:8px;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">
-            <span>📅 ${esc(fmtDayLabel(g.key))}</span>
-            <span>${esc(rightMeta)}</span>
+        const noteLine = r.note ? `<div class="txn-note">${esc(r.note)}</div>` : '';
+        return `<div class="ration-entry txn-row" data-ration-id="${esc(r.id)}" style="grid-template-columns:${gridCols};padding:0;border-bottom:1px solid var(--border);align-items:stretch;">
+          <div class="txn-info" style="padding:10px 12px;">
+            <div class="txn-date">${esc(fmtShortDate(r.date))}</div>
+            <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+              <span class="txn-run" style="margin-top:0;font-weight:700;color:var(--text);">${esc(r.item)}</span>
+            </div>
+            ${noteLine}
           </div>
-          ${rowsHtml}
+          ${colsHtml}
         </div>`;
       }).join('');
+      entriesEl.innerHTML = headHtml + `<div style="display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div>`;
     }
   }
 
@@ -6108,7 +6152,7 @@
     Notification.requestPermission().then(perm => {
       updateNotifUI();
       if (perm === 'granted') {
-        fireNotification('मेरा खाता', 'नोटिफिकेशन सफलतापूर्वक चालू हो गया!');
+        fireNotification('Mera Khata', 'नोटिफिकेशन सफलतापूर्वक चालू हो गया!');
       } else {
         showToast('ब्राउज़र नोटिफिकेशन बंद है, इन-ऐप अलर्ट मिलेगा');
       }
@@ -6269,7 +6313,7 @@
     });
   }
   window.addEventListener('appinstalled', () => {
-    showToast('मेरा खाता ऐप इंस्टॉल हो गया!');
+    showToast('Mera Khata ऐप इंस्टॉल हो गया!');
     if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'none';
   });
 

@@ -1,6 +1,6 @@
 {
-  "name": "मेरा खाता - डिजिटल उधार बही",
-  "short_name": "मेरा खाता",
+  "name": "Mera Khata",
+  "short_name": "Mera Khata",
   "description": "रूम राशन, उधार खाता, लाइव सिंक और नोटिफिकेशन वाला डिजिटल ऐप",
   "start_url": "./",
   "scope": "./",
