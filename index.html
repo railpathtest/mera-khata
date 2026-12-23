@@ -1052,7 +1052,7 @@
   <div id="homeView" class="home-view">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="brand" id="btnSwitchUser" style="cursor:pointer;flex:1;" title="खाता बदलें / लॉगिन करें">
+        <div class="brand" id="btnSwitchUser" style="cursor:pointer;flex:1;" title="मेरी प्रोफ़ाइल देखें">
           <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
           <div class="brand-text">
             <div class="brand-title" id="shopTitle">Mera Khata</div>
@@ -1100,7 +1100,7 @@
           <span>सामान के हिसाब से तुलना</span>
         </div>
         <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
-          <table class="ration-table" style="min-width:max-content;white-space:nowrap;">
+          <table class="ration-table" style="width:100%;font-size:12px;">
             <thead id="rationCompareHead"></thead>
             <tbody id="rationCompareBody"></tbody>
           </table>
@@ -1112,7 +1112,7 @@
           <span>सामान लाने की एंट्री</span>
           <div style="display:flex;gap:4px;flex-wrap:wrap;" id="rationFilterRow"></div>
         </div>
-        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;"><div id="rationEntriesList" style="min-width:max-content;"></div></div>
+        <div id="rationEntriesList" style="width:100%;"></div>
       </div>
     </div>
 
@@ -1468,7 +1468,7 @@
       <button type="button" class="btn-outline" id="btnLogout" style="padding:8px 12px;font-size:12px;">लॉग आउट</button>
     </div>
 
-    <div class="setting-row" id="adminWipeRow">
+    <div class="setting-row" id="adminWipeRow" style="display:none;">
       <div>
         <div class="setting-label">पूरा डेटा मिटाएं</div>
         <div class="setting-desc">सभी सैंपल/असली खाते हटाकर नई शुरुआत करें</div>
@@ -1699,6 +1699,36 @@
   </div>
 </div>
 
+<!-- USER PROFILE MODAL -->
+<div class="modal-backdrop" id="profileModal" style="z-index:200;">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3 class="modal-title">मेरी प्रोफ़ाइल</h3>
+      <button class="close-btn" data-close="profileModal">&times;</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 14px;">
+      <div id="profAvatar" style="width:68px;height:68px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;border:2px solid var(--primary);margin-bottom:10px;">U</div>
+      <div id="profName" style="font-size:19px;font-weight:800;color:var(--text);">-</div>
+      <div id="profPhone" style="font-size:13px;color:var(--text-muted);margin-top:3px;font-weight:600;">-</div>
+      <div id="profRole" style="margin-top:8px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);">सदस्य</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:11px;color:var(--text-muted);font-weight:600;">ग्राहक खाते</div>
+        <div id="profPartyCount" style="font-size:20px;font-weight:800;color:var(--primary);margin-top:2px;">0</div>
+      </div>
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:11px;color:var(--text-muted);font-weight:600;">मेरी राशन एंट्री</div>
+        <div id="profRationCount" style="font-size:20px;font-weight:800;color:var(--accent);margin-top:2px;">0</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="btn-outline" id="btnProfSwitch" style="padding:10px;font-size:13px;font-weight:700;">खाता बदलें</button>
+      <button type="button" class="btn-primary" id="btnProfLogout" style="background:var(--gave);padding:10px;font-size:13px;font-weight:700;">लॉग आउट</button>
+    </div>
+  </div>
+</div>
+
 <!-- MANDATORY 12-HR EDIT/DELETE MESSAGE MODAL -->
 <div class="modal-backdrop" id="mandatoryMsgModal" style="z-index:210;">
   <div class="modal" style="max-width:400px;text-align:center;">
@@ -1736,7 +1766,7 @@
 
   function defaultData() {
     return {
-  "shopName": "Bàlkríshñà",
+  "shopName": "Mera Khata",
   "theme": "light",
   "pin": "",
   "roommates": {
@@ -4084,10 +4114,10 @@
 
   function renderHome() {
     const _curUser = getActiveUserObj();
-    $('shopTitle').textContent = _curUser.name || 'Mera Khata';
+    $('shopTitle').textContent = 'Mera Khata';
     updateActiveUserUI();
-    $('printReportShop').textContent = state.shopName || 'Mera Khata';
-    $('printPartyShop').textContent = state.shopName || 'Mera Khata';
+    $('printReportShop').textContent = 'Mera Khata';
+    $('printPartyShop').textContent = 'Mera Khata';
     $('printReportDate').textContent = 'रिपोर्ट दिनांक: ' + fmtDate(new Date().toISOString());
 
     // Tab active state
@@ -4283,7 +4313,7 @@
     const detDisplayName = isCounterpartyView(p) ? (p.ownerName || (p.ownerPhone === '9546192159' ? _rm3.r1 : p.ownerPhone)) : p.name;
     $('detName').textContent = detDisplayName;
     $('detPhone').textContent = isCounterpartyView(p) ? (p.ownerPhone || '9546192159') : ((p.phone || 'नंबर नहीं जुड़ा') + (p.address ? ' • ' + p.address : ''));
-    $('printPartyShop').textContent = state.shopName || 'Mera Khata';
+    $('printPartyShop').textContent = 'Mera Khata';
 
     const st = getPartyStats(p.id);
     const vBal = viewBalance(st.balance, p);
@@ -4852,12 +4882,48 @@
     $('loginPinInput').value = '';
     openModal('userModal');
   });
-  $('btnSwitchUser').addEventListener('click', () => {
+  function openProfileModal() {
+    const u = getActiveUserObj();
+    const myPhone = normPhone(u.phone || '');
+    const nm = (u.name || 'U').trim();
+    $('profAvatar').textContent = nm.charAt(0).toUpperCase();
+    $('profName').textContent = nm;
+    $('profPhone').textContent = myPhone ? ('+91 ' + myPhone) : 'मोबाइल नंबर नहीं';
+    const isAdm = (typeof isAdminUser === 'function') ? isAdminUser() : (myPhone === '9546192159');
+    $('profRole').textContent = isAdm ? 'एडमिन' : 'सदस्य';
+
+    const visibleParties = (state.parties || []).filter(p => {
+      if (!p || p.type === 'supplier') return false;
+      const op = normPhone(p.ownerPhone || '');
+      const pp = normPhone(p.phone || '');
+      return (op && op === myPhone) || (pp && pp === myPhone);
+    });
+    $('profPartyCount').textContent = String(visibleParties.length);
+
+    const members = (typeof getRationMembers === 'function') ? getRationMembers() : [];
+    const myMember = members.find(m => normPhone(m.phone || '') === myPhone);
+    const rList = (typeof getRationItems === 'function') ? getRationItems() : [];
+    const myRationCount = myMember ? rList.filter(r => r && r.who === myMember.id).length : 0;
+    $('profRationCount').textContent = String(myRationCount);
+
+    openModal('profileModal');
+  }
+
+  $('btnSwitchUser').addEventListener('click', openProfileModal);
+
+  $('btnProfSwitch').addEventListener('click', () => {
+    closeModal('profileModal');
     updateActiveUserUI();
     switchAuthTab('login');
     $('loginPhoneInput').value = getActivePhone();
     $('loginPinInput').value = '';
     openModal('userModal');
+  });
+
+  $('btnProfLogout').addEventListener('click', () => {
+    closeModal('profileModal');
+    const loBtn = $('btnLogout');
+    if (loBtn) loBtn.click();
   });
 
   $('mobileLoginForm').addEventListener('submit', e => {
@@ -5262,11 +5328,11 @@
       entriesEl.innerHTML = '<div class="empty" style="padding:20px;">इस फ़िल्टर में कोई एंट्री नहीं मिली।</div>';
     } else {
       // OkCredit-style ledger card layout for Room Ration entries
-      const colW = '106px';
-      const gridCols = `minmax(160px, 1fr) repeat(${members.length}, ${colW})`;
-      const headHtml = `<div style="display:grid;grid-template-columns:${gridCols};padding:6px 10px 8px;font-size:11px;font-weight:700;color:var(--text-muted);align-items:end;gap:4px;white-space:nowrap;">
-        <div>सामान विवरण</div>
-        ${members.map(m => `<div style="text-align:right;white-space:nowrap;">${esc(m.name)}</div>`).join('')}
+      const colW = members.length <= 2 ? '78px' : '64px';
+      const gridCols = `minmax(0, 1fr) repeat(${members.length}, ${colW})`;
+      const headHtml = `<div style="display:grid;grid-template-columns:${gridCols};padding:6px 8px 8px;font-size:11px;font-weight:700;color:var(--text-muted);align-items:end;gap:4px;">
+        <div style="min-width:0;">सामान विवरण</div>
+        ${members.map(m => `<div style="text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(m.name)}">${esc(m.name.split(' ')[0])}</div>`).join('')}
       </div>`;
       const fmtShortDate = (dStr) => {
         if (!dStr) return 'बिना तारीख';
@@ -5285,7 +5351,7 @@
             const priceLine = (Number(r.price) || 0) > 0
               ? `<div style="font-size:10px;font-weight:600;color:var(--text-muted);margin-top:2px;">${fmtMoney(r.price)}</div>`
               : '';
-            return `<div style="height:100%;padding:10px 10px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;white-space:nowrap;background:${color}18;color:${color};font-size:14px;font-weight:800;">
+            return `<div style="height:100%;padding:8px 6px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;white-space:nowrap;background:${color}18;color:${color};font-size:13px;font-weight:800;">
               <div>${esc(qtyTxt)}</div>
               ${priceLine}
             </div>`;
@@ -6044,7 +6110,7 @@
     if ($('adminSyncBox')) $('adminSyncBox').style.display = 'none';
     if ($('adminBackupRow')) $('adminBackupRow').style.display = admin ? 'flex' : 'none';
     if ($('adminImportRow')) $('adminImportRow').style.display = admin ? 'flex' : 'none';
-    if ($('adminWipeRow')) $('adminWipeRow').style.display = admin ? 'flex' : 'none';
+    if ($('adminWipeRow')) $('adminWipeRow').style.display = 'none';
   }
 
   function isLoggedIn() {
