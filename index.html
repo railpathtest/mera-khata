@@ -431,6 +431,38 @@
     .fab:active { transform: scale(0.96); }
   }
 
+  /* Floating Install App Button (bottom-right, above Add FAB) */
+  .fab-install {
+    position: fixed;
+    bottom: 78px;
+    right: 50%;
+    transform: translateX(calc(min(360px, 50vw) - 18px));
+    background: var(--surface);
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    z-index: 41;
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+  }
+  .fab-install:hover { background: var(--primary-soft); }
+  .fab-install:active { transform: translateX(calc(min(360px, 50vw) - 18px)) scale(0.96); }
+  @media (max-width: 720px) {
+    .fab-install {
+      right: 16px;
+      transform: none;
+    }
+    .fab-install:active { transform: scale(0.96); }
+  }
+
   /* Detail Ledger View */
   .detail-view { display: none; }
   .detail-view.active { display: block; }
@@ -1219,6 +1251,10 @@
       </div>
     </div>
 
+    <button type="button" class="fab-install" id="fabInstallApp" aria-label="ऐप इंस्टॉल करें">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>ऐप इंस्टॉल करें</span>
+    </button>
     <button class="fab" id="btnAddParty">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       <span id="fabLabel">नया ग्राहक जोड़ें</span>
@@ -1408,12 +1444,20 @@
       </div>
     </div>
 
-    <div class="setting-row" id="pwaInstallRow" style="display:none;">
+    <div class="setting-row" id="pwaInstallRow" style="display:flex;">
       <div>
         <div class="setting-label">📲 फोन में ऐप इंस्टॉल करें</div>
-        <div class="setting-desc">होम स्क्रीन पर असली ऐप की तरह सेव करें</div>
+        <div class="setting-desc" id="pwaInstallDesc">होम स्क्रीन पर असली ऐप की तरह सेव करें</div>
       </div>
-      <button type="button" class="btn-primary" id="btnInstallPWA" style="padding:8px 12px;font-size:12px;">इंस्टॉल</button>
+      <button type="button" class="btn-primary" id="btnInstallPWA" style="padding:8px 12px;font-size:12px;white-space:nowrap;">इंस्टॉल</button>
+    </div>
+
+    <div class="setting-row" id="shareAppRow" style="display:flex;">
+      <div>
+        <div class="setting-label" style="display:flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex-shrink:0;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>ऐप शेयर करें</span></div>
+        <div class="setting-desc">दोस्त या रूममेट को Mera Khata लिंक भेजें</div>
+      </div>
+      <button type="button" class="btn-outline" id="btnShareApp" style="padding:8px 12px;font-size:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex-shrink:0;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>शेयर</span></button>
     </div>
 
     <div class="setting-row">
@@ -1721,6 +1765,10 @@
         <div style="font-size:11px;color:var(--text-muted);font-weight:600;">मेरी राशन एंट्री</div>
         <div id="profRationCount" style="font-size:20px;font-weight:800;color:var(--accent);margin-top:2px;">0</div>
       </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" class="btn-primary" id="btnProfInstall" style="padding:10px;font-size:13px;font-weight:700;">📲 ऐप इंस्टॉल</button>
+      <button type="button" class="btn-outline" id="btnProfShare" style="padding:10px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;flex-shrink:0;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>ऐप शेयर</span></button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <button type="button" class="btn-outline" id="btnProfSwitch" style="padding:10px;font-size:13px;font-weight:700;">खाता बदलें</button>
@@ -6359,29 +6407,93 @@
     }
   });
 
-  // PWA INSTALL PROMPT
+  // PWA INSTALL & SHARE APP
+  const APP_SHARE_URL = 'https://railpathtest.github.io/mera-khata/';
   let deferredInstallPrompt = null;
+
+  function isAppInstalled() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+
+  function updateInstallButtonsUI() {
+    const installed = isAppInstalled();
+    const row = $('pwaInstallRow');
+    const b1 = $('btnInstallPWA');
+    const b2 = $('btnProfInstall');
+    const bShare = $('btnProfShare');
+    const bFab = $('fabInstallApp');
+    const desc = $('pwaInstallDesc');
+    if (installed) {
+      if (row) { row.style.display = 'none'; }
+      if (b2) { b2.style.display = 'none'; }
+      if (bShare) { bShare.style.gridColumn = '1 / -1'; }
+      if (bFab) { bFab.style.display = 'none'; }
+    } else {
+      if (row) { row.style.display = 'flex'; }
+      if (b1) { b1.textContent = 'इंस्टॉल'; b1.disabled = false; b1.style.opacity = '1'; }
+      if (b2) { b2.style.display = 'inline-flex'; b2.style.alignItems = 'center'; b2.style.justifyContent = 'center'; b2.textContent = '📲 ऐप इंस्टॉल'; b2.disabled = false; b2.style.opacity = '1'; }
+      if (bShare) { bShare.style.gridColumn = ''; }
+      if (bFab) { bFab.style.display = 'inline-flex'; }
+      if (desc) desc.textContent = 'होम स्क्रीन पर असली ऐप की तरह सेव करें';
+    }
+  }
+
+  async function triggerInstallApp() {
+    if (isAppInstalled()) {
+      showToast('Mera Khata पहले से इंस्टॉल है ✓');
+      return;
+    }
+    if (!deferredInstallPrompt) {
+      showToast('Chrome मेनू (⋮) → "Install app / Add to Home screen" चुनें');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    try {
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('Mera Khata ऐप इंस्टॉल हो रहा है...');
+      }
+    } catch (e) {}
+    deferredInstallPrompt = null;
+    updateInstallButtonsUI();
+  }
+
+  async function triggerShareApp() {
+    const shareText = `Mera Khata — डिजिटल उधार बही और रूम राशन ऐप:
+${APP_SHARE_URL}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Mera Khata', text: shareText, url: APP_SHARE_URL });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      showToast('ऐप लिंक कॉपी हो गया ✓');
+    } catch (e) {
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener');
+    }
+  }
+
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'flex';
+    updateInstallButtonsUI();
   });
-  if ($('btnInstallPWA')) {
-    $('btnInstallPWA').addEventListener('click', async () => {
-      if (!deferredInstallPrompt) {
-        showToast('Chrome मेनू (⋮) → "Add to Home screen / Install app" चुनें');
-        return;
-      }
-      deferredInstallPrompt.prompt();
-      try { await deferredInstallPrompt.userChoice; } catch (e) {}
-      deferredInstallPrompt = null;
-      if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'none';
-    });
-  }
   window.addEventListener('appinstalled', () => {
-    showToast('Mera Khata ऐप इंस्टॉल हो गया!');
-    if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'none';
+    deferredInstallPrompt = null;
+    showToast('Mera Khata ऐप इंस्टॉल हो गया! ✓');
+    updateInstallButtonsUI();
   });
+
+  if ($('btnInstallPWA')) $('btnInstallPWA').addEventListener('click', triggerInstallApp);
+  if ($('btnProfInstall')) $('btnProfInstall').addEventListener('click', triggerInstallApp);
+  if ($('fabInstallApp')) $('fabInstallApp').addEventListener('click', triggerInstallApp);
+  if ($('btnShareApp')) $('btnShareApp').addEventListener('click', triggerShareApp);
+  if ($('btnProfShare')) $('btnProfShare').addEventListener('click', triggerShareApp);
+  updateInstallButtonsUI();
 
   function openMandatoryMsgModal(targetPhone, msg) {
     const cleanPh = String(targetPhone || '').replace(/\D/g, '');
