@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a7e4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="मेरा खाता">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>मेरा खाता - डिजिटल उधार बही</title>
 <style>
   :root {
@@ -1400,6 +1406,14 @@
         <button type="button" class="btn-primary" id="btnEnableSync" style="flex:1;padding:9px 10px;font-size:13px;">सिंक चालू करें</button>
         <button type="button" class="btn-outline" id="btnDisableSync" style="display:none;padding:9px 10px;font-size:13px;color:var(--gave);">बंद करें</button>
       </div>
+    </div>
+
+    <div class="setting-row" id="pwaInstallRow" style="display:none;">
+      <div>
+        <div class="setting-label">📲 फोन में ऐप इंस्टॉल करें</div>
+        <div class="setting-desc">होम स्क्रीन पर असली ऐप की तरह सेव करें</div>
+      </div>
+      <button type="button" class="btn-primary" id="btnInstallPWA" style="padding:8px 12px;font-size:12px;">इंस्टॉल</button>
     </div>
 
     <div class="setting-row">
@@ -5729,6 +5743,89 @@
         showToast('कॉन्टेक्ट नहीं खुल पाया, कृपया सीधे लिखें');
       }
     }
+  });
+
+  // ANDROID BACK BUTTON NAVIGATION (1st back -> Home / close modal, 2nd back -> Exit!)
+  let lastBackPressTs = 0;
+
+  function pushBackGuard() {
+    try { history.pushState({ appGuard: true }, ''); } catch (e) {}
+  }
+
+  function closeTopOpenModal() {
+    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
+    for (const id of ids) {
+      const el = $(id);
+      if (el && el.classList.contains('open')) {
+        el.classList.remove('open');
+        return true;
+      }
+    }
+    if ($('userModal') && $('userModal').classList.contains('open') && isLoggedIn()) {
+      $('userModal').classList.remove('open');
+      return true;
+    }
+    return false;
+  }
+
+  try {
+    history.replaceState({ appBase: true }, '');
+    pushBackGuard();
+  } catch (e) {}
+
+  window.addEventListener('popstate', () => {
+    // 1. If any modal is open, close it and stay in app
+    if (closeTopOpenModal()) {
+      pushBackGuard();
+      return;
+    }
+    // 2. If inside Customer Detail view, return to Home page
+    if (activePartyId) {
+      closePartyDetail();
+      pushBackGuard();
+      return;
+    }
+    // 3. If on secondary tab (ration or reports), go to Home (customer) tab
+    if (currentTab !== 'customer') {
+      currentTab = 'customer';
+      renderHome();
+      pushBackGuard();
+      return;
+    }
+    // 4. Already on Home page: require double-back within 2 seconds to exit
+    const now = Date.now();
+    if (now - lastBackPressTs < 2000) {
+      // Allow actual exit
+      try { history.back(); } catch (e) {}
+    } else {
+      lastBackPressTs = now;
+      showToast('बाहर जाने के लिए दोबारा Back दबाएं');
+      pushBackGuard();
+    }
+  });
+
+  // PWA INSTALL PROMPT
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'flex';
+  });
+  if ($('btnInstallPWA')) {
+    $('btnInstallPWA').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) {
+        showToast('Chrome मेनू (⋮) → "Add to Home screen / Install app" चुनें');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'none';
+    });
+  }
+  window.addEventListener('appinstalled', () => {
+    showToast('मेरा खाता ऐप इंस्टॉल हो गया!');
+    if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'none';
   });
 
   // Initialize
