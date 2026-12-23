@@ -1154,7 +1154,7 @@
         <div class="summary-card">
           <div class="summary-grid">
             <div class="summary-box">
-              <div class="summary-label">आपको मिलेंगे</div>
+              <div class="summary-label">आपको मिलें</div>
               <div class="summary-value got" id="sumGet">₹0</div>
             </div>
             <div class="summary-divider"></div>
@@ -4343,7 +4343,7 @@
       const shownName = p.displayName || p.name;
       const initials = (shownName || '?').trim().charAt(0).toUpperCase();
       const cls = p.balance > 0 ? 'get' : (p.balance < 0 ? 'pay' : 'zero');
-      const statusTxt = p.balance > 0 ? 'आपको मिलेंगे' : (p.balance < 0 ? 'आप देंगे' : 'चुकता');
+      const statusTxt = p.balance > 0 ? 'आपको मिलें' : (p.balance < 0 ? 'आप देंगे' : 'चुकता');
       let meta = p.lastNote || (p.phone ? p.phone : 'कोई लेन-देन नहीं');
       if (isCounterpartyView(p) && p.lastNote) {
         if (p.lastNote.startsWith('दिए ')) meta = 'मिले ' + p.lastNote.slice(4);
@@ -4450,7 +4450,7 @@
     const balVal = $('detBalVal');
     const balLbl = $('detBalLabel');
     if (vBal > 0) {
-      balLbl.textContent = 'आपको मिलेंगे';
+      balLbl.textContent = 'आपको मिलें';
       balVal.textContent = fmtMoney(vBal);
       balVal.style.color = 'var(--got)';
     } else if (vBal < 0) {
@@ -6199,7 +6199,7 @@
     const me = getActiveUserObj();
     const otherName = isCounterpartyView(p) ? (p.ownerName || p.ownerPhone) : p.name;
     const actionTxt = localType === 'gave' ? 'आपने दिए' : 'आपको मिले';
-    const balTxt = vBal > 0 ? `कुल बकाया: ${fmtMoney(vBal)} आपको देने हैं` : (vBal < 0 ? `कुल बकाया: ${fmtMoney(Math.abs(vBal))} आपको मिलेंगे` : 'हिसाब चुकता (₹0)');
+    const balTxt = vBal > 0 ? `कुल बकाया: ${fmtMoney(vBal)} आपको देने हैं` : (vBal < 0 ? `कुल बकाया: ${fmtMoney(Math.abs(vBal))} आपको मिलें` : 'हिसाब चुकता (₹0)');
     const msg = `नमस्ते ${otherName} जी,\n${me.name} खाते में नई एंट्री दर्ज हुई:\n${actionTxt}: ${fmtMoney(amt)}${note ? ' (' + note + ')' : ''}\n${balTxt}\nधन्यवाद!`;
 
     $('receiptPreviewText').textContent = msg;
@@ -6597,7 +6597,7 @@ ${APP_SHARE_URL}`;
     const me = getActiveUserObj();
     const st = getPartyStats(partyObj.id);
     const vBal = viewBalance(st.balance, partyObj);
-    const balTxt = vBal > 0 ? `नया बैलेंस: ${fmtMoney(vBal)} आपको देने हैं` : (vBal < 0 ? `नया बैलेंस: ${fmtMoney(Math.abs(vBal))} आपको मिलेंगे` : 'नया बैलेंस: हिसाब चुकता (₹0)');
+    const balTxt = vBal > 0 ? `नया बैलेंस: ${fmtMoney(vBal)} आपको देने हैं` : (vBal < 0 ? `नया बैलेंस: ${fmtMoney(Math.abs(vBal))} आपको मिलें` : 'नया बैलेंस: हिसाब चुकता (₹0)');
     if (actionWord === 'हटाई') {
       return `⚠️ सूचना (${me.name}):\n12 घंटे से पुरानी एंट्री *हटाई गई*।\nराशि: ${fmtMoney(oldAmt)}${note ? ' (' + note + ')' : ''}\n${balTxt}`;
     }
@@ -6662,7 +6662,7 @@ ${APP_SHARE_URL}`;
     $('pdfSumGot').textContent = fmtMoney(got);
     const netEl = $('pdfNetLine');
     if (net > 0) {
-      netEl.textContent = `नेट बैलेंस: ${fmtMoney(net)} (आपको मिलेंगे)`;
+      netEl.textContent = `नेट बैलेंस: ${fmtMoney(net)} (आपको मिलें)`;
       netEl.style.color = 'var(--got)';
     } else if (net < 0) {
       netEl.textContent = `नेट बैलेंस: ${fmtMoney(Math.abs(net))} (आप देंगे)`;
