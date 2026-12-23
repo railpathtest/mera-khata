@@ -4596,7 +4596,9 @@
     saveBtn.style.background = currentTxnType === 'gave' ? '#dc2626' : '#059669';
     updateModePills();
     openModal('txnModal');
-    setTimeout(() => $('txnAmountInput').focus(), 100);
+    if (!txnId) {
+      setTimeout(() => $('txnAmountInput').focus(), 100);
+    }
   }
 
   function updateModePills() {
