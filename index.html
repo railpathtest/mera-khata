@@ -7378,15 +7378,31 @@
     }
   });
 
-  // ANDROID BACK BUTTON NAVIGATION (1st back -> Home / close modal, 2nd back -> Exit!)
-  let lastBackPressTs = 0;
+  // ANDROID BACK BUTTON NAVIGATION (1st back -> Toast, 2nd back within 2s -> Exit cleanly!)
+  let allowExitOnBack = false;
+  let exitBackTimer = null;
+  let hasBackGuard = false;
 
   function pushBackGuard() {
-    try { history.pushState({ appGuard: true }, ''); } catch (e) {}
+    if (hasBackGuard) return;
+    try {
+      history.pushState({ appGuard: true }, '');
+      hasBackGuard = true;
+    } catch (e) {}
+  }
+
+  function armExitWindow() {
+    allowExitOnBack = true;
+    clearTimeout(exitBackTimer);
+    showToast('बाहर जाने के लिए दोबारा Back दबाएं');
+    exitBackTimer = setTimeout(() => {
+      allowExitOnBack = false;
+      pushBackGuard();
+    }, 2200);
   }
 
   function closeTopOpenModal() {
-    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'partyProfileModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
+    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'partyProfileModal', 'profileModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
     for (const id of ids) {
       const el = $(id);
       if (el && el.classList.contains('open')) {
@@ -7406,7 +7422,18 @@
     pushBackGuard();
   } catch (e) {}
 
+  // If the user switches to a deeper view/tab while exit window is armed, re-arm the guard
+  window.addEventListener('click', () => {
+    if (allowExitOnBack) {
+      allowExitOnBack = false;
+      clearTimeout(exitBackTimer);
+      pushBackGuard();
+    }
+  }, true);
+
   window.addEventListener('popstate', () => {
+    hasBackGuard = false;
+
     // 0. Block back while mandatory 12-hr message is pending
     if ($('mandatoryMsgModal') && $('mandatoryMsgModal').classList.contains('open')) {
       showToast('पहले SMS या WhatsApp भेजें');
@@ -7430,23 +7457,22 @@
       pushBackGuard();
       return;
     }
-    // 3. If on secondary tab (ration or reports), go to Home (customer) tab
+    // 3. If on secondary tab (रूम राशन / रिपोर्ट), go back to Home (ग्राहक) tab first
     if (currentTab !== 'customer') {
       currentTab = 'customer';
       renderHome();
       pushBackGuard();
       return;
     }
-    // 4. Already on Home page: require double-back within 2 seconds to exit
-    const now = Date.now();
-    if (now - lastBackPressTs < 2000) {
-      // Allow actual exit
+    // 4. Already on Home (ग्राहक) tab: if exit window is armed, exit cleanly without re-pushing guard
+    if (allowExitOnBack) {
+      clearTimeout(exitBackTimer);
+      allowExitOnBack = false;
       try { history.back(); } catch (e) {}
-    } else {
-      lastBackPressTs = now;
-      showToast('बाहर जाने के लिए दोबारा Back दबाएं');
-      pushBackGuard();
+      return;
     }
+    // 5. First Back press on Home (ग्राहक) tab -> arm 2.2-second exit window
+    armExitWindow();
   });
 
   // PWA INSTALL & SHARE APP
