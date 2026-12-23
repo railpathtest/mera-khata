@@ -557,20 +557,31 @@
     color: var(--text);
   }
   .txn-note {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 5px;
+    line-height: 1.35;
     word-break: break-word;
   }
   .txn-run {
     display: inline-block;
     margin-top: 4px;
-    font-size: 11px;
-    padding: 1px 6px;
+    font-size: 11.5px;
+    padding: 2px 8px;
     border-radius: 6px;
     background: var(--surface-2);
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+  }
+  .txn-run.bal-get {
+    background: var(--got-soft);
+    color: var(--got);
+  }
+  .txn-run.bal-pay {
+    background: var(--gave-soft);
+    color: var(--gave);
   }
   .txn-col {
     height: 100%;
@@ -4498,12 +4509,13 @@
     listEl.innerHTML = desc.map(t => {
       const effType = effectiveTxnType(t.type, p);
       const effRun = viewBalance(t.running, p);
-      const runLabel = effRun > 0 ? `बाकी (लेंगे): ${fmtMoney(effRun)}` : (effRun < 0 ? `बाकी (देंगे): ${fmtMoney(Math.abs(effRun))}` : 'बैलेंस: ₹0');
+      const runLabel = `Bal. ${fmtMoney(Math.abs(effRun))}`;
+      const runCls = effRun > 0 ? 'bal-get' : (effRun < 0 ? 'bal-pay' : '');
       return `<div class="txn-row" data-txn-id="${esc(t.id)}">
         <div class="txn-info">
           <div class="txn-date">${esc(fmtDate(t.date))}</div>
+          <div class="txn-run ${runCls}">${runLabel}</div>${t.photo ? ' <span class="txn-run" style="color:var(--primary);background:var(--primary-soft);">📷 फोटो</span>' : ''}
           <div class="txn-note">${esc(t.note || (effType === 'gave' ? 'आपने दिए' : 'आपको मिले'))}</div>
-          <div class="txn-run">${runLabel}</div>${t.photo ? ' <span class="txn-run" style="color:var(--primary);background:var(--primary-soft);">📷 फोटो</span>' : ''}
         </div>
         <div class="txn-col ${effType === 'gave' ? 'gave' : ''}">${effType === 'gave' ? fmtMoney(t.amount) : ''}</div>
         <div class="txn-col ${effType === 'got' ? 'got' : ''}">${effType === 'got' ? fmtMoney(t.amount) : ''}</div>
