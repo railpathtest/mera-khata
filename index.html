@@ -1383,7 +1383,7 @@
       <button class="close-btn" data-close="settingsModal">&times;</button>
     </div>
 
-    <div class="field">
+    <div class="field" style="display:none;">
       <label for="shopNameInput">आपकी दुकान / बिजनेस का नाम</label>
       <div style="display:flex;gap:8px;">
         <input type="text" id="shopNameInput" class="input" placeholder="मेरा खाता">
@@ -1391,7 +1391,7 @@
       </div>
     </div>
 
-    <div id="adminSyncBox" style="background:var(--primary-soft);border:1px solid var(--primary);border-radius:12px;padding:12px;margin-bottom:14px;">
+    <div id="adminSyncBox" style="display:none;background:var(--primary-soft);border:1px solid var(--primary);border-radius:12px;padding:12px;margin-bottom:14px;">
       <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:4px;">लाइव सिंक (दोनों मोबाइल जोड़ें)</div>
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" id="syncModalStatus">स्थिति: अभी बंद है (ऑफलाइन मोड)</div>
       <div class="field" style="margin-bottom:8px;">
@@ -1699,6 +1699,21 @@
   </div>
 </div>
 
+<!-- MANDATORY 12-HR EDIT/DELETE MESSAGE MODAL -->
+<div class="modal-backdrop" id="mandatoryMsgModal" style="z-index:210;">
+  <div class="modal" style="max-width:400px;text-align:center;">
+    <div class="modal-head" style="justify-content:center;">
+      <h3 class="modal-title" style="font-size:16px;color:var(--gave);">⚠️ मैसेज भेजना ज़रूरी है</h3>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px;">12 घंटे से पुरानी एंट्री में बदलाव किया गया है — आगे बढ़ने के लिए नीचे से SMS या WhatsApp भेजें।</p>
+    <p id="mandMsgPreview" style="font-size:13px;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0 0 14px;text-align:left;line-height:1.5;white-space:pre-line;"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <a class="btn-primary" id="btnMandSMS" href="sms:" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px;">📩 SMS भेजें</a>
+      <a class="btn-primary" id="btnMandWA" href="https://wa.me/" target="_blank" rel="noopener" style="background:#059669;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px;">WhatsApp भेजें</a>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1728,7 +1743,305 @@
     "r1": "Bàlkríshñà",
     "r2": "Sadanand Nimare"
   },
-  "ration": [],
+  "ration": [
+    {
+      "id": "rn_nb_b01",
+      "who": "r1",
+      "item": "चावल",
+      "qty": 20,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "10 kg + 10 kg (कॉपी से)",
+      "date": "2026-04-01T10:00",
+      "createdAt": 1775017800000
+    },
+    {
+      "id": "rn_nb_b02",
+      "who": "r1",
+      "item": "दाल",
+      "qty": 1,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-04-01T10:01",
+      "createdAt": 1775017860000
+    },
+    {
+      "id": "rn_nb_b03",
+      "who": "r1",
+      "item": "आलू + प्याज",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-04-01T10:02",
+      "createdAt": 1775017920000
+    },
+    {
+      "id": "rn_nb_b04",
+      "who": "r1",
+      "item": "आटा",
+      "qty": 9,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-04-01T10:03",
+      "createdAt": 1775017980000
+    },
+    {
+      "id": "rn_nb_b05",
+      "who": "r1",
+      "item": "आटा",
+      "qty": 8,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "गेहूं के बदले आटा (कॉपी से)",
+      "date": "2026-04-30T10:00",
+      "createdAt": 1777523400000
+    },
+    {
+      "id": "rn_nb_b06",
+      "who": "r1",
+      "item": "आलू + प्याज",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-04-30T10:01",
+      "createdAt": 1777523460000
+    },
+    {
+      "id": "rn_nb_b07",
+      "who": "r1",
+      "item": "गैस",
+      "qty": 3.3,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "घर से (कॉपी से)",
+      "date": "2026-04-30T10:02",
+      "createdAt": 1777523520000
+    },
+    {
+      "id": "rn_nb_b08",
+      "who": "r1",
+      "item": "चावल",
+      "qty": 10,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-09-08T10:00",
+      "createdAt": 1788841800000
+    },
+    {
+      "id": "rn_nb_b09",
+      "who": "r1",
+      "item": "दाल",
+      "qty": 500,
+      "unit": "ग्राम",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-09-08T10:01",
+      "createdAt": 1788841860000
+    },
+    {
+      "id": "rn_nb_b10",
+      "who": "r1",
+      "item": "प्याज",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-09-08T10:02",
+      "createdAt": 1788841920000
+    },
+    {
+      "id": "rn_nb_b11",
+      "who": "r1",
+      "item": "चावल",
+      "qty": 10,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-10-22T10:00",
+      "createdAt": 1792643400000
+    },
+    {
+      "id": "rn_nb_b12",
+      "who": "r1",
+      "item": "आटा",
+      "qty": 7,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-10-22T10:01",
+      "createdAt": 1792643460000
+    },
+    {
+      "id": "rn_nb_b13",
+      "who": "r1",
+      "item": "चावल",
+      "qty": 15,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-11-22T10:00",
+      "createdAt": 1795321800000
+    },
+    {
+      "id": "rn_nb_b14",
+      "who": "r1",
+      "item": "आटा",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-11-22T10:01",
+      "createdAt": 1795321860000
+    },
+    {
+      "id": "rn_nb_s01",
+      "who": "r2",
+      "item": "चावल",
+      "qty": 20,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-04-01T11:00",
+      "createdAt": 1775021400000
+    },
+    {
+      "id": "rn_nb_s02",
+      "who": "r2",
+      "item": "दाल",
+      "qty": 1,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-04-01T11:01",
+      "createdAt": 1775021460000
+    },
+    {
+      "id": "rn_nb_s03",
+      "who": "r2",
+      "item": "आटा",
+      "qty": 10,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "5 kg + 5 kg (कॉपी से)",
+      "date": "2026-04-01T11:02",
+      "createdAt": 1775021520000
+    },
+    {
+      "id": "rn_nb_s04",
+      "who": "r2",
+      "item": "आलू + प्याज",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-07-01T10:00",
+      "createdAt": 1782880200000
+    },
+    {
+      "id": "rn_nb_s05",
+      "who": "r2",
+      "item": "दाल",
+      "qty": 500,
+      "unit": "ग्राम",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-07-01T10:01",
+      "createdAt": 1782880260000
+    },
+    {
+      "id": "rn_nb_s06",
+      "who": "r2",
+      "item": "चावल",
+      "qty": 10,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-07-01T10:02",
+      "createdAt": 1782880320000
+    },
+    {
+      "id": "rn_nb_s07",
+      "who": "r2",
+      "item": "आलू + प्याज",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "प्याज + आलू (कॉपी से)",
+      "date": "2026-07-01T10:03",
+      "createdAt": 1782880380000
+    },
+    {
+      "id": "rn_nb_s08",
+      "who": "r2",
+      "item": "गैस",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "घर से (कॉपी से)",
+      "date": "2026-09-10T10:00",
+      "createdAt": 1788845400000
+    },
+    {
+      "id": "rn_nb_s09",
+      "who": "r2",
+      "item": "चावल",
+      "qty": 10,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-09-18T10:00",
+      "createdAt": 1788845460000
+    },
+    {
+      "id": "rn_nb_s10",
+      "who": "r2",
+      "item": "आटा",
+      "qty": 5,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-09-26T10:00",
+      "createdAt": 1790397000000
+    },
+    {
+      "id": "rn_nb_s11",
+      "who": "r2",
+      "item": "चावल",
+      "qty": 10,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-10-23T10:00",
+      "createdAt": 1792729800000
+    },
+    {
+      "id": "rn_nb_s12",
+      "who": "r2",
+      "item": "चावल",
+      "qty": 15,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-11-22T11:00",
+      "createdAt": 1795325400000
+    },
+    {
+      "id": "rn_nb_s13",
+      "who": "r2",
+      "item": "आटा",
+      "qty": 10,
+      "unit": "किग्रा",
+      "price": 0,
+      "note": "कॉपी से",
+      "date": "2026-11-22T11:01",
+      "createdAt": 1795325460000
+    }
+  ],
   "parties": [
     {
       "id": "sadanand_1",
@@ -3631,6 +3944,56 @@
   }
 
   let state = loadState();
+  let pendingNbSeedPush = false;
+  (function seedNotebookRationOnce() {
+    const SEED_KEY = 'mera_khata_nb_ration_seed_v3';
+    try {
+      if (localStorage.getItem(SEED_KEY) === '1') return;
+      const seedItems = [{"id": "rn_nb_b01", "who": "r1", "item": "चावल", "qty": 20, "unit": "किग्रा", "price": 0, "note": "10 kg + 10 kg (अनुमानित तारीख)", "date": "2026-04-01T10:00", "createdAt": 1775017800000}, {"id": "rn_nb_b02", "who": "r1", "item": "दाल", "qty": 1, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T10:01", "createdAt": 1775017860000}, {"id": "rn_nb_b03", "who": "r1", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T10:02", "createdAt": 1775017920000}, {"id": "rn_nb_b04", "who": "r1", "item": "आटा", "qty": 9, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T10:03", "createdAt": 1775017980000}, {"id": "rn_nb_b05", "who": "r1", "item": "आटा", "qty": 8, "unit": "किग्रा", "price": 0, "note": "गेहूं के बदले आटा (कॉपी से)", "date": "2026-04-30T10:00", "createdAt": 1777523400000}, {"id": "rn_nb_b06", "who": "r1", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-04-30T10:01", "createdAt": 1777523460000}, {"id": "rn_nb_b07", "who": "r1", "item": "गैस", "qty": 3.3, "unit": "किग्रा", "price": 0, "note": "घर से (कॉपी से)", "date": "2026-04-30T10:02", "createdAt": 1777523520000}, {"id": "rn_nb_b08", "who": "r1", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-09-08T10:00", "createdAt": 1788841800000}, {"id": "rn_nb_b09", "who": "r1", "item": "दाल", "qty": 500, "unit": "ग्राम", "price": 0, "note": "कॉपी से", "date": "2026-09-08T10:01", "createdAt": 1788841860000}, {"id": "rn_nb_b10", "who": "r1", "item": "प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-09-08T10:02", "createdAt": 1788841920000}, {"id": "rn_nb_b11", "who": "r1", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-10-22T10:00", "createdAt": 1792643400000}, {"id": "rn_nb_b12", "who": "r1", "item": "आटा", "qty": 7, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-10-22T10:01", "createdAt": 1792643460000}, {"id": "rn_nb_b13", "who": "r1", "item": "चावल", "qty": 15, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-11-22T10:00", "createdAt": 1795321800000}, {"id": "rn_nb_b14", "who": "r1", "item": "आटा", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-11-22T10:01", "createdAt": 1795321860000}, {"id": "rn_nb_s01", "who": "r2", "item": "चावल", "qty": 20, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T11:00", "createdAt": 1775021400000}, {"id": "rn_nb_s02", "who": "r2", "item": "दाल", "qty": 1, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T11:01", "createdAt": 1775021460000}, {"id": "rn_nb_s03", "who": "r2", "item": "आटा", "qty": 10, "unit": "किग्रा", "price": 0, "note": "5 kg + 5 kg (अनुमानित तारीख)", "date": "2026-04-01T11:02", "createdAt": 1775021520000}, {"id": "rn_nb_s04", "who": "r2", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-07-01T10:00", "createdAt": 1782880200000}, {"id": "rn_nb_s05", "who": "r2", "item": "दाल", "qty": 500, "unit": "ग्राम", "price": 0, "note": "कॉपी से", "date": "2026-07-01T10:01", "createdAt": 1782880260000}, {"id": "rn_nb_s06", "who": "r2", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-07-01T10:02", "createdAt": 1782880320000}, {"id": "rn_nb_s07", "who": "r2", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "प्याज + आलू (कॉपी से)", "date": "2026-07-01T10:03", "createdAt": 1782880380000}, {"id": "rn_nb_s08", "who": "r2", "item": "गैस", "qty": 5, "unit": "किग्रा", "price": 0, "note": "घर से (अनुमानित तारीख)", "date": "2026-09-10T10:00", "createdAt": 1788845400000}, {"id": "rn_nb_s09", "who": "r2", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-09-18T10:00", "createdAt": 1788845460000}, {"id": "rn_nb_s10", "who": "r2", "item": "आटा", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-09-26T10:00", "createdAt": 1790397000000}, {"id": "rn_nb_s11", "who": "r2", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-10-23T10:00", "createdAt": 1792729800000}, {"id": "rn_nb_s12", "who": "r2", "item": "चावल", "qty": 15, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-11-22T11:00", "createdAt": 1795325400000}, {"id": "rn_nb_s13", "who": "r2", "item": "आटा", "qty": 10, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-11-22T11:01", "createdAt": 1795325460000}];
+      if (!Array.isArray(state.ration)) state.ration = [];
+      const byIdMain = new Map(state.ration.filter(Boolean).map(x => [x.id, x]));
+      for (const it of seedItems) {
+        if (!byIdMain.has(it.id)) {
+          state.ration.push(it);
+        } else {
+          const ex = byIdMain.get(it.id);
+          if (it.id === 'rn_nb_s08' || it.id === 'rn_nb_s09') {
+            ex.date = it.date;
+            ex.note = it.note;
+          }
+        }
+      }
+      if (!state.rationSpaces || typeof state.rationSpaces !== 'object') state.rationSpaces = {};
+      if (!state.rationSpaces.room_main) {
+        state.rationSpaces.room_main = {
+          roommates: state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' },
+          r1Phone: '9546192159',
+          r2Phone: '6204681575',
+          members: [
+            { id: 'r1', name: (state.roommates && state.roommates.r1) || 'Bàlkríshñà', phone: '9546192159' },
+            { id: 'r2', name: (state.roommates && state.roommates.r2) || 'Sadanand Nimare', phone: '6204681575' }
+          ],
+          items: []
+        };
+      }
+      if (!Array.isArray(state.rationSpaces.room_main.items)) state.rationSpaces.room_main.items = [];
+      const byIdSpace = new Map(state.rationSpaces.room_main.items.filter(Boolean).map(x => [x.id, x]));
+      for (const it of seedItems) {
+        if (!byIdSpace.has(it.id)) {
+          state.rationSpaces.room_main.items.push(it);
+        } else {
+          const ex = byIdSpace.get(it.id);
+          if (it.id === 'rn_nb_s08' || it.id === 'rn_nb_s09') {
+            ex.date = it.date;
+            ex.note = it.note;
+          }
+        }
+      }
+      state.updatedAt = Date.now() + 5000;
+      pendingNbSeedPush = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  })();
   let currentTab = 'customer';
   let rationFilter = 'all';
   let editingRationId = null;
@@ -4341,6 +4704,9 @@
     if (editingTxnId) {
       const t = state.txns.find(x => x.id === editingTxnId);
       if (t) {
+        const _wasOldEdit = isOlderThan12Hours(t);
+        const _oldAmtEdit = Number(t.amount) || 0;
+        const _pEdit = state.parties.find(x => x.id === t.partyId);
         const doSaveEdit = () => {
           t.amount = Math.round(amount * 100) / 100;
           t.mode = currentTxnMode;
@@ -4351,6 +4717,10 @@
           closeModal('txnModal');
           renderDetail();
           showToast('लेन-देन अपडेट हो गया');
+          if (_wasOldEdit && _pEdit) {
+            const ph = isCounterpartyView(_pEdit) ? (_pEdit.ownerPhone || '') : (_pEdit.phone || '');
+            openMandatoryMsgModal(ph, buildTxnChangeMsg(_pEdit, 'बदली', _oldAmtEdit, t.amount, t.note));
+          }
         };
         requirePinIfOld(t, 'एडिट करने', doSaveEdit);
         return;
@@ -4388,12 +4758,20 @@
     const tObj = state.txns.find(t => t.id === idToDel);
     requirePinIfOld(tObj, 'डिलीट करने', () => {
       closeModal('txnModal');
+      const _wasOldDel = isOlderThan12Hours(tObj);
+      const _delAmt = tObj ? (Number(tObj.amount) || 0) : 0;
+      const _delNote = tObj ? (tObj.note || '') : '';
+      const _pDel = tObj ? state.parties.find(x => x.id === tObj.partyId) : null;
       openConfirm('लेन-देन हटाएं?', 'क्या आप यह एंट्री हटाना चाहते हैं?', () => {
         lastDeletedTxnId = idToDel;
         state.txns = state.txns.filter(t => t.id !== idToDel);
         saveState();
         renderDetail();
         showToast('एंट्री हटा दी गई');
+        if (_wasOldDel && _pDel) {
+          const ph = isCounterpartyView(_pDel) ? (_pDel.ownerPhone || '') : (_pDel.phone || '');
+          openMandatoryMsgModal(ph, buildTxnChangeMsg(_pDel, 'हटाई', _delAmt, 0, _delNote));
+        }
       });
     });
   });
@@ -4588,6 +4966,7 @@
   document.querySelectorAll('.modal-backdrop').forEach(bd => {
     bd.addEventListener('click', e => {
       if (e.target === bd) {
+        if (bd.id === 'mandatoryMsgModal') return;
         if (bd.id === 'userModal' && !isLoggedIn()) return;
         bd.classList.remove('open');
       }
@@ -4736,13 +5115,19 @@
       counts[who] = (counts[who] || 0) + 1;
       grandTotal += price;
 
-      const key = (r.item || '').trim().toLowerCase() + '||' + (r.unit || 'किग्रा');
+      let normUnit = r.unit || 'किग्रा';
+      let normQty = Number(r.qty) || 0;
+      if (normUnit === 'ग्राम' || normUnit === 'g') {
+        normUnit = 'किग्रा';
+        normQty = normQty / 1000;
+      }
+      const key = (r.item || '').trim().toLowerCase() + '||' + normUnit;
       if (!itemMap[key]) {
         const qtyBy = {};
         members.forEach(m => { qtyBy[m.id] = 0; });
-        itemMap[key] = { item: r.item.trim(), unit: r.unit || 'किग्रा', qtyBy };
+        itemMap[key] = { item: r.item.trim(), unit: normUnit, qtyBy };
       }
-      itemMap[key].qtyBy[who] = (itemMap[key].qtyBy[who] || 0) + (Number(r.qty) || 0);
+      itemMap[key].qtyBy[who] = (itemMap[key].qtyBy[who] || 0) + normQty;
     }
 
     const perPerson = members.length > 0 ? Math.round((grandTotal / members.length) * 100) / 100 : 0;
@@ -4756,11 +5141,8 @@
       let statusLine = '<span style="color:var(--got);">बराबर है</span>';
       if (diff > 0.5) statusLine = `<span style="color:var(--got);">+${fmtMoney(diff)} ज़्यादा</span>`;
       else if (diff < -0.5) statusLine = `<span style="color:var(--gave);">${fmtMoney(Math.abs(diff))} और लाएं</span>`;
-      return `<div class="summary-box" style="background:var(--surface);padding:12px 8px;">
-        <div class="summary-label" style="font-weight:700;color:var(--text);">${esc(m.name)}</div>
-        <div class="summary-value" style="color:${color};font-size:18px;">${fmtMoney(t)}</div>
-        <div style="font-size:11px;font-weight:700;margin-top:2px;">${statusLine}</div>
-        <div style="font-size:10px;color:var(--text-muted);">${counts[m.id] || 0} एंट्री</div>
+      return `<div class="summary-box" style="background:var(--surface);padding:10px 8px;">
+        <div class="summary-label" style="font-weight:700;font-size:14px;color:${color};">${esc(m.name)}</div>
       </div>`;
     }).join('');
 
@@ -4830,21 +5212,53 @@
     if (filtered.length === 0) {
       entriesEl.innerHTML = '<div class="empty" style="padding:20px;">इस फ़िल्टर में कोई एंट्री नहीं मिली।</div>';
     } else {
-      entriesEl.innerHTML = filtered.map(r => {
-        const info = nameMap[r.who] || { name: 'रूममेट', color: 'var(--primary)' };
-        return `<div class="ration-entry" data-ration-id="${esc(r.id)}">
-          <div style="min-width:0;">
-            <div style="font-size:14px;font-weight:700;">
-              <span class="who-tag" style="background:${info.color}20;color:${info.color};">${esc(info.name)}</span>
-              ${esc(r.item)} — ${fmtQty(r.qty, r.unit)}
+      // Group entries Date-wise (YYYY-MM-DD)
+      const groups = [];
+      const groupMap = new Map();
+      for (const r of filtered) {
+        const key = String(r.date || '').slice(0, 10) || 'undated';
+        if (!groupMap.has(key)) {
+          const g = { key, items: [], total: 0 };
+          groupMap.set(key, g);
+          groups.push(g);
+        }
+        const grp = groupMap.get(key);
+        grp.items.push(r);
+        grp.total += Number(r.price) || 0;
+      }
+      const fmtDayLabel = (k) => {
+        if (k === 'undated') return 'बिना तारीख';
+        const parts = k.split('-');
+        if (parts.length !== 3) return k;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(d.getTime())) return k;
+        return d.toLocaleDateString('hi-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+      };
+      entriesEl.innerHTML = groups.map(g => {
+        const rowsHtml = g.items.map(r => {
+          const info = nameMap[r.who] || { name: 'रूममेट', color: 'var(--primary)' };
+          return `<div class="ration-entry" data-ration-id="${esc(r.id)}">
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:700;">
+                <span class="who-tag" style="background:${info.color}20;color:${info.color};">${esc(info.name)}</span>
+                ${esc(r.item)} — ${fmtQty(r.qty, r.unit)}
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+                ${r.note ? esc(r.note) : esc(fmtDate(r.date))}
+              </div>
             </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-              ${esc(fmtDate(r.date))}${r.note ? ' • ' + esc(r.note) : ''}
+            <div style="font-weight:800;font-size:14px;flex-shrink:0;color:${info.color};">
+              ${fmtMoney(r.price)}
             </div>
+          </div>`;
+        }).join('');
+        const rightMeta = g.total > 0 ? `${g.items.length} एंट्री • ${fmtMoney(g.total)}` : `${g.items.length} एंट्री`;
+        return `<div style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:var(--surface-2);border-radius:8px;font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">
+            <span>📅 ${esc(fmtDayLabel(g.key))}</span>
+            <span>${esc(rightMeta)}</span>
           </div>
-          <div style="font-weight:800;font-size:14px;flex-shrink:0;color:${info.color};">
-            ${fmtMoney(r.price)}
-          </div>
+          ${rowsHtml}
         </div>`;
       }).join('');
     }
@@ -4935,6 +5349,9 @@
     if (editingRationId) {
       const r = _rList.find(x => x.id === editingRationId);
       if (r) {
+        const _wasOldR = isOlderThan12Hours(r);
+        const _oldRP = Number(r.price) || 0;
+        const _oldRI = r.item || '';
         requirePinIfOld(r, 'एडिट करने', () => {
           r.who = currentRationWho;
           r.item = item;
@@ -4947,6 +5364,12 @@
           closeModal('rationModal');
           renderRation();
           showToast('राशन एंट्री अपडेट हो गई');
+          if (_wasOldR) {
+            const me = getActiveUserObj();
+            const otherM = getRationMembers().find(m => normPhone(m.phone || '') !== normPhone(me.phone) && m.phone);
+            const msg = `⚠️ रूम राशन बदलाव (${me.name}):\n12 घंटे से पुरानी एंट्री बदली गई:\n${_oldRI} (${fmtMoney(_oldRP)}) → ${r.item} ${fmtQty(r.qty, r.unit)} (${fmtMoney(r.price)})`;
+            openMandatoryMsgModal(otherM ? otherM.phone : '', msg);
+          }
         });
         return;
       }
@@ -4976,11 +5399,19 @@
     const rObj = getRationItems().find(x => x.id === idDel);
     requirePinIfOld(rObj, 'डिलीट करने', () => {
       closeModal('rationModal');
+      const _wasOldRDel = isOlderThan12Hours(rObj);
+      const _rDelItem = rObj ? `${rObj.item} (${fmtQty(rObj.qty, rObj.unit)}, ${fmtMoney(rObj.price)})` : '';
       openConfirm('राशन एंट्री हटाएं?', 'क्या आप यह सामान एंट्री हटाना चाहते हैं?', () => {
         setRationItems(getRationItems().filter(x => x.id !== idDel));
         saveState();
         renderRation();
         showToast('एंट्री हटा दी गई');
+        if (_wasOldRDel) {
+          const me = getActiveUserObj();
+          const otherM = getRationMembers().find(m => normPhone(m.phone || '') !== normPhone(me.phone) && m.phone);
+          const msg = `⚠️ रूम राशन सूचना (${me.name}):\n12 घंटे से पुरानी एंट्री *हटाई गई*:\n${_rDelItem}`;
+          openMandatoryMsgModal(otherM ? otherM.phone : '', msg);
+        }
       });
     });
   });
@@ -5252,7 +5683,7 @@
       if (remote && typeof remote === 'object') {
         const rTime = Number(remote.updatedAt) || 0;
         const lTime = Number(state.updatedAt) || 0;
-        if (rTime > lTime) {
+        if (rTime > lTime && !pendingNbSeedPush) {
           const _prevTxnIds = new Set((state.txns || []).map(x => x.id));
           const _prevRationIds = new Set((getRationItems() || []).map(x => x.id));
           const _hadLocalState = lTime > 0;
@@ -5292,7 +5723,15 @@
   function startSyncLoop() {
     if (syncTimer) clearInterval(syncTimer);
     if (getSyncEndpoint()) {
-      pullFromCloud(true);
+      if (pendingNbSeedPush) {
+        pushToCloud().then(() => {
+          pendingNbSeedPush = false;
+          try { localStorage.setItem('mera_khata_nb_ration_seed_v3', '1'); } catch (e) {}
+          renderHome();
+        }).catch(() => {});
+      } else {
+        pullFromCloud(true);
+      }
       syncTimer = setInterval(() => pullFromCloud(true), 5000);
     }
   }
@@ -5558,7 +5997,7 @@
     const rTab = $('tabBtnRation');
     if (rTab) rTab.style.display = '';
     if (tabsEl) tabsEl.style.gridTemplateColumns = 'repeat(3, 1fr)';
-    if ($('adminSyncBox')) $('adminSyncBox').style.display = admin ? 'block' : 'none';
+    if ($('adminSyncBox')) $('adminSyncBox').style.display = 'none';
     if ($('adminBackupRow')) $('adminBackupRow').style.display = admin ? 'flex' : 'none';
     if ($('adminImportRow')) $('adminImportRow').style.display = admin ? 'flex' : 'none';
     if ($('adminWipeRow')) $('adminWipeRow').style.display = admin ? 'flex' : 'none';
@@ -5774,6 +6213,12 @@
   } catch (e) {}
 
   window.addEventListener('popstate', () => {
+    // 0. Block back while mandatory 12-hr message is pending
+    if ($('mandatoryMsgModal') && $('mandatoryMsgModal').classList.contains('open')) {
+      showToast('पहले SMS या WhatsApp भेजें');
+      pushBackGuard();
+      return;
+    }
     // 1. If any modal is open, close it and stay in app
     if (closeTopOpenModal()) {
       pushBackGuard();
@@ -5827,6 +6272,33 @@
     showToast('मेरा खाता ऐप इंस्टॉल हो गया!');
     if ($('pwaInstallRow')) $('pwaInstallRow').style.display = 'none';
   });
+
+  function openMandatoryMsgModal(targetPhone, msg) {
+    const cleanPh = String(targetPhone || '').replace(/\D/g, '');
+    const waPh = cleanPh.length === 10 ? '91' + cleanPh : cleanPh;
+    $('mandMsgPreview').textContent = msg;
+    $('btnMandSMS').href = cleanPh ? `sms:${cleanPh}?body=${encodeURIComponent(msg)}` : `sms:?body=${encodeURIComponent(msg)}`;
+    $('btnMandWA').href = waPh ? `https://wa.me/${waPh}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    openModal('mandatoryMsgModal');
+  }
+
+  $('btnMandSMS').addEventListener('click', () => {
+    setTimeout(() => { closeModal('mandatoryMsgModal'); showToast('SMS ऐप खुल गया ✓'); }, 200);
+  });
+  $('btnMandWA').addEventListener('click', () => {
+    setTimeout(() => { closeModal('mandatoryMsgModal'); showToast('WhatsApp खुल गया ✓'); }, 200);
+  });
+
+  function buildTxnChangeMsg(partyObj, actionWord, oldAmt, newAmt, note) {
+    const me = getActiveUserObj();
+    const st = getPartyStats(partyObj.id);
+    const vBal = viewBalance(st.balance, partyObj);
+    const balTxt = vBal > 0 ? `नया बैलेंस: ${fmtMoney(vBal)} आपको देने हैं` : (vBal < 0 ? `नया बैलेंस: ${fmtMoney(Math.abs(vBal))} आपको मिलेंगे` : 'नया बैलेंस: हिसाब चुकता (₹0)');
+    if (actionWord === 'हटाई') {
+      return `⚠️ सूचना (${me.name}):\n12 घंटे से पुरानी एंट्री *हटाई गई*।\nराशि: ${fmtMoney(oldAmt)}${note ? ' (' + note + ')' : ''}\n${balTxt}`;
+    }
+    return `⚠️ सूचना (${me.name}):\n12 घंटे से पुरानी एंट्री *बदली गई*।\nपहले: ${fmtMoney(oldAmt)} → अब: ${fmtMoney(newAmt)}${note ? ' (' + note + ')' : ''}\n${balTxt}`;
+  }
 
   // Initialize
   applyTheme();
