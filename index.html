@@ -1566,9 +1566,11 @@
       <div class="summary-wrap">
         <div class="summary-card">
           <div id="rmMembersGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--border);"></div>
-          <div class="summary-footer">
-            <button type="button" class="btn-outline" id="btnEditRoommates" style="padding:5px 10px;font-size:12px;">रूममेट जोड़ें / बदलें</button>
-            <button type="button" class="btn-outline" id="btnShareRationWA" style="padding:5px 10px;font-size:12px;color:#059669;border-color:#059669;">WhatsApp शेयर</button>
+          <div class="summary-footer" style="flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn-outline" id="btnEditRoommates" style="padding:5px 9px;font-size:11.5px;">रूममेट जोड़ें / बदलें</button>
+            <button type="button" class="btn-outline" id="btnExportRationCSV" style="padding:5px 9px;font-size:11.5px;">CSV</button>
+            <button type="button" class="btn-outline" id="btnPrintRation" style="padding:5px 9px;font-size:11.5px;">PDF</button>
+            <button type="button" class="btn-outline" id="btnShareRationWA" style="padding:5px 9px;font-size:11.5px;color:#059669;border-color:#059669;">WhatsApp शेयर</button>
           </div>
         </div>
       </div>
@@ -2329,9 +2331,12 @@
       यह PIN 12 घंटे से पुरानी एंट्री एडिट या डिलीट करने पर मांगा जाता है और Firebase पर आपके खाते के साथ सिंक रहता है।
     </p>
     <form id="changeSecPinForm">
-      <div class="field">
+      <div class="field" id="oldSecPinField">
         <label for="oldSecPinInput">मौजूदा 4-अंकों का PIN *</label>
         <input type="password" id="oldSecPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:20px;letter-spacing:8px;" required>
+      </div>
+      <div id="gmailResetPinWrap" style="display:none;margin:-4px 0 10px;text-align:right;">
+        <button type="button" id="btnResetPinViaGoogle" style="border:none;background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;padding:2px 0;">पुराना PIN भूल गए? Gmail से रीसेट करें</button>
       </div>
       <div class="field">
         <label for="newSecPinInput">नया 4-अंकों का PIN *</label>
@@ -2347,6 +2352,20 @@
         <button type="submit" class="btn-primary">नया PIN सेव करें</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- EDIT HISTORY MODAL -->
+<div class="modal-backdrop" id="editHistoryModal" style="z-index:206;">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h3 class="modal-title" style="font-size:16px;">✎ बदलाव का पूरा इतिहास</h3>
+      <button class="close-btn" data-close="editHistoryModal">&times;</button>
+    </div>
+    <div id="editHistoryBody" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" data-close="editHistoryModal">बंद करें</button>
+    </div>
   </div>
 </div>
 
@@ -2619,10 +2638,37 @@
   let toastTimer = null;
   function showToast(msg) {
     const t = $('toast');
+    t.style.pointerEvents = 'none';
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function showUndoToast(msg, onUndo) {
+    const t = $('toast');
+    t.style.pointerEvents = 'auto';
+    t.innerHTML = '';
+    const span = document.createElement('span');
+    span.textContent = msg + ' ';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Undo';
+    btn.style.cssText = 'margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid #34d399;background:#059669;color:#fff;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;';
+    btn.addEventListener('click', () => {
+      clearTimeout(toastTimer);
+      t.classList.remove('show');
+      t.style.pointerEvents = 'none';
+      if (typeof onUndo === 'function') onUndo();
+    });
+    t.appendChild(span);
+    t.appendChild(btn);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.classList.remove('show');
+      t.style.pointerEvents = 'none';
+    }, 5200);
   }
 
   function applyTheme() {
@@ -2930,7 +2976,7 @@
       const runLabel = `Bal. ${fmtMoney(Math.abs(effRun))}`;
       const runCls = effRun > 0 ? 'bal-get' : (effRun < 0 ? 'bal-pay' : '');
       const _editBadge = t.editedAt
-        ? `<div class="txn-edit-badge" style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;line-height:1.3;">✎ बदला गया: ${esc(fmtDate(new Date(Number(t.editedAt)).toISOString()))}${t.editedBy ? ' (' + esc(t.editedBy) + ')' : ''}${t.lastEditSummary ? ' • ' + esc(t.lastEditSummary) : ''}</div>`
+        ? `<div class="txn-edit-badge" data-hist-type="txn" data-hist-id="${esc(t.id)}" style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;line-height:1.3;cursor:pointer;">✎ बदला गया: ${esc(fmtDate(new Date(Number(t.editedAt)).toISOString()))}${t.editedBy ? ' (' + esc(t.editedBy) + ')' : ''}${t.lastEditSummary ? ' • ' + esc(t.lastEditSummary) : ''}</div>`
         : '';
       return `${_mDiv}<div class="txn-row" data-txn-id="${esc(t.id)}">
         <div class="txn-info">
@@ -3091,7 +3137,7 @@
 
   function updatePinSettingsUI() {
     const me = getActiveUserObj();
-    const isCustom = me && me.pin && String(me.pin) !== '1234';
+    const isCustom = me && (Boolean(me.pinHash) || (me.pin && String(me.pin) !== '1234'));
     $('pinStatusText').textContent = isCustom
       ? 'कस्टम PIN सेट है (Firebase सिंक ✓)'
       : 'पुरानी एंट्री एडिट / डिलीट सुरक्षा (PIN बदलें)';
@@ -3241,7 +3287,56 @@
     }
   });
 
+  function openEditHistoryModal(type, id) {
+    let item = null;
+    if (type === 'ration') item = getRationItems().find(x => x && x.id === id);
+    else item = state.txns.find(x => x && x.id === id);
+    if (!item) return;
+    const hist = Array.isArray(item.editHistory) ? [...item.editHistory].reverse() : [];
+    const body = $('editHistoryBody');
+    if (hist.length === 0) {
+      body.innerHTML = `<div style="padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:13px;">
+        <div><strong>बदला गया:</strong> ${item.editedAt ? esc(fmtDate(new Date(Number(item.editedAt)).toISOString())) : '-'}</div>
+        ${item.editedBy ? `<div><strong>किसने:</strong> ${esc(item.editedBy)}</div>` : ''}
+        ${item.lastEditSummary ? `<div><strong>बदलाव:</strong> ${esc(item.lastEditSummary)}</div>` : ''}
+      </div>`;
+    } else {
+      body.innerHTML = hist.map((h, idx) => {
+        let details = '';
+        if (h.summary) {
+          details = esc(h.summary);
+        } else {
+          const parts = [];
+          if (h.oldAmount !== undefined && h.newAmount !== undefined && h.oldAmount !== h.newAmount) {
+            parts.push(`राशि: ${fmtMoney(h.oldAmount)} → ${fmtMoney(h.newAmount)}`);
+          }
+          if ((h.oldNote || '') !== (h.newNote || '')) {
+            parts.push(`नोट: "${esc(h.oldNote || '-')}" → "${esc(h.newNote || '-')}"`);
+          }
+          details = parts.join('<br>') || 'विवरण अपडेट';
+        }
+        return `<div style="padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:12.5px;line-height:1.45;">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--text);">
+            <span>#${hist.length - idx} ${esc(h.by || 'उपयोगकर्ता')}</span>
+            <span style="font-size:11px;color:var(--text-muted);">${h.at ? esc(fmtDate(new Date(Number(h.at)).toISOString())) : ''}</span>
+          </div>
+          <div style="margin-top:4px;color:var(--warning);font-weight:600;">${details}</div>
+        </div>`;
+      }).join('');
+    }
+    openModal('editHistoryModal');
+  }
+
+  document.addEventListener('click', e => {
+    const badge = e.target.closest('.txn-edit-badge[data-hist-id]');
+    if (!badge) return;
+    e.stopPropagation();
+    e.preventDefault();
+    openEditHistoryModal(badge.dataset.histType, badge.dataset.histId);
+  }, true);
+
   $('txnList').addEventListener('click', e => {
+    if (e.target.closest('.txn-edit-badge')) return;
     const row = e.target.closest('.txn-row');
     if (row) openTxnModal(null, row.dataset.txnId);
   });
@@ -3289,6 +3384,8 @@
       'खाता हटाएं?',
       `"${p.name}" और इसके सभी लेन-देन हमेशा के लिए हट जाएंगे।`,
       () => {
+        const _backupParty = { ...p };
+        const _backupPartyTxns = state.txns.filter(t => t.partyId === activePartyId).map(t => ({ ...t }));
         lastDeletedPartyId = activePartyId;
         deletedPartyIds.add(activePartyId);
         pendingPartyIds.delete(activePartyId);
@@ -3296,7 +3393,19 @@
         state.txns = state.txns.filter(t => t.partyId !== activePartyId);
         saveState();
         closePartyDetail();
-        showToast('खाता हटा दिया गया');
+        showUndoToast(`"${_backupParty.name}" हटाया गया`, () => {
+          deletedPartyIds.delete(_backupParty.id);
+          pendingPartyIds.add(_backupParty.id);
+          state.parties.unshift(_backupParty);
+          for (const bt of _backupPartyTxns) {
+            deletedTxnIds.delete(bt.id);
+            pendingTxnIds.add(bt.id);
+            state.txns.push(bt);
+          }
+          saveState();
+          renderHome();
+          showToast('खाता और लेन-देन वापस आ गए ✓');
+        });
       }
     );
   });
@@ -3440,7 +3549,7 @@
     listEl.innerHTML = filtered.map(t => {
       const noteTxt = t.note ? t.note : (t.effType === 'gave' ? 'You gave' : 'You got');
       const _prEditBadge = t.editedAt
-        ? `<div style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;">✎ बदला गया: ${esc(fmtDate(new Date(Number(t.editedAt)).toISOString()))}${t.lastEditSummary ? ' • ' + esc(t.lastEditSummary) : ''}</div>`
+        ? `<div class="txn-edit-badge" data-hist-type="txn" data-hist-id="${esc(t.id)}" style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;cursor:pointer;">✎ बदला गया: ${esc(fmtDate(new Date(Number(t.editedAt)).toISOString()))}${t.lastEditSummary ? ' • ' + esc(t.lastEditSummary) : ''}</div>`
         : '';
       return `<div class="pr-row">
         <div class="pr-row-info">
@@ -3642,6 +3751,13 @@
           closeModal('txnModal');
           renderDetail();
           showToast('लेन-देन अपडेट हो गया');
+          if (_pEdit) {
+            const _pushPhEdit = getCounterpartyPhone(_pEdit);
+            if (_pushPhEdit) {
+              const _meNm = (_meEdit && _meEdit.name) ? _meEdit.name : 'Mera Khata';
+              sendBackgroundPush([_pushPhEdit], 'लेन-देन अपडेट', `${_meNm} ने एंट्री बदली: ${fmtMoney(_oldAmtEdit)} → ${fmtMoney(t.amount)}${t.note ? ' (' + t.note + ')' : ''}`);
+            }
+          }
           if (_wasOldEdit && _pEdit) {
             const ph = isCounterpartyView(_pEdit) ? (_pEdit.ownerPhone || '') : (_pEdit.phone || '');
             openMandatoryMsgModal(ph, buildTxnChangeMsg(_pEdit, 'बदली', _oldAmtEdit, t.amount, t.note));
@@ -3678,6 +3794,14 @@
     const _partyAutoSms = _targetPartyObj && typeof _targetPartyObj.autoSMS === 'boolean'
       ? _targetPartyObj.autoSMS
       : (state.autoSMS !== false);
+    if (_wasNew && _targetPartyObj) {
+      const _pushPhNew = getCounterpartyPhone(_targetPartyObj);
+      if (_pushPhNew) {
+        const _meNew = getActiveUserObj();
+        const _actLbl = _savedType === 'gave' ? 'दिए' : 'मिले';
+        sendBackgroundPush([_pushPhNew], 'नया लेन-देन जुड़ा', `${(_meNew && _meNew.name) || 'Mera Khata'}: ${_actLbl} ${fmtMoney(_savedAmt)}${_savedNote ? ' (' + _savedNote + ')' : ''}`);
+      }
+    }
     if (_wasNew && _partyAutoSms) {
       openReceiptModal(_targetPartyId, _savedType, _savedAmt, _savedNote);
     }
@@ -3694,13 +3818,33 @@
       const _delNote = tObj ? (tObj.note || '') : '';
       const _pDel = tObj ? state.parties.find(x => x.id === tObj.partyId) : null;
       openConfirm('लेन-देन हटाएं?', 'क्या आप यह एंट्री हटाना चाहते हैं?', () => {
+        const _backupTxn = tObj ? { ...tObj } : null;
         lastDeletedTxnId = idToDel;
         deletedTxnIds.add(idToDel);
         pendingTxnIds.delete(idToDel);
         state.txns = state.txns.filter(t => t.id !== idToDel);
         saveState();
         renderDetail();
-        showToast('एंट्री हटा दी गई');
+        if (_pDel) {
+          const _pushPhDel = getCounterpartyPhone(_pDel);
+          if (_pushPhDel) {
+            const _meDel = getActiveUserObj();
+            sendBackgroundPush([_pushPhDel], 'लेन-देन हटाया गया', `${(_meDel && _meDel.name) || 'Mera Khata'} ने ${fmtMoney(_delAmt)} की एंट्री हटाई${_delNote ? ' (' + _delNote + ')' : ''}`);
+          }
+        }
+        if (_backupTxn && !_wasOldDel) {
+          showUndoToast('एंट्री हटाई गई', () => {
+            deletedTxnIds.delete(_backupTxn.id);
+            pendingTxnIds.add(_backupTxn.id);
+            state.txns.push(_backupTxn);
+            saveState();
+            if (activePartyId) renderDetail();
+            else renderHome();
+            showToast('एंट्री वापस आ गई ✓');
+          });
+        } else {
+          showToast('एंट्री हटा दी गई');
+        }
         if (_wasOldDel && _pDel) {
           const ph = isCounterpartyView(_pDel) ? (_pDel.ownerPhone || '') : (_pDel.phone || '');
           openMandatoryMsgModal(ph, buildTxnChangeMsg(_pDel, 'हटाई', _delAmt, 0, _delNote));
@@ -3740,9 +3884,10 @@
     const u = getActiveUserObj();
     const myPhone = normPhone(u.phone || '');
     const nm = (u.name || 'U').trim();
+    const _gInfo = getLinkedGoogleInfo(u);
     const _av = $('profAvatar');
-    if (u && u.photoURL) {
-      _av.innerHTML = `<img src="${esc(u.photoURL)}" alt="${esc(nm)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+    if (_gInfo.photoURL) {
+      _av.innerHTML = `<img src="${esc(_gInfo.photoURL)}" referrerpolicy="no-referrer" alt="${esc(nm)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" onerror="this.remove();this.parentElement.textContent='${esc(nm.charAt(0).toUpperCase())}';">`;
     } else {
       _av.textContent = nm.charAt(0).toUpperCase();
     }
@@ -3750,7 +3895,7 @@
     $('profPhone').textContent = myPhone ? ('+91 ' + myPhone) : 'मोबाइल नंबर नहीं';
     const _pe = $('profEmail');
     if (_pe) {
-      if (u && u.email) { _pe.textContent = u.email; _pe.style.display = 'block'; }
+      if (_gInfo.email) { _pe.textContent = _gInfo.email; _pe.style.display = 'block'; }
       else { _pe.textContent = ''; _pe.style.display = 'none'; }
     }
     const isAdm = (typeof isAdminOwner === 'function') ? isAdminOwner() : (myPhone === '9546192159');
@@ -3822,9 +3967,14 @@
       errEl.textContent = 'यह नंबर रजिस्टर्ड नहीं है — ऊपर "नया खाता बनाएं" चुनें।';
       return;
     }
-    if (pin !== String(found.pin || '1234')) {
+    const _okLogin = await verifyUserPin(found, pin);
+    if (!_okLogin) {
       errEl.textContent = 'गलत PIN! फिर से कोशिश करें।';
       return;
+    }
+    if (!found.pinHash && found.pin) {
+      await setUserHashedPin(found, pin);
+      saveState();
     }
     savePersistentSession(found.phone, 'mobile', found.email || '');
     if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
@@ -3834,7 +3984,7 @@
     showToast(`${found.name} सफलतापूर्वक लॉगिन हो गया`);
   });
 
-  $('mobileSignupForm').addEventListener('submit', e => {
+  $('mobileSignupForm').addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('signupNameInput').value.trim();
     const phone = normPhone($('signupPhoneInput').value);
@@ -3850,7 +4000,9 @@
       errEl.textContent = 'यह मोबाइल नंबर पहले से जुड़ा है — लॉगिन करें।';
       return;
     }
-    users.push({ phone, name, pin });
+    const _newUserObj = { phone, name };
+    await setUserHashedPin(_newUserObj, pin);
+    users.push(_newUserObj);
     state.users = users;
     saveState();
     savePersistentSession(phone, 'mobile', '');
@@ -3915,9 +4067,39 @@
     });
   });
 
+  let resetPinViaGoogleMode = false;
+
+  function canResetPinViaGoogle() {
+    const me = getActiveUserObj();
+    if (!me || !me.email) return false;
+    const auth = (typeof fbAuth !== 'undefined' && fbAuth) ? fbAuth : null;
+    if (!auth || !auth.currentUser || !auth.currentUser.email) return false;
+    return String(auth.currentUser.email).trim().toLowerCase() === String(me.email).trim().toLowerCase();
+  }
+
+  if ($('btnResetPinViaGoogle')) {
+    $('btnResetPinViaGoogle').addEventListener('click', () => {
+      if (!canResetPinViaGoogle()) {
+        showToast('PIN रीसेट के लिए अपने लिंक्ड Gmail से लॉगिन करें');
+        return;
+      }
+      resetPinViaGoogleMode = true;
+      if ($('oldSecPinField')) $('oldSecPinField').style.display = 'none';
+      if ($('oldSecPinInput')) $('oldSecPinInput').required = false;
+      if ($('gmailResetPinWrap')) $('gmailResetPinWrap').style.display = 'none';
+      $('changeSecPinErr').textContent = '';
+      showToast('Gmail सत्यापित ✓ अब सीधे नया PIN सेट करें');
+      setTimeout(() => $('newSecPinInput').focus(), 80);
+    });
+  }
+
   if ($('btnChangeSecPin')) {
     $('btnChangeSecPin').addEventListener('click', () => {
       closeModal('settingsModal');
+      resetPinViaGoogleMode = false;
+      if ($('oldSecPinField')) $('oldSecPinField').style.display = 'block';
+      if ($('oldSecPinInput')) $('oldSecPinInput').required = true;
+      if ($('gmailResetPinWrap')) $('gmailResetPinWrap').style.display = canResetPinViaGoogle() ? 'block' : 'none';
       $('oldSecPinInput').value = '';
       $('newSecPinInput').value = '';
       $('confirmSecPinInput').value = '';
@@ -3928,7 +4110,7 @@
   }
 
   if ($('changeSecPinForm')) {
-    $('changeSecPinForm').addEventListener('submit', e => {
+    $('changeSecPinForm').addEventListener('submit', async e => {
       e.preventDefault();
       const oldPin = $('oldSecPinInput').value.trim();
       const newPin = $('newSecPinInput').value.trim();
@@ -3943,10 +4125,12 @@
         errEl.textContent = 'सक्रिय खाता नहीं मिला — दोबारा लॉगिन करें।';
         return;
       }
-      const expected = String(me.pin || '1234');
-      if (oldPin !== expected) {
-        errEl.textContent = 'मौजूदा PIN गलत है!';
-        return;
+      if (!resetPinViaGoogleMode) {
+        const _okOld = await verifyUserPin(me, oldPin);
+        if (!_okOld) {
+          errEl.textContent = 'मौजूदा PIN गलत है!';
+          return;
+        }
       }
       if (!/^\d{4}$/.test(newPin)) {
         errEl.textContent = 'नया PIN ठीक 4 अंकों का होना चाहिए।';
@@ -3956,12 +4140,12 @@
         errEl.textContent = 'नया PIN और पुष्टि PIN मेल नहीं खाए।';
         return;
       }
-      me.pin = newPin;
+      await setUserHashedPin(me, newPin);
       state.users = users;
       saveState();
       updatePinSettingsUI();
       closeModal('changeSecPinModal');
-      showToast('12-घंटे सुरक्षा PIN बदल गया और सिंक हो रहा है ✓');
+      showToast('12-घंटे सुरक्षा PIN सुरक्षित सेव हो गया और सिंक हो रहा है ✓');
     });
   }
 
@@ -4317,7 +4501,7 @@
         }).join('');
         const noteLine = r.note ? `<div class="txn-note">${esc(r.note)}</div>` : '';
         const _rEditBadge = r.editedAt
-          ? `<div style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;line-height:1.3;">✎ बदला गया: ${esc(fmtDate(new Date(Number(r.editedAt)).toISOString()))}${r.editedBy ? ' (' + esc(r.editedBy) + ')' : ''}${r.lastEditSummary ? ' • ' + esc(r.lastEditSummary) : ''}</div>`
+          ? `<div class="txn-edit-badge" data-hist-type="ration" data-hist-id="${esc(r.id)}" style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;line-height:1.3;cursor:pointer;">✎ बदला गया: ${esc(fmtDate(new Date(Number(r.editedAt)).toISOString()))}${r.editedBy ? ' (' + esc(r.editedBy) + ')' : ''}${r.lastEditSummary ? ' • ' + esc(r.lastEditSummary) : ''}</div>`
           : '';
         return `${monthDivider}<div class="ration-entry txn-row" data-ration-id="${esc(r.id)}" style="grid-template-columns:${gridCols};padding:0;border-bottom:1px solid var(--border);align-items:stretch;">
           <div class="txn-info" style="padding:10px 12px;">
@@ -4443,6 +4627,11 @@
           closeModal('rationModal');
           renderRation();
           showToast('राशन एंट्री अपडेट हो गई');
+          sendBackgroundPush(
+            getOtherRoommatePhones(),
+            'रूम राशन अपडेट',
+            `${(_meR && _meR.name) || 'रूममेट'} ने ${r.item} बदला (${fmtQty(r.qty, r.unit)}, ${fmtMoney(r.price)})`
+          );
           if (_wasOldR) {
             const me = getActiveUserObj();
             const otherM = getRationMembers().find(m => normPhone(m.phone || '') !== normPhone(me.phone) && m.phone);
@@ -4468,6 +4657,14 @@
       if (typeof pendingRationIds !== 'undefined') pendingRationIds.add(_newRId);
       setRationItems(_rList);
       showToast('सामान जुड़ गया और हिसाब अपडेट हो गया');
+      {
+        const _meRn = getActiveUserObj();
+        sendBackgroundPush(
+          getOtherRoommatePhones(),
+          'रूम राशन अपडेट',
+          `${(_meRn && _meRn.name) || 'रूममेट'} ने ${item} (${fmtQty(qty, unit)}, ${fmtMoney(price)}) जोड़ा!`
+        );
+      }
     }
     saveState();
     closeModal('rationModal');
@@ -4483,13 +4680,35 @@
       const _wasOldRDel = isOlderThan12Hours(rObj);
       const _rDelItem = rObj ? `${rObj.item} (${fmtQty(rObj.qty, rObj.unit)}, ${fmtMoney(rObj.price)})` : '';
       openConfirm('राशन एंट्री हटाएं?', 'क्या आप यह सामान एंट्री हटाना चाहते हैं?', () => {
+        const _backupRation = rObj ? { ...rObj } : null;
         lastDeletedRationId = idDel;
         deletedRationIds.add(idDel);
         if (typeof pendingRationIds !== 'undefined') pendingRationIds.delete(idDel);
         setRationItems(getRationItems().filter(x => x.id !== idDel));
         saveState();
         renderRation();
-        showToast('एंट्री हटा दी गई');
+        {
+          const _meRd = getActiveUserObj();
+          sendBackgroundPush(
+            getOtherRoommatePhones(),
+            'रूम राशन अपडेट',
+            `${(_meRd && _meRd.name) || 'रूममेट'} ने ${_rDelItem} हटाया`
+          );
+        }
+        if (_backupRation && !_wasOldRDel) {
+          showUndoToast('राशन एंट्री हटाई गई', () => {
+            deletedRationIds.delete(_backupRation.id);
+            if (typeof pendingRationIds !== 'undefined') pendingRationIds.add(_backupRation.id);
+            const cur = getRationItems();
+            cur.push(_backupRation);
+            setRationItems(cur);
+            saveState();
+            renderRation();
+            showToast('राशन एंट्री वापस आ गई ✓');
+          });
+        } else {
+          showToast('एंट्री हटा दी गई');
+        }
         if (_wasOldRDel) {
           const me = getActiveUserObj();
           const otherM = getRationMembers().find(m => normPhone(m.phone || '') !== normPhone(me.phone) && m.phone);
@@ -4594,6 +4813,30 @@
     renderRation();
     showToast(`${cleaned.length} रूममेट सेव हो गए — अब सभी देख व जोड़ सकते हैं!`);
   });
+
+  function exportRationCSV() {
+    const members = getRationMembers();
+    const mMap = Object.fromEntries(members.map(m => [m.id, m.name]));
+    const rows = [['तारीख', 'रूममेट', 'सामान', 'मात्रा', 'यूनिट', 'कीमत (₹)', 'नोट', 'बदला गया']];
+    const sorted = [...getRationItems()].sort((a, b) => new Date(b.date) - new Date(a.date));
+    for (const r of sorted) {
+      rows.push([
+        fmtDate(r.date),
+        mMap[r.who] || r.who || '',
+        r.item || '',
+        r.qty || 0,
+        r.unit || '',
+        r.price || 0,
+        r.note || '',
+        r.editedAt ? (fmtDate(new Date(Number(r.editedAt)).toISOString()) + (r.lastEditSummary ? ' • ' + r.lastEditSummary : '')) : ''
+      ]);
+    }
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    downloadBlob(csv, 'mera_khata_room_ration.csv', 'text/csv;charset=utf-8;');
+    showToast('रूम राशन CSV डाउनलोड हो गई ✓');
+  }
+  if ($('btnExportRationCSV')) $('btnExportRationCSV').addEventListener('click', exportRationCSV);
+  if ($('btnPrintRation')) $('btnPrintRation').addEventListener('click', () => window.print());
 
   $('btnShareRationWA').addEventListener('click', () => {
     const members = getRationMembers();
@@ -5054,6 +5297,7 @@
   }
 
   window.addEventListener('online', () => {
+    if (typeof flushPendingPushes === 'function') flushPendingPushes();
     if (getSyncEndpoint()) {
       if (getPendingSyncCount() > 0) pushToCloud();
       else pullFromCloud(true);
@@ -5129,6 +5373,39 @@
   function ensureUsers() {
     if (!Array.isArray(state.users)) state.users = [];
     return state.users;
+  }
+
+  async function hashPin(pin) {
+    const raw = 'mk_salt_v1:' + String(pin || '');
+    try {
+      if (window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        return 'sha256:' + hex;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  async function verifyUserPin(userObj, enteredPin) {
+    const entered = String(enteredPin || '').trim();
+    if (!userObj) return false;
+    if (userObj.pinHash && String(userObj.pinHash).startsWith('sha256:')) {
+      const h = await hashPin(entered);
+      if (h) return h === userObj.pinHash;
+    }
+    const plain = String(userObj.pin || '1234');
+    return entered === plain;
+  }
+
+  async function setUserHashedPin(userObj, newPin) {
+    const h = await hashPin(newPin);
+    if (h) {
+      userObj.pinHash = h;
+      delete userObj.pin;
+    } else {
+      userObj.pin = String(newPin);
+    }
   }
 
   function normPhone(p) {
@@ -5217,6 +5494,17 @@
   function updateActiveUserUI() {
     const u = getActiveUserObj();
     if ($('shopTitle')) $('shopTitle').textContent = (u && u.name) ? u.name : 'Mera Khata';
+    const _topLogo = document.querySelector('#btnSwitchUser .brand-logo');
+    if (_topLogo) {
+      const _gi = getLinkedGoogleInfo(u);
+      if (_gi.photoURL) {
+        _topLogo.style.overflow = 'hidden';
+        _topLogo.style.padding = '0';
+        _topLogo.innerHTML = `<img src="${esc(_gi.photoURL)}" referrerpolicy="no-referrer" alt="${esc((u && u.name) || 'U')}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.remove();">`;
+      } else {
+        _topLogo.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+      }
+    }
     const badge = $('activeUserBadge');
     if (badge) badge.textContent = (u.name || '').split(' ')[0] || 'लॉगिन';
     if (typeof applyPrivacyUI === 'function') applyPrivacyUI();
@@ -5349,6 +5637,51 @@
   }
 
   const AUTH_PERSIST_KEY = 'mera_khata_auth_session_v1';
+  const LINKED_GOOGLE_CACHE_KEY = 'mera_khata_linked_google_v1';
+
+  function saveLinkedGoogleCache(phone, email, photoURL) {
+    try {
+      const ph = normPhone(phone || '');
+      if (!ph || (!email && !photoURL)) return;
+      const raw = localStorage.getItem(LINKED_GOOGLE_CACHE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      const prev = map[ph] || {};
+      map[ph] = {
+        email: email || prev.email || '',
+        photoURL: photoURL || prev.photoURL || ''
+      };
+      localStorage.setItem(LINKED_GOOGLE_CACHE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function getLinkedGoogleInfo(userObj) {
+    const ph = normPhone((userObj && userObj.phone) || '');
+    let email = (userObj && userObj.email) ? String(userObj.email).trim() : '';
+    let photoURL = (userObj && userObj.photoURL) ? String(userObj.photoURL).trim() : '';
+    try {
+      if (ph) {
+        const raw = localStorage.getItem(LINKED_GOOGLE_CACHE_KEY);
+        if (raw) {
+          const map = JSON.parse(raw);
+          const c = map && map[ph];
+          if (c) {
+            if (!email && c.email) email = c.email;
+            if (!photoURL && c.photoURL) photoURL = c.photoURL;
+          }
+        }
+      }
+    } catch (e) {}
+    try {
+      if (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser) {
+        const fbu = fbAuth.currentUser;
+        if (fbu.email && (!email || String(fbu.email).toLowerCase() === email.toLowerCase())) {
+          if (!email) email = fbu.email;
+          if (!photoURL && fbu.photoURL) photoURL = fbu.photoURL;
+        }
+      }
+    } catch (e) {}
+    return { email, photoURL };
+  }
 
   function savePersistentSession(phone, method, email) {
     try {
@@ -5444,6 +5777,113 @@
     } catch (e) {}
   }
 
+  const PUSH_WORKER_URL = 'https://mera-khata-push.b954619v.workers.dev';
+  const PENDING_PUSH_KEY = 'mera_khata_pending_push_v1';
+
+  function loadPendingPushes() {
+    try {
+      const raw = localStorage.getItem(PENDING_PUSH_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function savePendingPushes(arr) {
+    try {
+      localStorage.setItem(PENDING_PUSH_KEY, JSON.stringify((arr || []).slice(-30)));
+    } catch (e) {}
+  }
+
+  function getOtherRoommatePhones() {
+    const me = getActivePhone();
+    return (getRationMembers() || [])
+      .map(m => normPhone((m && m.phone) || ''))
+      .filter(ph => ph.length === 10 && ph !== me);
+  }
+
+  function getCounterpartyPhone(partyObj) {
+    if (!partyObj) return '';
+    const me = getActivePhone();
+    const raw = isCounterpartyView(partyObj) ? (partyObj.ownerPhone || '') : (partyObj.phone || '');
+    const ph = normPhone(raw);
+    return (ph.length === 10 && ph !== me) ? ph : '';
+  }
+
+  async function dispatchPushPayload(payload) {
+    const res = await fetch(PUSH_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return res && res.ok;
+  }
+
+  let isFlushingPushes = false;
+  async function flushPendingPushes() {
+    if (isFlushingPushes || !PUSH_WORKER_URL) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const queue = loadPendingPushes();
+    if (!queue.length) return;
+    isFlushingPushes = true;
+    try {
+      const remaining = [];
+      for (const item of queue) {
+        if (!item || !item.payload) continue;
+        // Skip stale queued notifications older than 24 hours
+        if (item.ts && (Date.now() - item.ts) > 24 * 60 * 60 * 1000) continue;
+        try {
+          const ok = await dispatchPushPayload(item.payload);
+          if (!ok) remaining.push(item);
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      savePendingPushes(remaining);
+    } finally {
+      isFlushingPushes = false;
+    }
+  }
+
+  function sendBackgroundPush(targetPhones, title, message) {
+    try {
+      if (!PUSH_WORKER_URL) return;
+      const me = getActivePhone();
+      const arr = Array.isArray(targetPhones) ? targetPhones : [targetPhones];
+      const uniqueTargets = Array.from(new Set(
+        arr.map(x => normPhone(x)).filter(ph => ph.length === 10 && ph !== me)
+      ));
+      if (!uniqueTargets.length) return;
+      const payload = {
+        title: String(title || 'Mera Khata'),
+        message: String(message || ''),
+        body: String(message || ''),
+        external_ids: uniqueTargets,
+        targetPhones: uniqueTargets,
+        phones: uniqueTargets,
+        url: (typeof APP_SHARE_URL !== 'undefined' && APP_SHARE_URL) ? APP_SHARE_URL : 'https://railpathtest.github.io/mera-khata/'
+      };
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const q = loadPendingPushes();
+        q.push({ ts: Date.now(), payload });
+        savePendingPushes(q);
+        return;
+      }
+      dispatchPushPayload(payload).then(ok => {
+        if (!ok) {
+          const q = loadPendingPushes();
+          q.push({ ts: Date.now(), payload });
+          savePendingPushes(q);
+        }
+      }).catch(() => {
+        const q = loadPendingPushes();
+        q.push({ ts: Date.now(), payload });
+        savePendingPushes(q);
+      });
+    } catch (e) {}
+  }
+
   function fireNotification(title, body) {
     showToast('🔔 ' + body);
     playNotifChime();
@@ -5459,7 +5899,7 @@
     const newRation = (getRationItems() || []).filter(r => !prevRationIds.has(r.id));
     if (newRation.length > 0) {
       const latest = newRation[newRation.length - 1];
-      const whoName = latest.who === 'r1' ? rm.r1 : rm.r2;
+      const whoName = rm[latest.who] || rm.r1 || 'रूममेट';
       fireNotification('रूम राशन अपडेट', `${whoName} ने ${latest.item} (${fmtQty(latest.qty, latest.unit)}, ${fmtMoney(latest.price)}) जोड़ा!`);
       return;
     }
@@ -5551,12 +5991,12 @@
     setTimeout(() => $('guardPinInput').focus(), 100);
   }
 
-  $('guardPinForm').addEventListener('submit', e => {
+  $('guardPinForm').addEventListener('submit', async e => {
     e.preventDefault();
     const entered = $('guardPinInput').value.trim();
     const me = getActiveUserObj();
-    const expected = String((me && me.pin) || '1234');
-    if (entered !== expected) {
+    const _okGuard = await verifyUserPin(me, entered);
+    if (!_okGuard) {
       $('guardPinErr').textContent = 'गलत PIN! कृपया अपना सही PIN डालें।';
       return;
     }
@@ -5613,7 +6053,7 @@
   }
 
   function closeTopOpenModal() {
-    const ids = ['changeSecPinModal', 'googleLinkModal', 'guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'partyProfileModal', 'profileModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
+    const ids = ['editHistoryModal', 'changeSecPinModal', 'googleLinkModal', 'guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'partyProfileModal', 'profileModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
     for (const id of ids) {
       const el = $(id);
       if (el && el.classList.contains('open')) {
@@ -6183,6 +6623,7 @@ ${APP_SHARE_URL}`;
   }
 
   function finishGoogleLoginWithAccount(userObj) {
+    saveLinkedGoogleCache(userObj.phone, userObj.email || '', userObj.photoURL || '');
     savePersistentSession(userObj.phone, 'google', userObj.email || '');
     if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(userObj.phone);
@@ -6278,37 +6719,26 @@ ${APP_SHARE_URL}`;
     provider.setCustomParameters({ prompt: 'select_account' });
     if (lbl) lbl.textContent = 'Google खुल रहा है...';
 
-    // On mobile & installed PWA, redirect flow is much more reliable than popup
-    if (shouldUseRedirectAuth()) {
-      try {
-        try { sessionStorage.setItem('mk_google_redirect_pending', '1'); } catch (e) {}
-        await auth.signInWithRedirect(provider);
-        return;
-      } catch (rErr) {
-        try { sessionStorage.removeItem('mk_google_redirect_pending'); } catch (e) {}
-        if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
-        showGoogleAuthError(rErr);
-        return;
-      }
-    }
-
+    // Try signInWithPopup FIRST even on mobile (avoids Chrome third-party cookie blocking that breaks signInWithRedirect on github.io!)
     try {
       const res = await auth.signInWithPopup(provider);
       if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
       if (res && res.user) handleGoogleAuthSuccess(res.user);
+      return;
     } catch (err) {
-      if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
-      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment' || err.code === 'auth/popup-closed-by-user')) {
+      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
         try {
           try { sessionStorage.setItem('mk_google_redirect_pending', '1'); } catch (e) {}
           await auth.signInWithRedirect(provider);
           return;
         } catch (rErr) {
           try { sessionStorage.removeItem('mk_google_redirect_pending'); } catch (e) {}
+          if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
           showGoogleAuthError(rErr);
           return;
         }
       }
+      if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
       showGoogleAuthError(err);
     }
   }
@@ -6318,7 +6748,7 @@ ${APP_SHARE_URL}`;
   }
 
   if ($('googleLinkForm')) {
-    $('googleLinkForm').addEventListener('submit', e => {
+    $('googleLinkForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!pendingGoogleUser) return;
       const name = $('gLinkNameInput').value.trim();
@@ -6336,15 +6766,15 @@ ${APP_SHARE_URL}`;
         existing.email = pendingGoogleUser.email;
         if (pendingGoogleUser.photoURL) existing.photoURL = pendingGoogleUser.photoURL;
         if (!existing.name) existing.name = name;
-        if (pinInput) existing.pin = pinInput;
+        if (pinInput) await setUserHashedPin(existing, pinInput);
       } else {
         existing = {
           phone,
           name,
-          pin: pinInput || '1234',
           email: pendingGoogleUser.email,
           photoURL: pendingGoogleUser.photoURL || ''
         };
+        await setUserHashedPin(existing, pinInput || '1234');
         users.push(existing);
       }
       state.users = users;
@@ -6399,6 +6829,7 @@ ${APP_SHARE_URL}`;
   if (isLoggedIn()) {
     renderHome();
     startSyncLoop();
+    if (typeof flushPendingPushes === 'function') flushPendingPushes();
     if (getPendingSyncCount() > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) updatePendingSyncBadge(false);
     applyPrivacyUI();
   }
