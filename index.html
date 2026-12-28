@@ -69,6 +69,84 @@
     overflow-x: hidden;
   }
 
+  body:not(.mk-authed) .app-shell {
+    display: none !important;
+  }
+  body:not(.mk-authed) #userModal {
+    background: linear-gradient(165deg, #0a7e4a 0%, #075e37 40%, var(--bg) 40%, var(--bg) 100%) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px 14px !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #userModal .login-brand-hero {
+    display: none;
+  }
+  body:not(.mk-authed) #userModal .modal {
+    border-radius: 20px !important;
+    max-width: 390px !important;
+    width: 100% !important;
+    max-height: calc(100dvh - 24px) !important;
+    overflow-y: auto !important;
+    padding: 16px 16px 14px !important;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.22) !important;
+  }
+  body:not(.mk-authed) #userModal .modal-head {
+    display: none !important;
+  }
+  body:not(.mk-authed) #userModal .login-brand-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  body:not(.mk-authed) #userModal .login-brand-hero > div:first-child {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+    font-size: 26px !important;
+    margin-bottom: 6px !important;
+  }
+  body:not(.mk-authed) #userModal .login-brand-hero > div:nth-child(2) {
+    font-size: 20px !important;
+  }
+  body:not(.mk-authed) #userModal .login-brand-hero > div:nth-child(3) {
+    font-size: 11.5px !important;
+    margin-top: 2px !important;
+  }
+  body:not(.mk-authed) #userModal #btnGoogleSignIn {
+    padding: 10px 12px !important;
+    font-size: 14px !important;
+  }
+  body:not(.mk-authed) #userModal #googleAuthErrMsg {
+    min-height: 0 !important;
+    margin-top: 4px !important;
+  }
+  body:not(.mk-authed) #userModal .field {
+    margin-bottom: 8px !important;
+  }
+  body:not(.mk-authed) #userModal .field label {
+    font-size: 11.5px !important;
+    margin-bottom: 3px !important;
+  }
+  body:not(.mk-authed) #userModal .input {
+    padding: 9px 11px !important;
+    font-size: 14px !important;
+  }
+  body:not(.mk-authed) #userModal .input-amount {
+    font-size: 19px !important;
+    letter-spacing: 6px !important;
+  }
+  body:not(.mk-authed) #userModal .radio-pill {
+    padding: 8px 6px !important;
+    font-size: 12.5px !important;
+  }
+  body:not(.mk-authed) #userModal button[type="submit"] {
+    padding: 10px !important;
+    font-size: 14px !important;
+  }
   .app-shell {
     max-width: 720px;
     margin: 0 auto;
@@ -2096,11 +2174,16 @@
 <div class="modal-backdrop" id="userModal" style="z-index:180;">
   <div class="modal" style="max-width:420px;">
     <div class="modal-head">
-      <h3 class="modal-title">अकाउंट लॉगिन / नया खाता</h3>
+      <h3 class="modal-title">खाता बदलें / लॉगिन</h3>
       <button class="close-btn" id="btnCloseLoginModal" data-close="userModal">&times;</button>
     </div>
+    <div class="login-brand-hero">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;box-shadow:0 8px 20px rgba(10,126,74,0.3);margin-bottom:12px;">₹</div>
+      <div style="font-size:24px;font-weight:800;color:var(--text);letter-spacing:-0.3px;">Mera Khata</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">डिजिटल उधार बही और रूम राशन हिसाब</div>
+    </div>
     <!-- RailPath-style Google / Gmail Login (Primary) -->
-    <div style="margin-bottom:12px;">
+    <div style="margin-bottom:6px;">
       <button type="button" id="btnGoogleSignIn"
         style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.06);font-family:inherit;">
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
@@ -2114,13 +2197,9 @@
       <div id="googleAuthErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:16px;margin-top:6px;text-align:center;"></div>
     </div>
 
-    <details id="mobileAuthDetails" style="margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden;">
-      <summary style="padding:11px 14px;font-size:13px;font-weight:700;color:var(--text-muted);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none;">
-        <span>या मोबाइल नंबर + PIN से लॉगिन करें</span>
-        <span style="font-size:11px;">▾</span>
-      </summary>
-      <div style="padding:12px;border-top:1px solid var(--border);background:var(--surface);">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+    <div style="margin-top:6px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden;">
+      <div style="padding:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
           <button type="button" class="radio-pill active" id="authTabLogin">लॉगिन करें</button>
           <button type="button" class="radio-pill" id="authTabSignup">नया खाता बनाएं</button>
         </div>
@@ -2134,7 +2213,7 @@
             <label for="loginPinInput">4-अंकों का PIN</label>
             <input type="password" id="loginPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
           </div>
-          <div id="loginErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+          <div id="loginErrMsg" style="font-size:11.5px;color:var(--gave);font-weight:700;min-height:0;margin-bottom:6px;"></div>
           <button type="submit" class="btn-primary" style="width:100%;padding:12px;">लॉगिन करें</button>
         </form>
 
@@ -2155,9 +2234,9 @@
           <button type="submit" class="btn-primary" style="width:100%;padding:12px;">नया खाता बनाएं</button>
         </form>
       </div>
-    </details>
+    </div>
 
-    <div style="margin-top:12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--text-muted);line-height:1.5;">
+    <div style="margin-top:8px;padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:10.5px;color:var(--text-muted);line-height:1.4;">
       <strong>प्राइवेसी सुरक्षित:</strong> जिस मोबाइल नंबर पर आप लेन-देन जोड़ेंगे, वह हिसाब <strong>सिर्फ़ आपको और उसी मोबाइल नंबर वाले व्यक्ति</strong> को ही दिखेगा।
     </div>
   </div>
@@ -2452,2189 +2531,15 @@
 
   function defaultData() {
     return {
-  "shopName": "Mera Khata",
-  "theme": "light",
-  "pin": "",
-  "roommates": {
-    "r1": "Bàlkríshñà",
-    "r2": "Sadanand Nimare"
-  },
-  "ration": [
-    {
-      "id": "rn_nb_b01",
-      "who": "r1",
-      "item": "चावल",
-      "qty": 20,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "10 kg + 10 kg (कॉपी से)",
-      "date": "2026-04-01T10:00",
-      "createdAt": 1775017800000
-    },
-    {
-      "id": "rn_nb_b02",
-      "who": "r1",
-      "item": "दाल",
-      "qty": 1,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-04-01T10:01",
-      "createdAt": 1775017860000
-    },
-    {
-      "id": "rn_nb_b03",
-      "who": "r1",
-      "item": "आलू + प्याज",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-04-01T10:02",
-      "createdAt": 1775017920000
-    },
-    {
-      "id": "rn_nb_b04",
-      "who": "r1",
-      "item": "आटा",
-      "qty": 9,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-04-01T10:03",
-      "createdAt": 1775017980000
-    },
-    {
-      "id": "rn_nb_b05",
-      "who": "r1",
-      "item": "आटा",
-      "qty": 8,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "गेहूं के बदले आटा (कॉपी से)",
-      "date": "2026-04-30T10:00",
-      "createdAt": 1777523400000
-    },
-    {
-      "id": "rn_nb_b06",
-      "who": "r1",
-      "item": "आलू + प्याज",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-04-30T10:01",
-      "createdAt": 1777523460000
-    },
-    {
-      "id": "rn_nb_b07",
-      "who": "r1",
-      "item": "गैस",
-      "qty": 3.3,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "घर से (कॉपी से)",
-      "date": "2026-04-30T10:02",
-      "createdAt": 1777523520000
-    },
-    {
-      "id": "rn_nb_b08",
-      "who": "r1",
-      "item": "चावल",
-      "qty": 10,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-09-08T10:00",
-      "createdAt": 1788841800000
-    },
-    {
-      "id": "rn_nb_b09",
-      "who": "r1",
-      "item": "दाल",
-      "qty": 500,
-      "unit": "ग्राम",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-09-08T10:01",
-      "createdAt": 1788841860000
-    },
-    {
-      "id": "rn_nb_b10",
-      "who": "r1",
-      "item": "प्याज",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-09-08T10:02",
-      "createdAt": 1788841920000
-    },
-    {
-      "id": "rn_nb_b11",
-      "who": "r1",
-      "item": "चावल",
-      "qty": 10,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-10-22T10:00",
-      "createdAt": 1792643400000
-    },
-    {
-      "id": "rn_nb_b12",
-      "who": "r1",
-      "item": "आटा",
-      "qty": 7,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-10-22T10:01",
-      "createdAt": 1792643460000
-    },
-    {
-      "id": "rn_nb_b13",
-      "who": "r1",
-      "item": "चावल",
-      "qty": 15,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-11-22T10:00",
-      "createdAt": 1795321800000
-    },
-    {
-      "id": "rn_nb_b14",
-      "who": "r1",
-      "item": "आटा",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-11-22T10:01",
-      "createdAt": 1795321860000
-    },
-    {
-      "id": "rn_nb_s01",
-      "who": "r2",
-      "item": "चावल",
-      "qty": 20,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-04-01T11:00",
-      "createdAt": 1775021400000
-    },
-    {
-      "id": "rn_nb_s02",
-      "who": "r2",
-      "item": "दाल",
-      "qty": 1,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-04-01T11:01",
-      "createdAt": 1775021460000
-    },
-    {
-      "id": "rn_nb_s03",
-      "who": "r2",
-      "item": "आटा",
-      "qty": 10,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "5 kg + 5 kg (कॉपी से)",
-      "date": "2026-04-01T11:02",
-      "createdAt": 1775021520000
-    },
-    {
-      "id": "rn_nb_s04",
-      "who": "r2",
-      "item": "आलू + प्याज",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-07-01T10:00",
-      "createdAt": 1782880200000
-    },
-    {
-      "id": "rn_nb_s05",
-      "who": "r2",
-      "item": "दाल",
-      "qty": 500,
-      "unit": "ग्राम",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-07-01T10:01",
-      "createdAt": 1782880260000
-    },
-    {
-      "id": "rn_nb_s06",
-      "who": "r2",
-      "item": "चावल",
-      "qty": 10,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-07-01T10:02",
-      "createdAt": 1782880320000
-    },
-    {
-      "id": "rn_nb_s07",
-      "who": "r2",
-      "item": "आलू + प्याज",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "प्याज + आलू (कॉपी से)",
-      "date": "2026-07-01T10:03",
-      "createdAt": 1782880380000
-    },
-    {
-      "id": "rn_nb_s08",
-      "who": "r2",
-      "item": "गैस",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "घर से (कॉपी से)",
-      "date": "2026-09-10T10:00",
-      "createdAt": 1788845400000
-    },
-    {
-      "id": "rn_nb_s09",
-      "who": "r2",
-      "item": "चावल",
-      "qty": 10,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-09-18T10:00",
-      "createdAt": 1788845460000
-    },
-    {
-      "id": "rn_nb_s10",
-      "who": "r2",
-      "item": "आटा",
-      "qty": 5,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-09-26T10:00",
-      "createdAt": 1790397000000
-    },
-    {
-      "id": "rn_nb_s11",
-      "who": "r2",
-      "item": "चावल",
-      "qty": 10,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-10-23T10:00",
-      "createdAt": 1792729800000
-    },
-    {
-      "id": "rn_nb_s12",
-      "who": "r2",
-      "item": "चावल",
-      "qty": 15,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-11-22T11:00",
-      "createdAt": 1795325400000
-    },
-    {
-      "id": "rn_nb_s13",
-      "who": "r2",
-      "item": "आटा",
-      "qty": 10,
-      "unit": "किग्रा",
-      "price": 0,
-      "note": "कॉपी से",
-      "date": "2026-11-22T11:01",
-      "createdAt": 1795325460000
-    }
-  ],
-  "parties": [
-    {
-      "id": "sadanand_1",
-      "type": "customer",
-      "name": "Sadanand Nimare",
-      "phone": "6204681575",
-      "ownerPhone": "9546192159",
-      "ownerName": "Bàlkríshñà",
-      "address": "OkCredit (23 May 2025 - 23 Dec 2026)"
-    }
-  ],
-  "txns": [
-    {
-      "id": "ok_1",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 157.0,
-      "mode": "उधार",
-      "note": "matar nimbu lahsun tamatar muli",
-      "date": "2026-12-22T19:59"
-    },
-    {
-      "id": "ok_2",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 160.0,
-      "mode": "उधार",
-      "note": "gas",
-      "date": "2026-12-20T19:58"
-    },
-    {
-      "id": "ok_3",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 150.0,
-      "mode": "नकद",
-      "note": "sabji kobi alu etc",
-      "date": "2026-12-19T19:57"
-    },
-    {
-      "id": "ok_4",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 110.0,
-      "mode": "उधार",
-      "note": "oil",
-      "date": "2026-12-19T19:56"
-    },
-    {
-      "id": "ok_5",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 90.0,
-      "mode": "उधार",
-      "note": "Pani card",
-      "date": "2026-12-17T19:55"
-    },
-    {
-      "id": "ok_6",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "aalu",
-      "date": "2026-12-15T19:54"
-    },
-    {
-      "id": "ok_7",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 40.0,
-      "mode": "उधार",
-      "note": "matar nimbu bartan scrub",
-      "date": "2026-12-14T19:53"
-    },
-    {
-      "id": "ok_8",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 160.0,
-      "mode": "उधार",
-      "note": "gas",
-      "date": "2026-12-12T19:52"
-    },
-    {
-      "id": "ok_9",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 45.0,
-      "mode": "उधार",
-      "note": "daal",
-      "date": "2026-12-11T19:51"
-    },
-    {
-      "id": "ok_10",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 40.0,
-      "mode": "नकद",
-      "note": "aalu",
-      "date": "2026-12-10T19:50"
-    },
-    {
-      "id": "ok_11",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 115.0,
-      "mode": "उधार",
-      "note": "oil",
-      "date": "2026-12-10T19:49"
-    },
-    {
-      "id": "ok_12",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 37.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-12-07T19:48"
-    },
-    {
-      "id": "ok_13",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 65.0,
-      "mode": "नकद",
-      "note": "egg",
-      "date": "2026-12-05T19:47"
-    },
-    {
-      "id": "ok_14",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 155.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2026-12-05T19:46"
-    },
-    {
-      "id": "ok_15",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 40.0,
-      "mode": "नकद",
-      "note": "fullgobhi or Colgate",
-      "date": "2026-12-04T19:45"
-    },
-    {
-      "id": "ok_16",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 16.0,
-      "mode": "नकद",
-      "note": "namk",
-      "date": "2026-12-03T19:44"
-    },
-    {
-      "id": "ok_17",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 75.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-12-03T19:43"
-    },
-    {
-      "id": "ok_18",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 205.0,
-      "mode": "नकद",
-      "note": "sabji oil",
-      "date": "2026-11-29T19:42"
-    },
-    {
-      "id": "ok_19",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 160.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2026-11-28T19:41"
-    },
-    {
-      "id": "ok_20",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 65.0,
-      "mode": "नकद",
-      "note": "mix masala or daniya sabji",
-      "date": "2026-11-26T19:40"
-    },
-    {
-      "id": "ok_21",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 160.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2026-11-24T19:39"
-    },
-    {
-      "id": "ok_22",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 10.0,
-      "mode": "नकद",
-      "note": "tematar",
-      "date": "2026-11-24T19:38"
-    },
-    {
-      "id": "ok_23",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 253.0,
-      "mode": "उधार",
-      "note": "",
-      "date": "2026-11-22T19:37"
-    },
-    {
-      "id": "ok_24",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 135.0,
-      "mode": "उधार",
-      "note": "aalu bhindi marchay gobhi tamatar marchay nimbu dhaniya",
-      "date": "2026-11-02T19:36"
-    },
-    {
-      "id": "ok_25",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 160.0,
-      "mode": "उधार",
-      "note": "gas",
-      "date": "2026-11-01T19:35"
-    },
-    {
-      "id": "ok_26",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 80.0,
-      "mode": "नकद",
-      "note": "sabji aalu tematar Gobhi",
-      "date": "2026-10-28T19:34"
-    },
-    {
-      "id": "ok_27",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 35.0,
-      "mode": "नकद",
-      "note": "fullgobhi tematar",
-      "date": "2026-10-27T19:33"
-    },
-    {
-      "id": "ok_28",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 100.0,
-      "mode": "उधार",
-      "note": "mustard oil",
-      "date": "2026-10-27T19:32"
-    },
-    {
-      "id": "ok_29",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 220.0,
-      "mode": "उधार",
-      "note": "gas 1.4 kg",
-      "date": "2026-10-25T19:31"
-    },
-    {
-      "id": "ok_30",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 175.0,
-      "mode": "उधार",
-      "note": "sabji aalu jeera nimbu sabji masala marchay dhaniya",
-      "date": "2026-10-23T19:30"
-    },
-    {
-      "id": "ok_31",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 160.0,
-      "mode": "नकद",
-      "note": "",
-      "date": "2026-10-07T19:29"
-    },
-    {
-      "id": "ok_32",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 130.0,
-      "mode": "नकद",
-      "note": "sabji oil",
-      "date": "2026-10-06T19:28"
-    },
-    {
-      "id": "ok_33",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 195.0,
-      "mode": "नकद",
-      "note": "gas sabji",
-      "date": "2026-09-30T19:27"
-    },
-    {
-      "id": "ok_34",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 40.0,
-      "mode": "उधार",
-      "note": "marchay kunri....",
-      "date": "2026-09-30T19:26"
-    },
-    {
-      "id": "ok_35",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 20.0,
-      "mode": "नकद",
-      "note": "bhindi 500g",
-      "date": "2026-09-29T19:25"
-    },
-    {
-      "id": "ok_36",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 98.0,
-      "mode": "उधार",
-      "note": "oil",
-      "date": "2026-09-27T19:24"
-    },
-    {
-      "id": "ok_37",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 122.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2026-09-27T19:23"
-    },
-    {
-      "id": "ok_38",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 160.0,
-      "mode": "उधार",
-      "note": "1 kg Gas",
-      "date": "2026-09-24T19:22"
-    },
-    {
-      "id": "ok_39",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 60.0,
-      "mode": "नकद",
-      "note": "sabji Colgate",
-      "date": "2026-09-24T19:21"
-    },
-    {
-      "id": "ok_40",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 15.0,
-      "mode": "उधार",
-      "note": "namak",
-      "date": "2026-09-22T19:20"
-    },
-    {
-      "id": "ok_41",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 90.0,
-      "mode": "उधार",
-      "note": "pani",
-      "date": "2026-09-21T19:19"
-    },
-    {
-      "id": "ok_42",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 70.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2026-09-21T19:18"
-    },
-    {
-      "id": "ok_43",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 40.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-09-21T19:17"
-    },
-    {
-      "id": "ok_44",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 92.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2026-09-19T19:16"
-    },
-    {
-      "id": "ok_45",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 95.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2026-09-15T19:15"
-    },
-    {
-      "id": "ok_46",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 55.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-09-15T19:14"
-    },
-    {
-      "id": "ok_47",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 30.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-09-11T19:13"
-    },
-    {
-      "id": "ok_48",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 15.0,
-      "mode": "उधार",
-      "note": "namak",
-      "date": "2026-09-11T19:12"
-    },
-    {
-      "id": "ok_49",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 70.0,
-      "mode": "उधार",
-      "note": "PDF print bartan shop",
-      "date": "2026-09-11T19:11"
-    },
-    {
-      "id": "ok_50",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 50.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-09-09T19:10"
-    },
-    {
-      "id": "ok_51",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 96.0,
-      "mode": "उधार",
-      "note": "oil",
-      "date": "2026-09-06T19:09"
-    },
-    {
-      "id": "ok_52",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 125.0,
-      "mode": "नकद",
-      "note": "fish 1kg bhindi",
-      "date": "2026-09-06T19:08"
-    },
-    {
-      "id": "ok_53",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 190.0,
-      "mode": "उधार",
-      "note": "bari marchay karela aalu panchforan sof jeera chini",
-      "date": "2026-09-02T19:07"
-    },
-    {
-      "id": "ok_54",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 40.0,
-      "mode": "नकद",
-      "note": "bindi 2kg",
-      "date": "2026-09-02T19:06"
-    },
-    {
-      "id": "ok_55",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 95.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2026-08-30T19:05"
-    },
-    {
-      "id": "ok_56",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 93.0,
-      "mode": "उधार",
-      "note": "sabji admit card chuda badam etc",
-      "date": "2026-08-04T19:04"
-    },
-    {
-      "id": "ok_57",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 185.0,
-      "mode": "उधार",
-      "note": "sabji oil",
-      "date": "2026-08-02T19:03"
-    },
-    {
-      "id": "ok_58",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 120.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-07-29T19:02"
-    },
-    {
-      "id": "ok_59",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 35.0,
-      "mode": "उधार",
-      "note": "behan bhindi",
-      "date": "2026-07-19T19:01"
-    },
-    {
-      "id": "ok_60",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 137.0,
-      "mode": "नकद",
-      "note": "oil sabji",
-      "date": "2026-07-15T19:00"
-    },
-    {
-      "id": "ok_61",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 45.0,
-      "mode": "नकद",
-      "note": "sabai",
-      "date": "2026-07-15T18:59"
-    },
-    {
-      "id": "ok_62",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 55.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-07-13T18:58"
-    },
-    {
-      "id": "ok_63",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 180.0,
-      "mode": "उधार",
-      "note": "gas",
-      "date": "2026-07-13T18:57"
-    },
-    {
-      "id": "ok_64",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 105.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-07-08T18:56"
-    },
-    {
-      "id": "ok_65",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2026-07-08T18:55"
-    },
-    {
-      "id": "ok_66",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 90.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2026-07-05T18:54"
-    },
-    {
-      "id": "ok_67",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 200.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2026-06-30T18:53"
-    },
-    {
-      "id": "ok_68",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 335.0,
-      "mode": "नकद",
-      "note": "",
-      "date": "2026-06-30T18:52"
-    },
-    {
-      "id": "ok_69",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 90.0,
-      "mode": "उधार",
-      "note": "pani",
-      "date": "2026-06-26T18:51"
-    },
-    {
-      "id": "ok_70",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 70.0,
-      "mode": "उधार",
-      "note": "30 bari. 40 lahsun",
-      "date": "2026-06-26T18:50"
-    },
-    {
-      "id": "ok_71",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 85.0,
-      "mode": "उधार",
-      "note": "oil",
-      "date": "2026-06-14T18:49"
-    },
-    {
-      "id": "ok_72",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 45.0,
-      "mode": "उधार",
-      "note": "daal",
-      "date": "2026-06-14T18:48"
-    },
-    {
-      "id": "ok_73",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 85.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-05-18T18:47"
-    },
-    {
-      "id": "ok_74",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 15.0,
-      "mode": "उधार",
-      "note": "namak",
-      "date": "2026-05-16T18:46"
-    },
-    {
-      "id": "ok_75",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 90.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2026-05-15T18:45"
-    },
-    {
-      "id": "ok_76",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 20.0,
-      "mode": "नकद",
-      "note": "bhindi",
-      "date": "2026-05-12T18:44"
-    },
-    {
-      "id": "ok_77",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 190.0,
-      "mode": "उधार",
-      "note": "oil panchforn jeera aadi marchay bhindi nimbu",
-      "date": "2026-05-06T18:43"
-    },
-    {
-      "id": "ok_78",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 30.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2026-05-01T18:42"
-    },
-    {
-      "id": "ok_79",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 45.0,
-      "mode": "नकद",
-      "note": "Namak tometo",
-      "date": "2026-05-01T18:41"
-    },
-    {
-      "id": "ok_80",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 15.0,
-      "mode": "उधार",
-      "note": "khira",
-      "date": "2026-04-17T18:40"
-    },
-    {
-      "id": "ok_81",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 90.0,
-      "mode": "उधार",
-      "note": "Pani",
-      "date": "2026-04-17T18:39"
-    },
-    {
-      "id": "ok_82",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 80.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2026-04-10T18:38"
-    },
-    {
-      "id": "ok_83",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 88.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2026-04-10T18:37"
-    },
-    {
-      "id": "ok_84",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 250.0,
-      "mode": "नकद",
-      "note": "Gas 1 kg",
-      "date": "2026-04-10T18:36"
-    },
-    {
-      "id": "ok_85",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 200.0,
-      "mode": "नकद",
-      "note": "",
-      "date": "2026-02-23T18:35"
-    },
-    {
-      "id": "ok_86",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 100.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2026-02-22T18:34"
-    },
-    {
-      "id": "ok_87",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 115.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2026-02-20T18:33"
-    },
-    {
-      "id": "ok_88",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 100.0,
-      "mode": "नकद",
-      "note": "oil began",
-      "date": "2026-02-14T18:32"
-    },
-    {
-      "id": "ok_89",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 123.0,
-      "mode": "नकद",
-      "note": "lahsun sabji",
-      "date": "2026-02-13T18:31"
-    },
-    {
-      "id": "ok_90",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 25.0,
-      "mode": "उधार",
-      "note": "matar chhimi",
-      "date": "2026-02-11T18:30"
-    },
-    {
-      "id": "ok_91",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 200.0,
-      "mode": "उधार",
-      "note": "Gas",
-      "date": "2026-02-11T18:29"
-    },
-    {
-      "id": "ok_92",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 125.0,
-      "mode": "नकद",
-      "note": "oil sabji",
-      "date": "2026-02-09T18:28"
-    },
-    {
-      "id": "ok_93",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 37.0,
-      "mode": "नकद",
-      "note": "eggs",
-      "date": "2026-02-06T18:27"
-    },
-    {
-      "id": "ok_94",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 150.0,
-      "mode": "उधार",
-      "note": "3sabji Marchay aadi dhaniya jira bari",
-      "date": "2026-02-04T18:26"
-    },
-    {
-      "id": "ok_95",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 15.0,
-      "mode": "उधार",
-      "note": "haldi",
-      "date": "2026-01-28T18:25"
-    },
-    {
-      "id": "ok_96",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 200.0,
-      "mode": "उधार",
-      "note": "Gas",
-      "date": "2026-01-27T18:24"
-    },
-    {
-      "id": "ok_97",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 90.0,
-      "mode": "उधार",
-      "note": "pani",
-      "date": "2026-01-27T18:23"
-    },
-    {
-      "id": "ok_98",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 50.0,
-      "mode": "नकद",
-      "note": "Jalebi Samosa",
-      "date": "2026-01-27T18:22"
-    },
-    {
-      "id": "ok_99",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 135.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2026-01-26T18:21"
-    },
-    {
-      "id": "ok_100",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 120.0,
-      "mode": "नकद",
-      "note": "🐠",
-      "date": "2026-01-26T18:20"
-    },
-    {
-      "id": "ok_101",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 30.0,
-      "mode": "नकद",
-      "note": "बैगन tmatar",
-      "date": "2026-01-26T18:19"
-    },
-    {
-      "id": "ok_102",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 220.0,
-      "mode": "उधार",
-      "note": "sarswati puja oil sabji",
-      "date": "2026-01-23T18:18"
-    },
-    {
-      "id": "ok_103",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 25.0,
-      "mode": "उधार",
-      "note": "agarbatti ++++",
-      "date": "2026-01-22T18:17"
-    },
-    {
-      "id": "ok_104",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "brtan sabun+scrub",
-      "date": "2026-01-20T18:16"
-    },
-    {
-      "id": "ok_105",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 90.0,
-      "mode": "नकद",
-      "note": "सब्जी",
-      "date": "2026-01-19T18:15"
-    },
-    {
-      "id": "ok_106",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 85.0,
-      "mode": "उधार",
-      "note": "sabji pyaj",
-      "date": "2026-01-10T18:14"
-    },
-    {
-      "id": "ok_107",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 391.0,
-      "mode": "नकद",
-      "note": "gas नमक मुर्गा",
-      "date": "2026-01-10T18:13"
-    },
-    {
-      "id": "ok_108",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 193.0,
-      "mode": "उधार",
-      "note": "sabji oil haldi",
-      "date": "2026-01-07T18:12"
-    },
-    {
-      "id": "ok_109",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 200.0,
-      "mode": "उधार",
-      "note": "fish",
-      "date": "2026-01-03T18:11"
-    },
-    {
-      "id": "ok_110",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 90.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2026-01-02T18:10"
-    },
-    {
-      "id": "ok_111",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 110.0,
-      "mode": "नकद",
-      "note": "sabji began फूलगोभी नींबू etc",
-      "date": "2025-12-31T18:09"
-    },
-    {
-      "id": "ok_112",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 105.0,
-      "mode": "उधार",
-      "note": "aata",
-      "date": "2025-12-29T18:08"
-    },
-    {
-      "id": "ok_113",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 268.0,
-      "mode": "नकद",
-      "note": "gas aalu",
-      "date": "2025-12-28T18:07"
-    },
-    {
-      "id": "ok_114",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 110.0,
-      "mode": "उधार",
-      "note": "oil haldi soap",
-      "date": "2025-12-27T18:06"
-    },
-    {
-      "id": "ok_115",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 80.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-12-25T18:05"
-    },
-    {
-      "id": "ok_116",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 15.0,
-      "mode": "उधार",
-      "note": "namak",
-      "date": "2025-12-23T18:04"
-    },
-    {
-      "id": "ok_117",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 55.0,
-      "mode": "उधार",
-      "note": "sabji salad",
-      "date": "2025-12-21T18:03"
-    },
-    {
-      "id": "ok_118",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 220.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-12-20T18:02"
-    },
-    {
-      "id": "ok_119",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 190.0,
-      "mode": "नकद",
-      "note": "गैस",
-      "date": "2025-12-19T18:01"
-    },
-    {
-      "id": "ok_120",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 88.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2025-12-19T18:00"
-    },
-    {
-      "id": "ok_121",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 80.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-12-12T17:59"
-    },
-    {
-      "id": "ok_122",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 200.0,
-      "mode": "नकद",
-      "note": "गैस",
-      "date": "2025-11-29T17:58"
-    },
-    {
-      "id": "ok_123",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 90.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2025-11-25T17:57"
-    },
-    {
-      "id": "ok_124",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 90.0,
-      "mode": "नकद",
-      "note": "पानी card",
-      "date": "2025-11-20T17:56"
-    },
-    {
-      "id": "ok_125",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 50.0,
-      "mode": "उधार",
-      "note": "jhanjhara",
-      "date": "2025-11-08T17:55"
-    },
-    {
-      "id": "ok_126",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 30.0,
-      "mode": "उधार",
-      "note": "Full Gobhi",
-      "date": "2025-11-07T17:54"
-    },
-    {
-      "id": "ok_127",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2025-11-06T17:53"
-    },
-    {
-      "id": "ok_128",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 250.0,
-      "mode": "उधार",
-      "note": "sabji..........",
-      "date": "2025-11-03T17:52"
-    },
-    {
-      "id": "ok_129",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 55.0,
-      "mode": "उधार",
-      "note": "oal",
-      "date": "2025-10-20T17:51"
-    },
-    {
-      "id": "ok_130",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 118.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-10-19T17:50"
-    },
-    {
-      "id": "ok_131",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 111.0,
-      "mode": "उधार",
-      "note": "",
-      "date": "2025-10-18T17:49"
-    },
-    {
-      "id": "ok_132",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 35.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-10-17T17:48"
-    },
-    {
-      "id": "ok_133",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 33.0,
-      "mode": "नकद",
-      "note": "शबय milk चीनी",
-      "date": "2025-10-16T17:47"
-    },
-    {
-      "id": "ok_134",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 190.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2025-10-13T17:46"
-    },
-    {
-      "id": "ok_135",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "tematar satu nibu dhaniya oil",
-      "date": "2025-10-13T17:45"
-    },
-    {
-      "id": "ok_136",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 80.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-10-08T17:44"
-    },
-    {
-      "id": "ok_137",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 65.0,
-      "mode": "उधार",
-      "note": "13 Sept ka",
-      "date": "2025-09-24T17:43"
-    },
-    {
-      "id": "ok_138",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 45.0,
-      "mode": "उधार",
-      "note": "marchay tamatar kundri",
-      "date": "2025-09-23T17:42"
-    },
-    {
-      "id": "ok_139",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 55.0,
-      "mode": "उधार",
-      "note": "gundi bartan sope scrap dal",
-      "date": "2025-09-23T17:41"
-    },
-    {
-      "id": "ok_140",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 180.0,
-      "mode": "उधार",
-      "note": "Gas",
-      "date": "2025-09-18T17:40"
-    },
-    {
-      "id": "ok_141",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 130.0,
-      "mode": "उधार",
-      "note": "chiken",
-      "date": "2025-09-16T17:39"
-    },
-    {
-      "id": "ok_142",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 130.0,
-      "mode": "उधार",
-      "note": "oil namak masala",
-      "date": "2025-09-16T17:38"
-    },
-    {
-      "id": "ok_143",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 85.0,
-      "mode": "उधार",
-      "note": "sabji nimbu aadi",
-      "date": "2025-09-16T17:37"
-    },
-    {
-      "id": "ok_144",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 90.0,
-      "mode": "नकद",
-      "note": "Pani",
-      "date": "2025-09-03T17:36"
-    },
-    {
-      "id": "ok_145",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2025-08-31T17:35"
-    },
-    {
-      "id": "ok_146",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "karela",
-      "date": "2025-08-28T17:34"
-    },
-    {
-      "id": "ok_147",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 155.0,
-      "mode": "उधार",
-      "note": "sabji oil nimbu",
-      "date": "2025-08-27T17:33"
-    },
-    {
-      "id": "ok_148",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 292.0,
-      "mode": "नकद",
-      "note": "cheken sabji etc",
-      "date": "2025-08-24T17:32"
-    },
-    {
-      "id": "ok_149",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "Gas",
-      "date": "2025-08-19T17:31"
-    },
-    {
-      "id": "ok_150",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 14.0,
-      "mode": "उधार",
-      "note": "egg",
-      "date": "2025-08-19T17:30"
-    },
-    {
-      "id": "ok_151",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 90.0,
-      "mode": "नकद",
-      "note": "जलेबी/पानीबोटल/फड़ी डालमट",
-      "date": "2025-08-18T17:29"
-    },
-    {
-      "id": "ok_152",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 25.0,
-      "mode": "उधार",
-      "note": "began",
-      "date": "2025-08-18T17:28"
-    },
-    {
-      "id": "ok_153",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 1.0,
-      "mode": "नकद",
-      "note": "room ka saman",
-      "date": "2025-08-16T17:27"
-    },
-    {
-      "id": "ok_154",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 140.0,
-      "mode": "उधार",
-      "note": "oil lahsun marchay",
-      "date": "2025-08-14T17:26"
-    },
-    {
-      "id": "ok_155",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 32.0,
-      "mode": "उधार",
-      "note": "colgate sugar",
-      "date": "2025-08-07T17:25"
-    },
-    {
-      "id": "ok_156",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "",
-      "date": "2025-08-05T17:24"
-    },
-    {
-      "id": "ok_157",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 80.0,
-      "mode": "उधार",
-      "note": "sabji marchay",
-      "date": "2025-08-05T17:23"
-    },
-    {
-      "id": "ok_158",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 30.0,
-      "mode": "नकद",
-      "note": "milk सबय",
-      "date": "2025-08-04T17:22"
-    },
-    {
-      "id": "ok_159",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 15.0,
-      "mode": "उधार",
-      "note": "bhindi",
-      "date": "2025-08-04T17:21"
-    },
-    {
-      "id": "ok_160",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 85.0,
-      "mode": "नकद",
-      "note": "oil फॉर्च्यून",
-      "date": "2025-08-03T17:20"
-    },
-    {
-      "id": "ok_161",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 14.0,
-      "mode": "नकद",
-      "note": "megi",
-      "date": "2025-08-01T17:19"
-    },
-    {
-      "id": "ok_162",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 141.0,
-      "mode": "उधार",
-      "note": "oil soyabin kaddu",
-      "date": "2025-08-01T17:18"
-    },
-    {
-      "id": "ok_163",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 50.0,
-      "mode": "उधार",
-      "note": "govi. nimbu guava",
-      "date": "2025-07-31T17:17"
-    },
-    {
-      "id": "ok_164",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 25.0,
-      "mode": "उधार",
-      "note": "dal",
-      "date": "2025-07-30T17:16"
-    },
-    {
-      "id": "ok_165",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "bhindi",
-      "date": "2025-07-29T17:15"
-    },
-    {
-      "id": "ok_166",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 201.0,
-      "mode": "उधार",
-      "note": "paneer sabji namak marchay dhaniya aadi nimbu",
-      "date": "2025-07-26T17:14"
-    },
-    {
-      "id": "ok_167",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2025-07-26T17:13"
-    },
-    {
-      "id": "ok_168",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 65.0,
-      "mode": "उधार",
-      "note": "lock",
-      "date": "2025-07-26T17:12"
-    },
-    {
-      "id": "ok_169",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 30.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-07-23T17:11"
-    },
-    {
-      "id": "ok_170",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 150.0,
-      "mode": "नकद",
-      "note": "oil sabji",
-      "date": "2025-07-21T17:10"
-    },
-    {
-      "id": "ok_171",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "bhindi",
-      "date": "2025-07-20T17:09"
-    },
-    {
-      "id": "ok_172",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 35.0,
-      "mode": "उधार",
-      "note": "sugar tost milk",
-      "date": "2025-07-20T17:08"
-    },
-    {
-      "id": "ok_173",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 30.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2025-07-18T17:07"
-    },
-    {
-      "id": "ok_174",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2025-07-13T17:06"
-    },
-    {
-      "id": "ok_175",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 120.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-07-13T17:05"
-    },
-    {
-      "id": "ok_176",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 35.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2025-07-10T17:04"
-    },
-    {
-      "id": "ok_177",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 40.0,
-      "mode": "नकद",
-      "note": "masala",
-      "date": "2025-07-09T17:03"
-    },
-    {
-      "id": "ok_178",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 230.0,
-      "mode": "नकद",
-      "note": "murga rashun tomoto",
-      "date": "2025-07-09T17:02"
-    },
-    {
-      "id": "ok_179",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 385.0,
-      "mode": "उधार",
-      "note": "Sabji rolls oil soap",
-      "date": "2025-07-06T17:01"
-    },
-    {
-      "id": "ok_180",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 71.0,
-      "mode": "उधार",
-      "note": "saway chini dudh",
-      "date": "2025-06-25T17:00"
-    },
-    {
-      "id": "ok_181",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 34.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-06-22T16:59"
-    },
-    {
-      "id": "ok_182",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 60.0,
-      "mode": "नकद",
-      "note": "dhaniya Aadhi etc",
-      "date": "2025-06-21T16:58"
-    },
-    {
-      "id": "ok_183",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2025-06-20T16:57"
-    },
-    {
-      "id": "ok_184",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 72.0,
-      "mode": "नकद",
-      "note": "aata",
-      "date": "2025-06-20T16:56"
-    },
-    {
-      "id": "ok_185",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 40.0,
-      "mode": "नकद",
-      "note": "mango",
-      "date": "2025-06-19T16:55"
-    },
-    {
-      "id": "ok_186",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 14.0,
-      "mode": "नकद",
-      "note": "megi",
-      "date": "2025-06-18T16:54"
-    },
-    {
-      "id": "ok_187",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 85.0,
-      "mode": "उधार",
-      "note": "oil panchforn",
-      "date": "2025-06-18T16:53"
-    },
-    {
-      "id": "ok_188",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 50.0,
-      "mode": "उधार",
-      "note": "bhindi degan nimbu",
-      "date": "2025-06-17T16:52"
-    },
-    {
-      "id": "ok_189",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "fadi dalmat",
-      "date": "2025-06-16T16:51"
-    },
-    {
-      "id": "ok_190",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 70.0,
-      "mode": "उधार",
-      "note": "capacitor+ tester",
-      "date": "2025-06-15T16:50"
-    },
-    {
-      "id": "ok_191",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "egg",
-      "date": "2025-06-14T16:49"
-    },
-    {
-      "id": "ok_192",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 25.0,
-      "mode": "नकद",
-      "note": "sabji Salt",
-      "date": "2025-06-14T16:48"
-    },
-    {
-      "id": "ok_193",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 30.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-06-13T16:47"
-    },
-    {
-      "id": "ok_194",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 130.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-06-08T16:46"
-    },
-    {
-      "id": "ok_195",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "Gas",
-      "date": "2025-06-07T16:45"
-    },
-    {
-      "id": "ok_196",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 10.0,
-      "mode": "उधार",
-      "note": "pachforan",
-      "date": "2025-06-07T16:44"
-    },
-    {
-      "id": "ok_197",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 140.0,
-      "mode": "नकद",
-      "note": "Pani bala",
-      "date": "2025-06-03T16:43"
-    },
-    {
-      "id": "ok_198",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 83.0,
-      "mode": "उधार",
-      "note": "sabji eggs",
-      "date": "2025-06-03T16:42"
-    },
-    {
-      "id": "ok_199",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 155.0,
-      "mode": "उधार",
-      "note": "chicken sabji",
-      "date": "2025-05-31T16:41"
-    },
-    {
-      "id": "ok_200",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 60.0,
-      "mode": "उधार",
-      "note": "sabji",
-      "date": "2025-05-30T16:40"
-    },
-    {
-      "id": "ok_201",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 20.0,
-      "mode": "नकद",
-      "note": "sabji",
-      "date": "2025-05-28T16:39"
-    },
-    {
-      "id": "ok_202",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 40.0,
-      "mode": "उधार",
-      "note": "aalu patal",
-      "date": "2025-05-28T16:38"
-    },
-    {
-      "id": "ok_203",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 20.0,
-      "mode": "उधार",
-      "note": "namak bartan shop",
-      "date": "2025-05-25T16:37"
-    },
-    {
-      "id": "ok_204",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 180.0,
-      "mode": "नकद",
-      "note": "gas",
-      "date": "2025-05-24T16:36"
-    },
-    {
-      "id": "ok_205",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 160.0,
-      "mode": "नकद",
-      "note": "oil",
-      "date": "2025-05-23T16:35"
-    },
-    {
-      "id": "ok_206",
-      "partyId": "sadanand_1",
-      "type": "gave",
-      "amount": 180.0,
-      "mode": "उधार",
-      "note": "Gas",
-      "date": "2025-05-23T16:34"
-    },
-    {
-      "id": "ok_207",
-      "partyId": "sadanand_1",
-      "type": "got",
-      "amount": 110.0,
-      "mode": "नकद",
-      "note": "room saman Powered by",
-      "date": "2025-05-23T16:33"
-    }
-  ]
-};
+      shopName: "Mera Khata",
+      theme: "light",
+      pin: "",
+      roommates: { r1: "रूममेट 1", r2: "रूममेट 2" },
+      ration: [],
+      parties: [],
+      txns: [],
+      users: []
+    };
   }
 
   function loadState() {
@@ -4661,55 +2566,6 @@
 
   let state = loadState();
   let pendingNbSeedPush = false;
-  (function seedNotebookRationOnce() {
-    const SEED_KEY = 'mera_khata_nb_ration_seed_v3';
-    try {
-      if (localStorage.getItem(SEED_KEY) === '1') return;
-      const seedItems = [{"id": "rn_nb_b01", "who": "r1", "item": "चावल", "qty": 20, "unit": "किग्रा", "price": 0, "note": "10 kg + 10 kg (अनुमानित तारीख)", "date": "2026-04-01T10:00", "createdAt": 1775017800000}, {"id": "rn_nb_b02", "who": "r1", "item": "दाल", "qty": 1, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T10:01", "createdAt": 1775017860000}, {"id": "rn_nb_b03", "who": "r1", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T10:02", "createdAt": 1775017920000}, {"id": "rn_nb_b04", "who": "r1", "item": "आटा", "qty": 9, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T10:03", "createdAt": 1775017980000}, {"id": "rn_nb_b05", "who": "r1", "item": "आटा", "qty": 8, "unit": "किग्रा", "price": 0, "note": "गेहूं के बदले आटा (कॉपी से)", "date": "2026-04-30T10:00", "createdAt": 1777523400000}, {"id": "rn_nb_b06", "who": "r1", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-04-30T10:01", "createdAt": 1777523460000}, {"id": "rn_nb_b07", "who": "r1", "item": "गैस", "qty": 3.3, "unit": "किग्रा", "price": 0, "note": "घर से (कॉपी से)", "date": "2026-04-30T10:02", "createdAt": 1777523520000}, {"id": "rn_nb_b08", "who": "r1", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-09-08T10:00", "createdAt": 1788841800000}, {"id": "rn_nb_b09", "who": "r1", "item": "दाल", "qty": 500, "unit": "ग्राम", "price": 0, "note": "कॉपी से", "date": "2026-09-08T10:01", "createdAt": 1788841860000}, {"id": "rn_nb_b10", "who": "r1", "item": "प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-09-08T10:02", "createdAt": 1788841920000}, {"id": "rn_nb_b11", "who": "r1", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-10-22T10:00", "createdAt": 1792643400000}, {"id": "rn_nb_b12", "who": "r1", "item": "आटा", "qty": 7, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-10-22T10:01", "createdAt": 1792643460000}, {"id": "rn_nb_b13", "who": "r1", "item": "चावल", "qty": 15, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-11-22T10:00", "createdAt": 1795321800000}, {"id": "rn_nb_b14", "who": "r1", "item": "आटा", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-11-22T10:01", "createdAt": 1795321860000}, {"id": "rn_nb_s01", "who": "r2", "item": "चावल", "qty": 20, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T11:00", "createdAt": 1775021400000}, {"id": "rn_nb_s02", "who": "r2", "item": "दाल", "qty": 1, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-04-01T11:01", "createdAt": 1775021460000}, {"id": "rn_nb_s03", "who": "r2", "item": "आटा", "qty": 10, "unit": "किग्रा", "price": 0, "note": "5 kg + 5 kg (अनुमानित तारीख)", "date": "2026-04-01T11:02", "createdAt": 1775021520000}, {"id": "rn_nb_s04", "who": "r2", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-07-01T10:00", "createdAt": 1782880200000}, {"id": "rn_nb_s05", "who": "r2", "item": "दाल", "qty": 500, "unit": "ग्राम", "price": 0, "note": "कॉपी से", "date": "2026-07-01T10:01", "createdAt": 1782880260000}, {"id": "rn_nb_s06", "who": "r2", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-07-01T10:02", "createdAt": 1782880320000}, {"id": "rn_nb_s07", "who": "r2", "item": "आलू + प्याज", "qty": 5, "unit": "किग्रा", "price": 0, "note": "प्याज + आलू (कॉपी से)", "date": "2026-07-01T10:03", "createdAt": 1782880380000}, {"id": "rn_nb_s08", "who": "r2", "item": "गैस", "qty": 5, "unit": "किग्रा", "price": 0, "note": "घर से (अनुमानित तारीख)", "date": "2026-09-10T10:00", "createdAt": 1788845400000}, {"id": "rn_nb_s09", "who": "r2", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-09-18T10:00", "createdAt": 1788845460000}, {"id": "rn_nb_s10", "who": "r2", "item": "आटा", "qty": 5, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-09-26T10:00", "createdAt": 1790397000000}, {"id": "rn_nb_s11", "who": "r2", "item": "चावल", "qty": 10, "unit": "किग्रा", "price": 0, "note": "कॉपी से", "date": "2026-10-23T10:00", "createdAt": 1792729800000}, {"id": "rn_nb_s12", "who": "r2", "item": "चावल", "qty": 15, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-11-22T11:00", "createdAt": 1795325400000}, {"id": "rn_nb_s13", "who": "r2", "item": "आटा", "qty": 10, "unit": "किग्रा", "price": 0, "note": "अनुमानित तारीख (कॉपी से)", "date": "2026-11-22T11:01", "createdAt": 1795325460000}];
-      if (!Array.isArray(state.ration)) state.ration = [];
-      const byIdMain = new Map(state.ration.filter(Boolean).map(x => [x.id, x]));
-      for (const it of seedItems) {
-        if (!byIdMain.has(it.id)) {
-          state.ration.push(it);
-        } else {
-          const ex = byIdMain.get(it.id);
-          if (it.id === 'rn_nb_s08' || it.id === 'rn_nb_s09') {
-            ex.date = it.date;
-            ex.note = it.note;
-          }
-        }
-      }
-      if (!state.rationSpaces || typeof state.rationSpaces !== 'object') state.rationSpaces = {};
-      if (!state.rationSpaces.room_main) {
-        state.rationSpaces.room_main = {
-          roommates: state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' },
-          r1Phone: '9546192159',
-          r2Phone: '6204681575',
-          members: [
-            { id: 'r1', name: (state.roommates && state.roommates.r1) || 'Bàlkríshñà', phone: '9546192159' },
-            { id: 'r2', name: (state.roommates && state.roommates.r2) || 'Sadanand Nimare', phone: '6204681575' }
-          ],
-          items: []
-        };
-      }
-      if (!Array.isArray(state.rationSpaces.room_main.items)) state.rationSpaces.room_main.items = [];
-      const byIdSpace = new Map(state.rationSpaces.room_main.items.filter(Boolean).map(x => [x.id, x]));
-      for (const it of seedItems) {
-        if (!byIdSpace.has(it.id)) {
-          state.rationSpaces.room_main.items.push(it);
-        } else {
-          const ex = byIdSpace.get(it.id);
-          if (it.id === 'rn_nb_s08' || it.id === 'rn_nb_s09') {
-            ex.date = it.date;
-            ex.note = it.note;
-          }
-        }
-      }
-      state.updatedAt = Date.now() + 5000;
-      pendingNbSeedPush = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  })();
   let currentTab = 'customer';
   let rationFilter = 'all';
   let editingRationId = null;
@@ -4799,6 +2655,7 @@
   }
 
   function renderHome() {
+    if (typeof isLoggedIn === 'function' && !isLoggedIn()) return;
     const _curUser = getActiveUserObj();
     $('shopTitle').textContent = (_curUser && _curUser.name) ? _curUser.name : 'Mera Khata';
     updateActiveUserUI();
@@ -4993,6 +2850,7 @@
   }
 
   function renderDetail() {
+    if (typeof isLoggedIn === 'function' && !isLoggedIn()) return;
     const p = state.parties.find(x => x.id === activePartyId);
     if (!p) { closePartyDetail(); return; }
     const _rm3 = state.roommates || { r1: 'Bàlkríshñà', r2: 'Sadanand Nimare' };
@@ -5932,7 +3790,7 @@
     if (loBtn) loBtn.click();
   });
 
-  $('mobileLoginForm').addEventListener('submit', e => {
+  $('mobileLoginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const phone = normPhone($('loginPhoneInput').value);
     const pin = $('loginPinInput').value.trim();
@@ -5942,8 +3800,24 @@
       errEl.textContent = 'सही 10-अंकों का मोबाइल नंबर डालें।';
       return;
     }
-    const users = ensureUsers();
-    const found = users.find(u => normPhone(u.phone) === phone);
+    let users = ensureUsers();
+    let found = users.find(u => normPhone(u.phone) === phone);
+    if (!found && typeof syncFetchWithAuthRetry === 'function' && getSyncEndpoint()) {
+      errEl.textContent = 'खाता जांचा जा रहा है...';
+      try {
+        const res = await syncFetchWithAuthRetry({ cache: 'no-store' });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.users)) {
+            state.users = mergeByKey(users, remote.users, 'phone');
+            users = state.users;
+            found = users.find(u => normPhone(u.phone) === phone);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (ex) {}
+          }
+        }
+      } catch (fe) {}
+      errEl.textContent = '';
+    }
     if (!found) {
       errEl.textContent = 'यह नंबर रजिस्टर्ड नहीं है — ऊपर "नया खाता बनाएं" चुनें।';
       return;
@@ -6275,6 +4149,7 @@
   const MEMBER_COLORS = ['#059669', '#1d4ed8', '#b45309', '#7c3aed', '#be123c', '#0f766e'];
 
   function renderRation() {
+    if (typeof isLoggedIn === 'function' && !isLoggedIn()) return;
     const members = getRationMembers();
     const nameMap = {};
     members.forEach((m, i) => { nameMap[m.id] = { name: m.name, color: MEMBER_COLORS[i % MEMBER_COLORS.length] }; });
@@ -7252,12 +5127,7 @@
   const USER_PHONE_KEY = 'mera_khata_active_phone_v1';
 
   function ensureUsers() {
-    if (!Array.isArray(state.users) || state.users.length === 0) {
-      state.users = [
-        { phone: '9546192159', name: 'Bàlkríshñà', pin: (state.userPins && state.userPins.r1) || '1234' },
-        { phone: '6204681575', name: 'Sadanand Nimare', pin: (state.userPins && state.userPins.r2) || '1234' }
-      ];
-    }
+    if (!Array.isArray(state.users)) state.users = [];
     return state.users;
   }
 
@@ -7271,14 +5141,16 @@
       const sp = normPhone(localStorage.getItem(USER_PHONE_KEY) || '');
       if (sp.length === 10) return sp;
     } catch (e) {}
+    if (typeof isLoggedIn === 'function' && !isLoggedIn()) return '';
     return activeUser === 'r2' ? '6204681575' : '9546192159';
   }
 
   function getActiveUserObj() {
     const ph = getActivePhone();
+    if (!ph) return { phone: '', name: 'Mera Khata', pin: '' };
     const u = ensureUsers().find(x => normPhone(x.phone) === ph);
     if (u) return u;
-    return { phone: '9546192159', name: 'Bàlkríshñà', pin: '1234' };
+    return { phone: ph, name: 'Mera Khata', pin: '1234' };
   }
 
   function getPartyOwnerPhone(p) {
@@ -7286,6 +5158,7 @@
   }
 
   function canCurrentUserSeeParty(p) {
+    if (typeof isLoggedIn === 'function' && !isLoggedIn()) return false;
     const me = getActivePhone();
     const owner = getPartyOwnerPhone(p);
     const other = normPhone(p.phone || '');
@@ -7329,7 +5202,9 @@
       renderHome();
     }
     try {
-      if (typeof getSyncEndpoint === 'function' && getSyncEndpoint()) {
+      if (typeof isLoggedIn === 'function' && isLoggedIn() && typeof startSyncLoop === 'function' && !syncTimer) {
+        startSyncLoop();
+      } else if (typeof getSyncEndpoint === 'function' && getSyncEndpoint()) {
         if (typeof getPendingSyncCount === 'function' && getPendingSyncCount() > 0) {
           pushToCloud();
         } else {
@@ -7488,13 +5363,17 @@
         savedAt: Date.now()
       }));
     } catch (e) {}
+    try { document.body.classList.add('mk-authed'); } catch (e) {}
   }
 
   function clearPersistentSession() {
     try {
       localStorage.removeItem('mera_khata_logged_in_v2');
       localStorage.removeItem(AUTH_PERSIST_KEY);
+      localStorage.removeItem(USER_PHONE_KEY);
+      localStorage.removeItem(USER_KEY);
     } catch (e) {}
+    try { document.body.classList.remove('mk-authed'); } catch (e) {}
   }
 
   function isLoggedIn() {
@@ -7529,12 +5408,19 @@
   function enforceLoginModal() {
     const closeBtn = $('btnCloseLoginModal');
     if (!isLoggedIn()) {
+      try { document.body.classList.remove('mk-authed'); } catch (e) {}
+      if ($('partyList')) $('partyList').innerHTML = '';
+      if ($('txnList')) $('txnList').innerHTML = '';
+      if ($('rationEntriesList')) $('rationEntriesList').innerHTML = '';
+      if ($('recentTxnsList')) $('recentTxnsList').innerHTML = '';
+      if ($('shopTitle')) $('shopTitle').textContent = 'Mera Khata';
       if (closeBtn) closeBtn.style.display = 'none';
       switchAuthTab('login');
       $('loginPhoneInput').value = '';
       $('loginPinInput').value = '';
       openModal('userModal');
     } else {
+      try { document.body.classList.add('mk-authed'); } catch (e) {}
       if (closeBtn) closeBtn.style.display = 'inline-flex';
     }
   }
@@ -8305,11 +6191,25 @@ ${APP_SHARE_URL}`;
     showToast(`${userObj.name} (Gmail) लॉगिन हो गया ✓`);
   }
 
-  function handleGoogleAuthSuccess(fbUser) {
+  async function handleGoogleAuthSuccess(fbUser) {
     if (!fbUser || !fbUser.email) return;
     const emailLow = String(fbUser.email).trim().toLowerCase();
-    const users = ensureUsers();
-    const matched = users.find(u => u && String(u.email || '').trim().toLowerCase() === emailLow);
+    let users = ensureUsers();
+    let matched = users.find(u => u && String(u.email || '').trim().toLowerCase() === emailLow);
+    if (!matched && typeof syncFetchWithAuthRetry === 'function' && getSyncEndpoint()) {
+      try {
+        const res = await syncFetchWithAuthRetry({ cache: 'no-store' });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.users)) {
+            state.users = mergeByKey(users, remote.users, 'phone');
+            users = state.users;
+            matched = users.find(u => u && String(u.email || '').trim().toLowerCase() === emailLow);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (ex) {}
+          }
+        }
+      } catch (fe) {}
+    }
 
     if (matched) {
       let changed = false;
@@ -8495,11 +6395,13 @@ ${APP_SHARE_URL}`;
   // Initialize
   applyTheme();
   updateSyncSettingsUI();
-  renderHome();
-  startSyncLoop();
-  if (getPendingSyncCount() > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) updatePendingSyncBadge(false);
-  applyPrivacyUI();
   enforceLoginModal();
+  if (isLoggedIn()) {
+    renderHome();
+    startSyncLoop();
+    if (getPendingSyncCount() > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) updatePendingSyncBadge(false);
+    applyPrivacyUI();
+  }
   // Disabled old startup PIN overlay so website opens directly to account / mobile login
   if (state.pin) {
     state.pin = '';
