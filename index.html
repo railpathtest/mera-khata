@@ -6004,9 +6004,26 @@
       return;
     }
     if (desc) desc.textContent = 'पुश नोटिफिकेशन जोड़ा जा रहा है...';
-    if (window.OneSignalDeferred && window.__mkOneSignalReady !== false) {
+    if (window.__mkOneSignalInitError) {
+      if (desc) desc.textContent = 'OneSignal Init त्रुटि: ' + String(window.__mkOneSignalInitError).slice(0, 80);
+      showToast('OneSignal Init त्रुटि — नीचे देखें');
+      return;
+    }
+    if (!window.__mkOneSignalReady) {
       try {
-        await new Promise((resolve) => {
+        const swRes = await fetch('OneSignalSDKWorker.js', { cache: 'no-store' });
+        if (!swRes.ok) {
+          if (desc) desc.textContent = `OneSignalSDKWorker.js नहीं मिली (HTTP ${swRes.status}) — GitHub फाइल नाम जांचें`;
+          showToast('Service Worker फाइल नहीं मिली');
+          return;
+        }
+      } catch (swe) {}
+      if (desc) desc.textContent = 'OneSignal तैयार नहीं है (init अटका है) — 2 सेकंड बाद दोबारा दबाएं';
+    }
+    try {
+      let finished = false;
+      await Promise.race([
+        new Promise((resolve) => {
           window.OneSignalDeferred = window.OneSignalDeferred || [];
           window.OneSignalDeferred.push(async function(OneSignal) {
             try {
@@ -6030,15 +6047,23 @@
                 showToast('ब्राउज़र नोटिफिकेशन बंद है, इन-ऐप अलर्ट मिलेगा');
               }
             } catch (e) {
-              if (desc) desc.textContent = 'OneSignal त्रुटि: ' + ((e && e.message) ? String(e.message).slice(0, 55) : 'असफल');
+              if (desc) desc.textContent = 'OneSignal त्रुटि: ' + ((e && e.message) ? String(e.message).slice(0, 70) : 'असफल');
               showToast('OneSignal जोड़ने में त्रुटि आई');
             }
+            finished = true;
             resolve();
           });
-        });
-        return;
-      } catch (e) {}
-    }
+        }),
+        new Promise((resolve) => setTimeout(resolve, 6000))
+      ]);
+      if (!finished) {
+        if (desc) desc.textContent = window.__mkOneSignalInitError
+          ? ('OneSignal Init त्रुटि: ' + String(window.__mkOneSignalInitError).slice(0, 75))
+          : 'OneSignal SDK लोड नहीं हुआ (Ad-blocker या इंटरनेट जांचें)';
+        showToast('OneSignal SDK लोड नहीं हुआ');
+      }
+      return;
+    } catch (e) {}
     Notification.requestPermission().then(perm => {
       updateNotifUI();
       if (perm === 'granted') {
