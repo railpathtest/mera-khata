@@ -1,4 +1,3 @@
-```javascript
 // Mera Khata — Combined Offline PWA Cache (v2) + OneSignal Push Worker
 try {
   importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
@@ -78,4 +77,3 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
-```
