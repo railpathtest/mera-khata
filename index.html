@@ -1508,23 +1508,41 @@
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.__mkOneSignalReady = false;
   OneSignalDeferred.push(async function(OneSignal) {
     try {
+      // Auto-detect subdirectory (e.g. "mera-khata/" on GitHub Pages) per OneSignal v16 docs
+      var basePath = location.pathname.replace(/[^/]*$/, '');
+      if (!basePath.startsWith('/')) basePath = '/' + basePath;
+      if (!basePath.endsWith('/')) basePath += '/';
+      var swRelPath = (basePath === '/' ? '' : basePath.slice(1)) + 'OneSignalSDKWorker.js';
       await OneSignal.init({
         appId: "32987d41-ceb0-4485-8c23-a421cffa3d76",
-        serviceWorkerPath: "OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "./" },
+        serviceWorkerPath: swRelPath,
+        serviceWorkerParam: { scope: basePath },
         allowLocalhostAsSecureOrigin: true
       });
-    } catch (e) {}
-  });
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', () => {
+      window.__mkOneSignalReady = true;
+      // If user is already logged in, bind their 10-digit phone as external_id immediately
       try {
-        navigator.serviceWorker.register('./OneSignalSDKWorker.js', { scope: './' }).catch(() => {});
-      } catch (e) {}
-    });
-  }
+        var phRaw = localStorage.getItem('mera_khata_active_phone_v1') || '';
+        var ph = String(phRaw).replace(/\D/g, '');
+        if (ph.length > 10) ph = ph.slice(-10);
+        if (ph.length === 10 && localStorage.getItem('mera_khata_logged_in_v2') === '1') {
+          await OneSignal.login(ph);
+          if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+            try { await OneSignal.User.PushSubscription.optIn(); } catch (oe) {}
+          }
+          if (typeof Notification !== 'undefined' && Notification.permission === 'default' && OneSignal.Notifications && OneSignal.Notifications.requestPermission) {
+            try { await OneSignal.Notifications.requestPermission(); } catch (pe) {}
+          }
+        }
+      } catch (le) {}
+    } catch (e) {
+      window.__mkOneSignalInitError = (e && e.message) ? String(e.message) : String(e);
+      console.warn('OneSignal init failed:', e);
+    }
+  });
 </script>
 </head>
 <body>
@@ -1987,7 +2005,10 @@
         <div class="setting-label">🔔 नया अपडेट नोटिफिकेशन</div>
         <div class="setting-desc" id="notifStatusDesc">रूममेट कुछ जोड़े तो तुरंत अलर्ट मिलेगा</div>
       </div>
-      <button type="button" class="btn-outline" id="btnEnableNotif" style="padding:7px 10px;font-size:12px;">चालू करें</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+        <button type="button" class="btn-outline" id="btnTestPush" style="padding:7px 9px;font-size:11.5px;">टेस्ट भेजें</button>
+        <button type="button" class="btn-outline" id="btnEnableNotif" style="padding:7px 10px;font-size:12px;">चालू करें</button>
+      </div>
     </div>
 
     <div class="setting-row">
@@ -5467,7 +5488,17 @@
     try {
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(async function(OneSignal) {
-        try { if (ph && ph.length === 10) await OneSignal.login(ph); } catch (e) {}
+        try {
+          if (ph && ph.length === 10) {
+            await OneSignal.login(ph);
+            if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+              await OneSignal.User.PushSubscription.optIn();
+            }
+            if ('Notification' in window && Notification.permission === 'default') {
+              await OneSignal.Notifications.requestPermission();
+            }
+          }
+        } catch (e) {}
       });
     } catch (e) {}
     updateActiveUserUI();
@@ -5817,6 +5848,11 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
+    if (!res.ok) {
+      let errTxt = '';
+      try { errTxt = await res.text(); } catch (e) {}
+      console.warn('Push worker HTTP', res.status, errTxt);
+    }
     return res && res.ok;
   }
 
@@ -5960,8 +5996,73 @@
     }).catch(() => updateNotifUI());
   });
 
+  if ($('btnTestPush')) {
+    $('btnTestPush').addEventListener('click', async () => {
+      const mePh = getActivePhone();
+      const desc = $('notifStatusDesc');
+      if (!mePh || mePh.length !== 10) {
+        showToast('पहले सही 10-अंकों के मोबाइल नंबर से लॉगिन करें');
+        return;
+      }
+      if (desc) desc.textContent = 'टेस्ट नोटिफिकेशन भेजा जा रहा है...';
+      try {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            await OneSignal.login(mePh);
+            if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+              await OneSignal.User.PushSubscription.optIn();
+            }
+          } catch (e) {}
+        });
+        const res = await fetch(PUSH_WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: 'Mera Khata टेस्ट अलर्ट',
+            message: 'बधाई हो! आपका नोटिफिकेशन सही से काम कर रहा है।',
+            body: 'बधाई हो! आपका नोटिफिकेशन सही से काम कर रहा है।',
+            external_ids: [mePh],
+            targetPhones: [mePh],
+            phones: [mePh],
+            url: APP_SHARE_URL
+          })
+        });
+        const bodyTxt = await res.text().catch(() => '');
+        if (res.ok) {
+          if (desc) desc.textContent = `Worker OK (${res.status}) • ID: ${mePh}`;
+          showToast('टेस्ट पुश भेजा गया ✓ (कुछ सेकंड में आएगा)');
+        } else {
+          if (desc) desc.textContent = `Worker त्रुटि: HTTP ${res.status}`;
+          showToast(`पुश त्रुटि: HTTP ${res.status} ${bodyTxt.slice(0, 60)}`);
+        }
+      } catch (err) {
+        if (desc) desc.textContent = 'Worker से कनेक्ट नहीं हुआ — इंटरनेट/URL जांचें';
+        showToast('पुश Worker से कनेक्ट नहीं हो पाया');
+      }
+    });
+  }
+
   $('btnSettings').addEventListener('click', () => {
     updateNotifUI();
+    try {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(function(OneSignal) {
+        try {
+          const desc = $('notifStatusDesc');
+          if (!desc) return;
+          const opted = OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn;
+          const extId = OneSignal.User && OneSignal.User.externalId;
+          if (window.__mkOneSignalInitError) {
+            desc.textContent = 'OneSignal त्रुटि: ' + window.__mkOneSignalInitError.slice(0, 45);
+          } else if (Notification.permission === 'granted' && !opted) {
+            desc.textContent = 'अनुमति मिली, पर OneSignal subscribe नहीं है — "चालू करें" दबाएं';
+          } else if (opted && extId) {
+            desc.textContent = `पुश चालू ✓ • नंबर: ${extId}`;
+          }
+        } catch (e) {}
+      });
+    } catch (e) {}
   });
 
   const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
@@ -6832,6 +6933,40 @@ ${APP_SHARE_URL}`;
     if (typeof flushPendingPushes === 'function') flushPendingPushes();
     if (getPendingSyncCount() > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) updatePendingSyncBadge(false);
     applyPrivacyUI();
+    try {
+      const _bootPh = getActivePhone();
+      if (_bootPh && _bootPh.length === 10) {
+        const autoEnablePush = () => {
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(async function(OneSignal) {
+            try {
+              await OneSignal.login(_bootPh);
+              if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+                await OneSignal.User.PushSubscription.optIn();
+              }
+              if ('Notification' in window && Notification.permission === 'default') {
+                await OneSignal.Notifications.requestPermission();
+              }
+              updateNotifUI();
+            } catch (e) {}
+          });
+        };
+        autoEnablePush();
+        // If browser requires a user gesture to show permission dialog, trigger once on first tap
+        if ('Notification' in window && Notification.permission === 'default') {
+          let _askedOnTap = false;
+          const _tapAsk = () => {
+            if (_askedOnTap) return;
+            _askedOnTap = true;
+            document.removeEventListener('click', _tapAsk, true);
+            if ('Notification' in window && Notification.permission === 'default') {
+              autoEnablePush();
+            }
+          };
+          document.addEventListener('click', _tapAsk, true);
+        }
+      }
+    } catch (e) {}
   }
   // Disabled old startup PIN overlay so website opens directly to account / mobile login
   if (state.pin) {
