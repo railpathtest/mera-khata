@@ -5970,21 +5970,74 @@
     }
   }
 
-  $('btnEnableNotif').addEventListener('click', () => {
+  function describeOneSignalStatus(OneSignal) {
     try {
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(async function(OneSignal) {
-        try {
-          await OneSignal.Notifications.requestPermission();
-          const ph = getActivePhone();
-          if (ph && ph.length === 10) await OneSignal.login(ph);
-        } catch (e) {}
-      });
-    } catch (e) {}
+      const opted = Boolean(OneSignal && OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
+      const subId = (OneSignal && OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.id) || '';
+      const extId = (OneSignal && OneSignal.User && OneSignal.User.externalId) || '';
+      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      if (window.__mkOneSignalInitError) {
+        return 'OneSignal त्रुटि: ' + String(window.__mkOneSignalInitError).slice(0, 60);
+      }
+      if (perm === 'denied') return 'ब्राउज़र सेटिंग्स में नोटिफिकेशन ब्लॉक है';
+      if (opted && extId) {
+        return `पुश चालू ✓ • ID: ${extId}${subId ? ' • Sub: ' + String(subId).slice(0, 6) + '…' : ''}`;
+      }
+      if (perm === 'granted' && !opted) {
+        return `अनुमति मिली, पर Sub नहीं है (optedIn: false) — "चालू करें" दबाएं`;
+      }
+      if (opted && !extId) {
+        return 'Sub चालू है, पर मोबाइल नंबर लिंक नहीं — "चालू करें" दबाएं';
+      }
+      return 'रूममेट कुछ जोड़े तो तुरंत अलर्ट मिलेगा';
+    } catch (e) {
+      return 'रूममेट कुछ जोड़े तो तुरंत अलर्ट मिलेगा';
+    }
+  }
+
+  $('btnEnableNotif').addEventListener('click', async () => {
+    const desc = $('notifStatusDesc');
+    const ph = getActivePhone();
     if (!('Notification' in window)) {
       playNotifChime();
       showToast('🔔 इन-ऐप नोटिफिकेशन अलर्ट चालू है');
       return;
+    }
+    if (desc) desc.textContent = 'पुश नोटिफिकेशन जोड़ा जा रहा है...';
+    if (window.OneSignalDeferred && window.__mkOneSignalReady !== false) {
+      try {
+        await new Promise((resolve) => {
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(async function(OneSignal) {
+            try {
+              if (OneSignal.Notifications && OneSignal.Notifications.requestPermission) {
+                await OneSignal.Notifications.requestPermission();
+              }
+              if (ph && ph.length === 10) {
+                await OneSignal.login(ph);
+              }
+              if (OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optIn) {
+                await OneSignal.User.PushSubscription.optIn();
+              }
+              updateNotifUI();
+              if (desc) desc.textContent = describeOneSignalStatus(OneSignal);
+              const opted = Boolean(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
+              if (opted) {
+                fireNotification('Mera Khata', 'बैकग्राउंड नोटिफिकेशन चालू हो गया!');
+              } else if (Notification.permission === 'granted') {
+                showToast('OneSignal Subscribe नहीं हुआ — नीचे स्टेटस देखें');
+              } else {
+                showToast('ब्राउज़र नोटिफिकेशन बंद है, इन-ऐप अलर्ट मिलेगा');
+              }
+            } catch (e) {
+              if (desc) desc.textContent = 'OneSignal त्रुटि: ' + ((e && e.message) ? String(e.message).slice(0, 55) : 'असफल');
+              showToast('OneSignal जोड़ने में त्रुटि आई');
+            }
+            resolve();
+          });
+        });
+        return;
+      } catch (e) {}
     }
     Notification.requestPermission().then(perm => {
       updateNotifUI();
@@ -6029,11 +6082,29 @@
           })
         });
         const bodyTxt = await res.text().catch(() => '');
+        let parsed = null;
+        try { parsed = JSON.parse(bodyTxt); } catch (je) {}
         if (res.ok) {
-          if (desc) desc.textContent = `Worker OK (${res.status}) • ID: ${mePh}`;
-          showToast('टेस्ट पुश भेजा गया ✓ (कुछ सेकंड में आएगा)');
+          const osObj = (parsed && (parsed.onesignal || parsed.result || parsed)) || {};
+          const errs = osObj.errors ? (Array.isArray(osObj.errors) ? osObj.errors.join(', ') : JSON.stringify(osObj.errors)) : '';
+          const rec = (typeof osObj.recipients === 'number') ? osObj.recipients : ((typeof parsed?.recipients === 'number') ? parsed.recipients : null);
+          const msgId = osObj.id || parsed?.id || '';
+          if (errs) {
+            if (desc) desc.textContent = `OneSignal एरर: ${String(errs).slice(0, 75)}`;
+            showToast(`पुश नहीं गया: ${String(errs).slice(0, 60)}`);
+          } else if (rec === 0) {
+            if (desc) desc.textContent = `0 फोन मिले (ID: ${mePh}) — इस फोन को OneSignal में Subscribe करें`;
+            showToast('0 डिवाइस सब्सक्राइब मिले');
+          } else if (rec !== null && rec > 0) {
+            if (desc) desc.textContent = `भेजा गया ✓ • ${rec} फोन • ID: ${mePh}`;
+            showToast(`टेस्ट पुश ${rec} फोन पर भेजा गया ✓`);
+          } else {
+            const shortRaw = bodyTxt.replace(/\s+/g, ' ').trim().slice(0, 65);
+            if (desc) desc.textContent = `Worker OK (${res.status})${msgId ? ' • msg:' + String(msgId).slice(0, 8) : ''} • ${shortRaw || ('ID: ' + mePh)}`;
+            showToast('टेस्ट पुश भेजा गया ✓');
+          }
         } else {
-          if (desc) desc.textContent = `Worker त्रुटि: HTTP ${res.status}`;
+          if (desc) desc.textContent = `Worker त्रुटि: HTTP ${res.status} ${bodyTxt.slice(0, 50)}`;
           showToast(`पुश त्रुटि: HTTP ${res.status} ${bodyTxt.slice(0, 60)}`);
         }
       } catch (err) {
@@ -6053,13 +6124,7 @@
           if (!desc) return;
           const opted = OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn;
           const extId = OneSignal.User && OneSignal.User.externalId;
-          if (window.__mkOneSignalInitError) {
-            desc.textContent = 'OneSignal त्रुटि: ' + window.__mkOneSignalInitError.slice(0, 45);
-          } else if (Notification.permission === 'granted' && !opted) {
-            desc.textContent = 'अनुमति मिली, पर OneSignal subscribe नहीं है — "चालू करें" दबाएं';
-          } else if (opted && extId) {
-            desc.textContent = `पुश चालू ✓ • नंबर: ${extId}`;
-          }
+          desc.textContent = describeOneSignalStatus(OneSignal);
         } catch (e) {}
       });
     } catch (e) {}
