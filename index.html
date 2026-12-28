@@ -1912,11 +1912,12 @@
 
     <div class="setting-row">
       <div>
-        <div class="setting-label">4-अंकों का PIN लॉक</div>
-        <div class="setting-desc" id="pinStatusText">अभी बंद है</div>
+        <div class="setting-label">12-घंटे सुरक्षा PIN बदलें</div>
+        <div class="setting-desc" id="pinStatusText">पुरानी एंट्री एडिट / डिलीट के लिए (Firebase सिंक)</div>
       </div>
       <div style="display:flex;gap:6px;">
-        <button type="button" class="btn-outline" id="btnSetPin">सेट करें</button>
+        <button type="button" class="btn-outline" id="btnChangeSecPin" style="padding:7px 10px;font-size:12px;">PIN बदलें</button>
+        <button type="button" class="btn-outline" id="btnSetPin" style="display:none;">सेट करें</button>
         <button type="button" class="btn-outline" id="btnRemovePin" style="display:none;color:var(--gave);">हटाएं</button>
       </div>
     </div>
@@ -2113,50 +2114,51 @@
       <div id="googleAuthErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:16px;margin-top:6px;text-align:center;"></div>
     </div>
 
-    <div style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:var(--text-muted);font-size:11px;font-weight:700;">
-      <span style="flex:1;height:1px;background:var(--border);"></span>
-      <span>या मोबाइल नंबर से</span>
-      <span style="flex:1;height:1px;background:var(--border);"></span>
-    </div>
+    <details id="mobileAuthDetails" style="margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden;">
+      <summary style="padding:11px 14px;font-size:13px;font-weight:700;color:var(--text-muted);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;user-select:none;">
+        <span>या मोबाइल नंबर + PIN से लॉगिन करें</span>
+        <span style="font-size:11px;">▾</span>
+      </summary>
+      <div style="padding:12px;border-top:1px solid var(--border);background:var(--surface);">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+          <button type="button" class="radio-pill active" id="authTabLogin">लॉगिन करें</button>
+          <button type="button" class="radio-pill" id="authTabSignup">नया खाता बनाएं</button>
+        </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-      <button type="button" class="radio-pill active" id="authTabLogin">लॉगिन करें</button>
-      <button type="button" class="radio-pill" id="authTabSignup">नया खाता बनाएं</button>
-    </div>
+        <form id="mobileLoginForm">
+          <div class="field">
+            <label for="loginPhoneInput">मोबाइल नंबर (10 अंक)</label>
+            <input type="tel" id="loginPhoneInput" class="input" placeholder="अपना मोबाइल नंबर डालें" maxlength="10" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="loginPinInput">4-अंकों का PIN</label>
+            <input type="password" id="loginPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
+          </div>
+          <div id="loginErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:12px;">लॉगिन करें</button>
+        </form>
 
-    <form id="mobileLoginForm">
-      <div class="field">
-        <label for="loginPhoneInput">मोबाइल नंबर (10 अंक)</label>
-        <input type="tel" id="loginPhoneInput" class="input" placeholder="अपना मोबाइल नंबर डालें" maxlength="10" inputmode="numeric" required>
+        <form id="mobileSignupForm" style="display:none;">
+          <div class="field">
+            <label for="signupNameInput">आपका नाम *</label>
+            <input type="text" id="signupNameInput" class="input" placeholder="जैसे: राजू कुमार" required>
+          </div>
+          <div class="field">
+            <label for="signupPhoneInput">मोबाइल नंबर (10 अंक) *</label>
+            <input type="tel" id="signupPhoneInput" class="input" placeholder="जैसे: 9876543210" maxlength="10" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="signupPinInput">नया 4-अंकों का PIN बनाएं *</label>
+            <input type="password" id="signupPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
+          </div>
+          <div id="signupErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+          <button type="submit" class="btn-primary" style="width:100%;padding:12px;">नया खाता बनाएं</button>
+        </form>
       </div>
-      <div class="field">
-        <label for="loginPinInput">4-अंकों का PIN</label>
-        <input type="password" id="loginPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
-      </div>
-      <div id="loginErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
-      <button type="submit" class="btn-primary" style="width:100%;padding:12px;">लॉगिन करें</button>
-    </form>
+    </details>
 
-    <form id="mobileSignupForm" style="display:none;">
-      <div class="field">
-        <label for="signupNameInput">आपका नाम *</label>
-        <input type="text" id="signupNameInput" class="input" placeholder="जैसे: राजू कुमार" required>
-      </div>
-      <div class="field">
-        <label for="signupPhoneInput">मोबाइल नंबर (10 अंक) *</label>
-        <input type="tel" id="signupPhoneInput" class="input" placeholder="जैसे: 9876543210" maxlength="10" inputmode="numeric" required>
-      </div>
-      <div class="field">
-        <label for="signupPinInput">नया 4-अंकों का PIN बनाएं *</label>
-        <input type="password" id="signupPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:22px;letter-spacing:8px;" required>
-      </div>
-      <div id="signupErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
-      <button type="submit" class="btn-primary" style="width:100%;padding:12px;">नया खाता बनाएं</button>
-    </form>
-
-    <div style="margin-top:14px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--text-muted);line-height:1.5;">
-      <strong>प्राइवेसी सुरक्षित:</strong> जिस मोबाइल नंबर पर आप लेन-देन जोड़ेंगे, वह हिसाब <strong>सिर्फ़ आपको और उसी मोबाइल नंबर वाले व्यक्ति</strong> को ही दिखेगा।<br>
-      अपने 10-अंकों के मोबाइल नंबर और 4-अंकों के PIN से लॉगिन करें। पहली बार के लिए डिफ़ॉल्ट PIN: <strong>1234</strong>
+    <div style="margin-top:12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--text-muted);line-height:1.5;">
+      <strong>प्राइवेसी सुरक्षित:</strong> जिस मोबाइल नंबर पर आप लेन-देन जोड़ेंगे, वह हिसाब <strong>सिर्फ़ आपको और उसी मोबाइल नंबर वाले व्यक्ति</strong> को ही दिखेगा।
     </div>
   </div>
 </div>
@@ -2232,6 +2234,38 @@
       <div class="modal-actions">
         <button type="button" class="btn-outline" data-close="guardPinModal">रद्द करें</button>
         <button type="submit" class="btn-primary">पुष्टि करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CHANGE 12-HOUR SECURITY PIN MODAL -->
+<div class="modal-backdrop" id="changeSecPinModal" style="z-index:205;">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3 class="modal-title" style="font-size:16px;">12-घंटे सुरक्षा PIN बदलें</h3>
+      <button class="close-btn" data-close="changeSecPinModal">&times;</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;line-height:1.45;">
+      यह PIN 12 घंटे से पुरानी एंट्री एडिट या डिलीट करने पर मांगा जाता है और Firebase पर आपके खाते के साथ सिंक रहता है।
+    </p>
+    <form id="changeSecPinForm">
+      <div class="field">
+        <label for="oldSecPinInput">मौजूदा 4-अंकों का PIN *</label>
+        <input type="password" id="oldSecPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:20px;letter-spacing:8px;" required>
+      </div>
+      <div class="field">
+        <label for="newSecPinInput">नया 4-अंकों का PIN *</label>
+        <input type="password" id="newSecPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:20px;letter-spacing:8px;" required>
+      </div>
+      <div class="field">
+        <label for="confirmSecPinInput">नए PIN की पुष्टि करें *</label>
+        <input type="password" id="confirmSecPinInput" class="input input-amount" placeholder="••••" maxlength="4" inputmode="numeric" style="font-size:20px;letter-spacing:8px;" required>
+      </div>
+      <div id="changeSecPinErr" style="font-size:12px;color:var(--gave);font-weight:700;min-height:18px;margin-bottom:8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close="changeSecPinModal">रद्द करें</button>
+        <button type="submit" class="btn-primary">नया PIN सेव करें</button>
       </div>
     </form>
   </div>
@@ -3201,7 +3235,7 @@
       "type": "got",
       "amount": 125.0,
       "mode": "नकद",
-      "note": "fish \u00011kg bhindi",
+      "note": "fish 1kg bhindi",
       "date": "2026-09-06T19:08"
     },
     {
@@ -5037,11 +5071,15 @@
       const effRun = viewBalance(t.running, p);
       const runLabel = `Bal. ${fmtMoney(Math.abs(effRun))}`;
       const runCls = effRun > 0 ? 'bal-get' : (effRun < 0 ? 'bal-pay' : '');
+      const _editBadge = t.editedAt
+        ? `<div class="txn-edit-badge" style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;line-height:1.3;">✎ बदला गया: ${esc(fmtDate(new Date(Number(t.editedAt)).toISOString()))}${t.editedBy ? ' (' + esc(t.editedBy) + ')' : ''}${t.lastEditSummary ? ' • ' + esc(t.lastEditSummary) : ''}</div>`
+        : '';
       return `${_mDiv}<div class="txn-row" data-txn-id="${esc(t.id)}">
         <div class="txn-info">
           <div class="txn-date">${esc(fmtDate(t.date))}</div>
           <div class="txn-run ${runCls}">${runLabel}</div>${t.photo ? ' <span class="txn-run" style="color:var(--primary);background:var(--primary-soft);">📷 फोटो</span>' : ''}
           <div class="txn-note">${esc(t.note || (effType === 'gave' ? 'आपने दिए' : 'आपको मिले'))}</div>
+          ${_editBadge}
         </div>
         <div class="txn-col ${effType === 'gave' ? 'gave' : ''}">${effType === 'gave' ? fmtMoney(t.amount) : ''}</div>
         <div class="txn-col ${effType === 'got' ? 'got' : ''}">${effType === 'got' ? fmtMoney(t.amount) : ''}</div>
@@ -5087,7 +5125,7 @@
   }
 
   function updatePartyTypePills() {
-    document.querySelectorAll('.radio-pill').forEach(el => {
+    document.querySelectorAll('.radio-pill[data-ptype]').forEach(el => {
       el.classList.toggle('active', el.dataset.ptype === currentPartyType);
     });
   }
@@ -5194,10 +5232,12 @@
   }
 
   function updatePinSettingsUI() {
-    const hasPin = Boolean(state.pin && state.pin.length === 4);
-    $('pinStatusText').textContent = hasPin ? 'चालू है (सुरक्षित)' : 'अभी बंद है';
-    $('btnSetPin').textContent = hasPin ? 'बदलें' : 'सेट करें';
-    $('btnRemovePin').style.display = hasPin ? 'inline-flex' : 'none';
+    const me = getActiveUserObj();
+    const isCustom = me && me.pin && String(me.pin) !== '1234';
+    $('pinStatusText').textContent = isCustom
+      ? 'कस्टम PIN सेट है (Firebase सिंक ✓)'
+      : 'पुरानी एंट्री एडिट / डिलीट सुरक्षा (PIN बदलें)';
+    if ($('btnChangeSecPin')) $('btnChangeSecPin').textContent = 'PIN बदलें';
   }
 
   // Export CSV (UTF-8 BOM for Hindi Excel)
@@ -5541,11 +5581,15 @@
 
     listEl.innerHTML = filtered.map(t => {
       const noteTxt = t.note ? t.note : (t.effType === 'gave' ? 'You gave' : 'You got');
+      const _prEditBadge = t.editedAt
+        ? `<div style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;">✎ बदला गया: ${esc(fmtDate(new Date(Number(t.editedAt)).toISOString()))}${t.lastEditSummary ? ' • ' + esc(t.lastEditSummary) : ''}</div>`
+        : '';
       return `<div class="pr-row">
         <div class="pr-row-info">
           <div class="pr-row-date">${esc(fmtReportDate(t.date))}</div>
           <div class="pr-row-bal">Bal. ${esc(fmtReportMoney(t.effRun))}</div>
           <div class="pr-row-note">${esc(noteTxt)}</div>
+          ${_prEditBadge}
         </div>
         <div class="pr-row-gave">${t.effType === 'gave' ? esc(fmtReportMoney(t.amount)) : ''}</div>
         <div class="pr-row-got">${t.effType === 'got' ? esc(fmtReportMoney(t.amount)) : ''}</div>
@@ -5642,9 +5686,9 @@
   $('repFilter').addEventListener('change', renderReports);
 
   // Party form
-  document.querySelectorAll('.radio-pill').forEach(pill => {
+  document.querySelectorAll('.radio-pill[data-ptype]').forEach(pill => {
     pill.addEventListener('click', () => {
-      currentPartyType = pill.dataset.ptype;
+      currentPartyType = pill.dataset.ptype || 'customer';
       updatePartyTypePills();
     });
   });
@@ -5709,9 +5753,28 @@
       if (t) {
         const _wasOldEdit = isOlderThan12Hours(t);
         const _oldAmtEdit = Number(t.amount) || 0;
+        const _oldNoteEdit = String(t.note || '');
         const _pEdit = state.parties.find(x => x.id === t.partyId);
         const doSaveEdit = () => {
-          t.amount = Math.round(amount * 100) / 100;
+          const _newAmtEdit = Math.round(amount * 100) / 100;
+          const _meEdit = getActiveUserObj();
+          const _editChanges = [];
+          if (_oldAmtEdit !== _newAmtEdit) _editChanges.push(`राशि: ${fmtMoney(_oldAmtEdit)} → ${fmtMoney(_newAmtEdit)}`);
+          if (_oldNoteEdit !== note) _editChanges.push(`नोट बदला`);
+          t.editedAt = Date.now();
+          t.editedBy = (_meEdit && _meEdit.name) ? _meEdit.name : '';
+          t.editCount = (Number(t.editCount) || 0) + 1;
+          t.lastEditSummary = _editChanges.join(' • ') || 'विवरण अपडेट';
+          if (!Array.isArray(t.editHistory)) t.editHistory = [];
+          t.editHistory.push({
+            at: t.editedAt,
+            by: t.editedBy,
+            oldAmount: _oldAmtEdit,
+            newAmount: _newAmtEdit,
+            oldNote: _oldNoteEdit,
+            newNote: note
+          });
+          t.amount = _newAmtEdit;
           t.mode = currentTxnMode;
           t.note = note;
           t.date = date;
@@ -5832,7 +5895,7 @@
       if (u && u.email) { _pe.textContent = u.email; _pe.style.display = 'block'; }
       else { _pe.textContent = ''; _pe.style.display = 'none'; }
     }
-    const isAdm = (typeof isAdminUser === 'function') ? isAdminUser() : (myPhone === '9546192159');
+    const isAdm = (typeof isAdminOwner === 'function') ? isAdminOwner() : (myPhone === '9546192159');
     $('profRole').textContent = isAdm ? 'एडमिन' : 'सदस्य';
 
     const visibleParties = (state.parties || []).filter(p => {
@@ -5889,7 +5952,7 @@
       errEl.textContent = 'गलत PIN! फिर से कोशिश करें।';
       return;
     }
-    try { localStorage.setItem('mera_khata_logged_in_v2', '1'); } catch (ex) {}
+    savePersistentSession(found.phone, 'mobile', found.email || '');
     if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(found.phone);
     closeModal('userModal');
@@ -5916,7 +5979,7 @@
     users.push({ phone, name, pin });
     state.users = users;
     saveState();
-    try { localStorage.setItem('mera_khata_logged_in_v2', '1'); } catch (ex) {}
+    savePersistentSession(phone, 'mobile', '');
     if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(phone);
     closeModal('userModal');
@@ -5927,7 +5990,9 @@
   });
 
   $('btnLogout').addEventListener('click', () => {
-    try { localStorage.removeItem('mera_khata_logged_in_v2'); } catch (ex) {}
+    clearPersistentSession();
+    cachedFbIdToken = '';
+    cachedFbIdTokenExp = 0;
     try {
       if (window.firebase && firebase.apps && firebase.apps.length) {
         firebase.auth().signOut().catch(() => {});
@@ -5975,6 +6040,56 @@
       showToast('PIN लॉक हटा दिया गया');
     });
   });
+
+  if ($('btnChangeSecPin')) {
+    $('btnChangeSecPin').addEventListener('click', () => {
+      closeModal('settingsModal');
+      $('oldSecPinInput').value = '';
+      $('newSecPinInput').value = '';
+      $('confirmSecPinInput').value = '';
+      $('changeSecPinErr').textContent = '';
+      openModal('changeSecPinModal');
+      setTimeout(() => $('oldSecPinInput').focus(), 100);
+    });
+  }
+
+  if ($('changeSecPinForm')) {
+    $('changeSecPinForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const oldPin = $('oldSecPinInput').value.trim();
+      const newPin = $('newSecPinInput').value.trim();
+      const confPin = $('confirmSecPinInput').value.trim();
+      const errEl = $('changeSecPinErr');
+      errEl.textContent = '';
+
+      const mePhone = getActivePhone();
+      const users = ensureUsers();
+      const me = users.find(u => normPhone(u.phone) === mePhone);
+      if (!me) {
+        errEl.textContent = 'सक्रिय खाता नहीं मिला — दोबारा लॉगिन करें।';
+        return;
+      }
+      const expected = String(me.pin || '1234');
+      if (oldPin !== expected) {
+        errEl.textContent = 'मौजूदा PIN गलत है!';
+        return;
+      }
+      if (!/^\d{4}$/.test(newPin)) {
+        errEl.textContent = 'नया PIN ठीक 4 अंकों का होना चाहिए।';
+        return;
+      }
+      if (newPin !== confPin) {
+        errEl.textContent = 'नया PIN और पुष्टि PIN मेल नहीं खाए।';
+        return;
+      }
+      me.pin = newPin;
+      state.users = users;
+      saveState();
+      updatePinSettingsUI();
+      closeModal('changeSecPinModal');
+      showToast('12-घंटे सुरक्षा PIN बदल गया और सिंक हो रहा है ✓');
+    });
+  }
 
   $('btnExportJSON').addEventListener('click', exportJSON);
   if ($('btnExportJSONLite')) $('btnExportJSONLite').addEventListener('click', exportJSONLite);
@@ -6326,6 +6441,9 @@
           return `<div style="height:100%;padding:10px 8px;"></div>`;
         }).join('');
         const noteLine = r.note ? `<div class="txn-note">${esc(r.note)}</div>` : '';
+        const _rEditBadge = r.editedAt
+          ? `<div style="margin-top:4px;font-size:10.5px;font-weight:600;color:var(--warning);background:var(--warning-soft);padding:2px 6px;border-radius:5px;display:inline-block;line-height:1.3;">✎ बदला गया: ${esc(fmtDate(new Date(Number(r.editedAt)).toISOString()))}${r.editedBy ? ' (' + esc(r.editedBy) + ')' : ''}${r.lastEditSummary ? ' • ' + esc(r.lastEditSummary) : ''}</div>`
+          : '';
         return `${monthDivider}<div class="ration-entry txn-row" data-ration-id="${esc(r.id)}" style="grid-template-columns:${gridCols};padding:0;border-bottom:1px solid var(--border);align-items:stretch;">
           <div class="txn-info" style="padding:10px 12px;">
             <div class="txn-date">${esc(fmtShortDate(r.date))}</div>
@@ -6333,6 +6451,7 @@
               <span class="txn-run" style="margin-top:0;font-weight:700;color:var(--text);">${esc(r.item)}</span>
             </div>
             ${noteLine}
+            ${_rEditBadge}
           </div>
           ${colsHtml}
         </div>`;
@@ -6417,14 +6536,34 @@
         const _wasOldR = isOlderThan12Hours(r);
         const _oldRP = Number(r.price) || 0;
         const _oldRI = r.item || '';
+        const _oldRQ = Number(r.qty) || 0;
+        const _oldRU = r.unit || '';
         requirePinIfOld(r, 'एडिट करने', () => {
+          const _newRQ = Math.round(qty * 100) / 100;
+          const _newRP = Math.round(price * 100) / 100;
+          const _meR = getActiveUserObj();
+          const _rChanges = [];
+          if (_oldRI !== item) _rChanges.push(`${_oldRI} → ${item}`);
+          if (_oldRQ !== _newRQ || _oldRU !== unit) _rChanges.push(`${fmtQty(_oldRQ, _oldRU)} → ${fmtQty(_newRQ, unit)}`);
+          if (_oldRP !== _newRP) _rChanges.push(`${fmtMoney(_oldRP)} → ${fmtMoney(_newRP)}`);
+          r.editedAt = Date.now();
+          r.editedBy = (_meR && _meR.name) ? _meR.name : '';
+          r.editCount = (Number(r.editCount) || 0) + 1;
+          r.lastEditSummary = _rChanges.join(' • ') || 'विवरण अपडेट';
+          if (!Array.isArray(r.editHistory)) r.editHistory = [];
+          r.editHistory.push({
+            at: r.editedAt,
+            by: r.editedBy,
+            summary: r.lastEditSummary
+          });
           r.who = currentRationWho;
           r.item = item;
-          r.qty = Math.round(qty * 100) / 100;
+          r.qty = _newRQ;
           r.unit = unit;
-          r.price = Math.round(price * 100) / 100;
+          r.price = _newRP;
           r.note = note;
           r.date = date;
+          if (typeof pendingRationIds !== 'undefined') pendingRationIds.add(r.id);
           saveState();
           closeModal('rationModal');
           renderRation();
@@ -6692,12 +6831,73 @@
     try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
   }
 
-  function getSyncEndpoint() {
+  let cachedFbIdToken = '';
+  let cachedFbIdTokenExp = 0;
+
+  function getSyncEndpoint(withAuthToken = false) {
     const base = ((syncCfg && syncCfg.url) ? syncCfg.url : BUILTIN_FIREBASE_URL).trim().replace(/\/+$/, '');
     if (!base.startsWith('https://')) return '';
     const rawRoom = (syncCfg && syncCfg.room) ? syncCfg.room : BUILTIN_SYNC_KEY;
     const room = encodeURIComponent(rawRoom.trim().replace(/[^a-zA-Z0-9_-]/g, '') || BUILTIN_SYNC_KEY);
-    return `${base}/rooms/${room}.json`;
+    const url = `${base}/rooms/${room}.json`;
+    if (withAuthToken && cachedFbIdToken) {
+      return `${url}?auth=${encodeURIComponent(cachedFbIdToken)}`;
+    }
+    return url;
+  }
+
+  async function getAuthenticatedSyncEndpoint(forceRefresh = false) {
+    const baseUrl = getSyncEndpoint(false);
+    if (!baseUrl) return '';
+    try {
+      const auth = (typeof fbAuth !== 'undefined' && fbAuth) ? fbAuth : (typeof initFirebaseAuth === 'function' ? initFirebaseAuth() : null);
+      if (auth && auth.currentUser) {
+        const now = Date.now();
+        if (forceRefresh || !cachedFbIdToken || now > cachedFbIdTokenExp) {
+          const tok = await auth.currentUser.getIdToken(Boolean(forceRefresh));
+          if (tok) {
+            cachedFbIdToken = tok;
+            cachedFbIdTokenExp = now + 45 * 60 * 1000;
+          }
+        }
+        if (cachedFbIdToken) {
+          return `${baseUrl}?auth=${encodeURIComponent(cachedFbIdToken)}`;
+        }
+      } else {
+        cachedFbIdToken = '';
+        cachedFbIdTokenExp = 0;
+      }
+    } catch (e) {}
+    return baseUrl;
+  }
+
+  async function syncFetchWithAuthRetry(options) {
+    const baseUrl = getSyncEndpoint(false);
+    if (!baseUrl) throw new Error('No sync URL');
+    let ep = await getAuthenticatedSyncEndpoint(false);
+    let res = await fetch(ep, options);
+    if (res.status === 401 || res.status === 403) {
+      const auth = (typeof fbAuth !== 'undefined' && fbAuth) ? fbAuth : (typeof initFirebaseAuth === 'function' ? initFirebaseAuth() : null);
+      if (auth && auth.currentUser) {
+        // Retry once with force-refreshed Firebase Auth token
+        const freshEp = await getAuthenticatedSyncEndpoint(true);
+        res = await fetch(freshEp, options);
+      } else if (auth && typeof auth.signInAnonymously === 'function') {
+        // For Mobile+PIN login: silently try Anonymous Auth if enabled in Firebase Console
+        try {
+          const anon = await auth.signInAnonymously();
+          if (anon && anon.user) {
+            const anonEp = await getAuthenticatedSyncEndpoint(true);
+            res = await fetch(anonEp, options);
+          }
+        } catch (ae) {}
+      }
+      // Final fallback to plain URL if rules allow direct access
+      if ((res.status === 401 || res.status === 403) && ep !== baseUrl) {
+        res = await fetch(baseUrl, options);
+      }
+    }
+    return res;
   }
 
   function setSyncUI(text, modalText) {
@@ -6749,7 +6949,7 @@
   }
 
   async function pushToCloud() {
-    const ep = getSyncEndpoint();
+    const ep = await getAuthenticatedSyncEndpoint();
     if (!ep) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       updatePendingSyncBadge(false);
@@ -6787,7 +6987,7 @@
     try {
       // Safe merge with latest remote snapshot so adding/editing from multiple phones never wipes each other's data!
       try {
-        const gRes = await fetch(ep, { cache: 'no-store' });
+        const gRes = await syncFetchWithAuthRetry({ cache: 'no-store' });
         if (gRes.ok) {
           const remote = await gRes.json();
           if (remote && typeof remote === 'object') {
@@ -6834,7 +7034,7 @@
         users: ensureUsers(),
         updatedAt: state.updatedAt
       };
-      const res = await fetch(ep, {
+      const res = await syncFetchWithAuthRetry({
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -6873,7 +7073,7 @@
   }
 
     async function pullFromCloud(silent = true) {
-    const ep = getSyncEndpoint();
+    const ep = await getAuthenticatedSyncEndpoint();
     if (!ep || isSyncing || isPushing || needsRepush) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       updatePendingSyncBadge(false);
@@ -6881,7 +7081,7 @@
     }
     isSyncing = true;
     try {
-      const res = await fetch(ep, { cache: 'no-store' });
+      const res = await syncFetchWithAuthRetry({ cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const remote = await res.json();
       if (remote && typeof remote === 'object') {
@@ -7128,6 +7328,15 @@
     } else {
       renderHome();
     }
+    try {
+      if (typeof getSyncEndpoint === 'function' && getSyncEndpoint()) {
+        if (typeof getPendingSyncCount === 'function' && getPendingSyncCount() > 0) {
+          pushToCloud();
+        } else {
+          pullFromCloud(true);
+        }
+      }
+    } catch (se) {}
   }
 
   function updateActiveUserUI() {
@@ -7264,9 +7473,58 @@
     if ($('adminWipeRow')) $('adminWipeRow').style.display = 'none';
   }
 
-  function isLoggedIn() {
-    try { return localStorage.getItem('mera_khata_logged_in_v2') === '1'; } catch (e) { return true; }
+  const AUTH_PERSIST_KEY = 'mera_khata_auth_session_v1';
+
+  function savePersistentSession(phone, method, email) {
+    try {
+      const ph = normPhone(phone || '');
+      localStorage.setItem('mera_khata_logged_in_v2', '1');
+      if (ph.length === 10) localStorage.setItem(USER_PHONE_KEY, ph);
+      localStorage.setItem(AUTH_PERSIST_KEY, JSON.stringify({
+        loggedIn: true,
+        phone: ph,
+        method: method || 'mobile',
+        email: email || '',
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
   }
+
+  function clearPersistentSession() {
+    try {
+      localStorage.removeItem('mera_khata_logged_in_v2');
+      localStorage.removeItem(AUTH_PERSIST_KEY);
+    } catch (e) {}
+  }
+
+  function isLoggedIn() {
+    try {
+      if (localStorage.getItem('mera_khata_logged_in_v2') === '1') return true;
+      const raw = localStorage.getItem(AUTH_PERSIST_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.loggedIn && s.phone) {
+          localStorage.setItem('mera_khata_logged_in_v2', '1');
+          localStorage.setItem(USER_PHONE_KEY, normPhone(s.phone));
+          return true;
+        }
+      }
+      if (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser) {
+        localStorage.setItem('mera_khata_logged_in_v2', '1');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  // Ask browser to keep app storage persistent so data & login are never auto-cleared
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  } catch (e) {}
 
   function enforceLoginModal() {
     const closeBtn = $('btnCloseLoginModal');
@@ -7469,7 +7727,7 @@
   }
 
   function closeTopOpenModal() {
-    const ids = ['guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'partyProfileModal', 'profileModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
+    const ids = ['changeSecPinModal', 'googleLinkModal', 'guardPinModal', 'photoViewerModal', 'receiptModal', 'confirmModal', 'pdfImportModal', 'partyProfileModal', 'profileModal', 'txnModal', 'partyModal', 'rationModal', 'roommatesModal', 'settingsModal'];
     for (const id of ids) {
       const el = $(id);
       if (el && el.classList.contains('open')) {
@@ -8027,6 +8285,11 @@ ${APP_SHARE_URL}`;
         firebase.initializeApp(FIREBASE_AUTH_CONFIG);
       }
       fbAuth = firebase.auth();
+      try {
+        if (firebase.auth.Auth && firebase.auth.Auth.Persistence && firebase.auth.Auth.Persistence.LOCAL) {
+          fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+        }
+      } catch (pe) {}
       return fbAuth;
     } catch (e) {
       return null;
@@ -8034,7 +8297,7 @@ ${APP_SHARE_URL}`;
   }
 
   function finishGoogleLoginWithAccount(userObj) {
-    try { localStorage.setItem('mera_khata_logged_in_v2', '1'); } catch (ex) {}
+    savePersistentSession(userObj.phone, 'google', userObj.email || '');
     if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
     setActiveUserByPhone(userObj.phone);
     closeModal('userModal');
@@ -8194,6 +8457,21 @@ ${APP_SHARE_URL}`;
   // Handle redirect sign-in completion (mobile / installed PWA)
   const _initAuth = initFirebaseAuth();
   if (_initAuth) {
+    try {
+      _initAuth.onIdTokenChanged(async user => {
+        if (user) {
+          try {
+            const tok = await user.getIdToken();
+            cachedFbIdToken = tok || '';
+            cachedFbIdTokenExp = Date.now() + 45 * 60 * 1000;
+          } catch (e) {}
+        } else {
+          // Only clear cached token; NEVER auto-logout the user session!
+          cachedFbIdToken = '';
+          cachedFbIdTokenExp = 0;
+        }
+      });
+    } catch (e) {}
     let _wasPending = false;
     try { _wasPending = sessionStorage.getItem('mk_google_redirect_pending') === '1'; } catch (e) {}
     if (_wasPending && $('btnGoogleSignInLabel')) {
