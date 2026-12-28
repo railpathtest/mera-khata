@@ -1425,6 +1425,8 @@
     .party-card, .detail-head-card, .section-card, .txn-row { box-shadow: none !important; border-color: #ccc !important; }
   }
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -2096,6 +2098,27 @@
       <h3 class="modal-title">अकाउंट लॉगिन / नया खाता</h3>
       <button class="close-btn" id="btnCloseLoginModal" data-close="userModal">&times;</button>
     </div>
+    <!-- RailPath-style Google / Gmail Login (Primary) -->
+    <div style="margin-bottom:12px;">
+      <button type="button" id="btnGoogleSignIn"
+        style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.06);font-family:inherit;">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        <span id="btnGoogleSignInLabel">Google (Gmail) से लॉगिन करें</span>
+      </button>
+      <div id="googleAuthErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:16px;margin-top:6px;text-align:center;"></div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:var(--text-muted);font-size:11px;font-weight:700;">
+      <span style="flex:1;height:1px;background:var(--border);"></span>
+      <span>या मोबाइल नंबर से</span>
+      <span style="flex:1;height:1px;background:var(--border);"></span>
+    </div>
+
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
       <button type="button" class="radio-pill active" id="authTabLogin">लॉगिन करें</button>
       <button type="button" class="radio-pill" id="authTabSignup">नया खाता बनाएं</button>
@@ -2135,6 +2158,34 @@
       <strong>प्राइवेसी सुरक्षित:</strong> जिस मोबाइल नंबर पर आप लेन-देन जोड़ेंगे, वह हिसाब <strong>सिर्फ़ आपको और उसी मोबाइल नंबर वाले व्यक्ति</strong> को ही दिखेगा।<br>
       अपने 10-अंकों के मोबाइल नंबर और 4-अंकों के PIN से लॉगिन करें। पहली बार के लिए डिफ़ॉल्ट PIN: <strong>1234</strong>
     </div>
+  </div>
+</div>
+
+<!-- GOOGLE ACCOUNT 1-TIME MOBILE LINK MODAL -->
+<div class="modal-backdrop" id="googleLinkModal" style="z-index:220;">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <h3 class="modal-title" style="font-size:16px;">Gmail से मोबाइल नंबर जोड़ें</h3>
+    </div>
+    <p id="gLinkWelcome" style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;line-height:1.45;">
+      पुराने खाते व रूम राशन हिसाब को इस Gmail से जोड़ने के लिए सिर्फ़ एक बार अपना 10-अंकों का मोबाइल नंबर लिखें।
+    </p>
+    <form id="googleLinkForm">
+      <div class="field">
+        <label for="gLinkNameInput">आपका नाम *</label>
+        <input type="text" id="gLinkNameInput" class="input" placeholder="आपका नाम" required>
+      </div>
+      <div class="field">
+        <label for="gLinkPhoneInput">मोबाइल नंबर (10 अंक) *</label>
+        <input type="tel" id="gLinkPhoneInput" class="input" placeholder="जैसे: 9876543210" maxlength="10" inputmode="numeric" required>
+      </div>
+      <div class="field">
+        <label for="gLinkPinInput">सुरक्षा PIN (4 अंक — 12 घंटे एडिट सुरक्षा के लिए)</label>
+        <input type="password" id="gLinkPinInput" class="input input-amount" placeholder="1234" maxlength="4" inputmode="numeric" style="font-size:20px;letter-spacing:8px;">
+      </div>
+      <div id="gLinkErrMsg" style="font-size:12px;color:var(--gave);font-weight:700;min-height:16px;margin-bottom:8px;"></div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:12px;">सेव करें और शुरू करें</button>
+    </form>
   </div>
 </div>
 
@@ -2197,6 +2248,7 @@
       <div id="profAvatar" style="width:68px;height:68px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;border:2px solid var(--primary);margin-bottom:10px;">U</div>
       <div id="profName" style="font-size:19px;font-weight:800;color:var(--text);">-</div>
       <div id="profPhone" style="font-size:13px;color:var(--text-muted);margin-top:3px;font-weight:600;">-</div>
+      <div id="profEmail" style="font-size:12px;color:var(--accent);margin-top:2px;font-weight:600;display:none;"></div>
       <div id="profRole" style="margin-top:8px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);">सदस्य</div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
@@ -5767,9 +5819,19 @@
     const u = getActiveUserObj();
     const myPhone = normPhone(u.phone || '');
     const nm = (u.name || 'U').trim();
-    $('profAvatar').textContent = nm.charAt(0).toUpperCase();
+    const _av = $('profAvatar');
+    if (u && u.photoURL) {
+      _av.innerHTML = `<img src="${esc(u.photoURL)}" alt="${esc(nm)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+    } else {
+      _av.textContent = nm.charAt(0).toUpperCase();
+    }
     $('profName').textContent = nm;
     $('profPhone').textContent = myPhone ? ('+91 ' + myPhone) : 'मोबाइल नंबर नहीं';
+    const _pe = $('profEmail');
+    if (_pe) {
+      if (u && u.email) { _pe.textContent = u.email; _pe.style.display = 'block'; }
+      else { _pe.textContent = ''; _pe.style.display = 'none'; }
+    }
     const isAdm = (typeof isAdminUser === 'function') ? isAdminUser() : (myPhone === '9546192159');
     $('profRole').textContent = isAdm ? 'एडमिन' : 'सदस्य';
 
@@ -5866,6 +5928,11 @@
 
   $('btnLogout').addEventListener('click', () => {
     try { localStorage.removeItem('mera_khata_logged_in_v2'); } catch (ex) {}
+    try {
+      if (window.firebase && firebase.apps && firebase.apps.length) {
+        firebase.auth().signOut().catch(() => {});
+      }
+    } catch (ex) {}
     closeModal('settingsModal');
     enforceLoginModal();
   });
@@ -7934,6 +8001,180 @@ ${APP_SHARE_URL}`;
       closeModal('pdfImportModal');
       showToast(`${name} (${pdfParsedRows.length} एंट्रीज़) सफलतापूर्वक इम्पोर्ट हो गया ✓`);
       openPartyDetail(newParty.id);
+    });
+  }
+
+  // ==========================================================
+  // FIREBASE GOOGLE (GMAIL) SIGN-IN (RailPath Style)
+  // ==========================================================
+  const FIREBASE_AUTH_CONFIG = {
+    apiKey: "AIzaSyCxrFX5kKu-q6SDXJAOBiL1w77ACshyNIM",
+    authDomain: "mera-khata-b2a2d.firebaseapp.com",
+    databaseURL: "https://mera-khata-b2a2d-default-rtdb.firebaseio.com",
+    projectId: "mera-khata-b2a2d",
+    storageBucket: "mera-khata-b2a2d.firebasestorage.app",
+    messagingSenderId: "356143152783",
+    appId: "1:356143152783:web:27b1365fe5229ee8903afa"
+  };
+
+  let fbAuth = null;
+  let pendingGoogleUser = null;
+
+  function initFirebaseAuth() {
+    try {
+      if (!window.firebase) return null;
+      if (!firebase.apps || !firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_AUTH_CONFIG);
+      }
+      fbAuth = firebase.auth();
+      return fbAuth;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function finishGoogleLoginWithAccount(userObj) {
+    try { localStorage.setItem('mera_khata_logged_in_v2', '1'); } catch (ex) {}
+    if ($('btnCloseLoginModal')) $('btnCloseLoginModal').style.display = 'inline-flex';
+    setActiveUserByPhone(userObj.phone);
+    closeModal('userModal');
+    closeModal('googleLinkModal');
+    showToast(`${userObj.name} (Gmail) लॉगिन हो गया ✓`);
+  }
+
+  function handleGoogleAuthSuccess(fbUser) {
+    if (!fbUser || !fbUser.email) return;
+    const emailLow = String(fbUser.email).trim().toLowerCase();
+    const users = ensureUsers();
+    const matched = users.find(u => u && String(u.email || '').trim().toLowerCase() === emailLow);
+
+    if (matched) {
+      let changed = false;
+      if (fbUser.photoURL && matched.photoURL !== fbUser.photoURL) {
+        matched.photoURL = fbUser.photoURL;
+        changed = true;
+      }
+      if (!matched.name && fbUser.displayName) {
+        matched.name = fbUser.displayName;
+        changed = true;
+      }
+      if (changed) saveState();
+      finishGoogleLoginWithAccount(matched);
+      return;
+    }
+
+    // First-time Google sign-in: link to 10-digit mobile number (existing or new)
+    pendingGoogleUser = {
+      email: emailLow,
+      displayName: fbUser.displayName || '',
+      photoURL: fbUser.photoURL || ''
+    };
+    $('gLinkWelcome').textContent = `${emailLow} से लॉगिन हुआ! अपने खाते और रूम राशन हिसाब को जोड़ने के लिए सिर्फ़ एक बार 10-अंकों का मोबाइल नंबर लिखें।`;
+    $('gLinkNameInput').value = fbUser.displayName || '';
+    $('gLinkPhoneInput').value = '';
+    $('gLinkPinInput').value = '';
+    $('gLinkErrMsg').textContent = '';
+    closeModal('userModal');
+    openModal('googleLinkModal');
+    setTimeout(() => $('gLinkPhoneInput').focus(), 120);
+  }
+
+  function showGoogleAuthError(err) {
+    const code = (err && err.code) || '';
+    let msg = 'Google लॉगिन नहीं हो पाया, कृपया दोबारा कोशिश करें।';
+    if (code === 'auth/operation-not-allowed') {
+      msg = 'Firebase Console में Google Sign-in अभी Enable नहीं है।';
+    } else if (code === 'auth/unauthorized-domain') {
+      msg = 'Firebase Authorized domains में यह वेबसाइट लिंक नहीं जुड़ा है।';
+    } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      msg = 'लॉगिन रद्द कर दिया गया।';
+    } else if (code === 'auth/network-request-failed') {
+      msg = 'इंटरनेट कनेक्शन जांचें।';
+    }
+    const errEl = $('googleAuthErrMsg');
+    if (errEl) errEl.textContent = msg;
+    showToast(msg);
+  }
+
+  async function triggerGoogleSignIn() {
+    const errEl = $('googleAuthErrMsg');
+    const lbl = $('btnGoogleSignInLabel');
+    if (errEl) errEl.textContent = '';
+    const auth = fbAuth || initFirebaseAuth();
+    if (!auth) {
+      showGoogleAuthError({});
+      return;
+    }
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    if (lbl) lbl.textContent = 'Google खुल रहा है...';
+    try {
+      const res = await auth.signInWithPopup(provider);
+      if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
+      if (res && res.user) handleGoogleAuthSuccess(res.user);
+    } catch (err) {
+      if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
+      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+        try {
+          await auth.signInWithRedirect(provider);
+          return;
+        } catch (rErr) {
+          showGoogleAuthError(rErr);
+          return;
+        }
+      }
+      showGoogleAuthError(err);
+    }
+  }
+
+  if ($('btnGoogleSignIn')) {
+    $('btnGoogleSignIn').addEventListener('click', triggerGoogleSignIn);
+  }
+
+  if ($('googleLinkForm')) {
+    $('googleLinkForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!pendingGoogleUser) return;
+      const name = $('gLinkNameInput').value.trim();
+      const phone = normPhone($('gLinkPhoneInput').value);
+      const pinInput = $('gLinkPinInput').value.trim();
+      const errEl = $('gLinkErrMsg');
+      errEl.textContent = '';
+      if (!name) { errEl.textContent = 'कृपया अपना नाम लिखें।'; return; }
+      if (phone.length !== 10) { errEl.textContent = 'सही 10-अंकों का मोबाइल नंबर डालें।'; return; }
+      if (pinInput && !/^\d{4}$/.test(pinInput)) { errEl.textContent = 'PIN ठीक 4 अंकों का होना चाहिए।'; return; }
+
+      const users = ensureUsers();
+      let existing = users.find(u => normPhone(u.phone) === phone);
+      if (existing) {
+        existing.email = pendingGoogleUser.email;
+        if (pendingGoogleUser.photoURL) existing.photoURL = pendingGoogleUser.photoURL;
+        if (!existing.name) existing.name = name;
+        if (pinInput) existing.pin = pinInput;
+      } else {
+        existing = {
+          phone,
+          name,
+          pin: pinInput || '1234',
+          email: pendingGoogleUser.email,
+          photoURL: pendingGoogleUser.photoURL || ''
+        };
+        users.push(existing);
+      }
+      state.users = users;
+      saveState();
+      pendingGoogleUser = null;
+      finishGoogleLoginWithAccount(existing);
+    });
+  }
+
+  // Handle redirect sign-in completion (useful on mobile / installed PWA)
+  const _initAuth = initFirebaseAuth();
+  if (_initAuth) {
+    _initAuth.getRedirectResult().then(res => {
+      if (res && res.user) handleGoogleAuthSuccess(res.user);
+    }).catch(err => {
+      if (err && err.code) showGoogleAuthError(err);
     });
   }
 
