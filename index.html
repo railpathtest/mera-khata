@@ -8096,6 +8096,12 @@ ${APP_SHARE_URL}`;
     showToast(msg);
   }
 
+  function shouldUseRedirectAuth() {
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    return isMobile || isStandalone;
+  }
+
   async function triggerGoogleSignIn() {
     const errEl = $('googleAuthErrMsg');
     const lbl = $('btnGoogleSignInLabel');
@@ -8108,17 +8114,34 @@ ${APP_SHARE_URL}`;
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     if (lbl) lbl.textContent = 'Google खुल रहा है...';
+
+    // On mobile & installed PWA, redirect flow is much more reliable than popup
+    if (shouldUseRedirectAuth()) {
+      try {
+        try { sessionStorage.setItem('mk_google_redirect_pending', '1'); } catch (e) {}
+        await auth.signInWithRedirect(provider);
+        return;
+      } catch (rErr) {
+        try { sessionStorage.removeItem('mk_google_redirect_pending'); } catch (e) {}
+        if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
+        showGoogleAuthError(rErr);
+        return;
+      }
+    }
+
     try {
       const res = await auth.signInWithPopup(provider);
       if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
       if (res && res.user) handleGoogleAuthSuccess(res.user);
     } catch (err) {
       if (lbl) lbl.textContent = 'Google (Gmail) से लॉगिन करें';
-      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+      if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment' || err.code === 'auth/popup-closed-by-user')) {
         try {
+          try { sessionStorage.setItem('mk_google_redirect_pending', '1'); } catch (e) {}
           await auth.signInWithRedirect(provider);
           return;
         } catch (rErr) {
+          try { sessionStorage.removeItem('mk_google_redirect_pending'); } catch (e) {}
           showGoogleAuthError(rErr);
           return;
         }
@@ -8168,12 +8191,25 @@ ${APP_SHARE_URL}`;
     });
   }
 
-  // Handle redirect sign-in completion (useful on mobile / installed PWA)
+  // Handle redirect sign-in completion (mobile / installed PWA)
   const _initAuth = initFirebaseAuth();
   if (_initAuth) {
+    let _wasPending = false;
+    try { _wasPending = sessionStorage.getItem('mk_google_redirect_pending') === '1'; } catch (e) {}
+    if (_wasPending && $('btnGoogleSignInLabel')) {
+      $('btnGoogleSignInLabel').textContent = 'लॉगिन पूरा हो रहा है...';
+    }
     _initAuth.getRedirectResult().then(res => {
-      if (res && res.user) handleGoogleAuthSuccess(res.user);
+      try { sessionStorage.removeItem('mk_google_redirect_pending'); } catch (e) {}
+      if ($('btnGoogleSignInLabel')) $('btnGoogleSignInLabel').textContent = 'Google (Gmail) से लॉगिन करें';
+      if (res && res.user) {
+        handleGoogleAuthSuccess(res.user);
+      } else if (_wasPending && _initAuth.currentUser) {
+        handleGoogleAuthSuccess(_initAuth.currentUser);
+      }
     }).catch(err => {
+      try { sessionStorage.removeItem('mk_google_redirect_pending'); } catch (e) {}
+      if ($('btnGoogleSignInLabel')) $('btnGoogleSignInLabel').textContent = 'Google (Gmail) से लॉगिन करें';
       if (err && err.code) showGoogleAuthError(err);
     });
   }
